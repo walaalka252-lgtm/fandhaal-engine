@@ -6,6 +6,7 @@
 - Instrument Serif (assets/fonts/InstrumentSerif-*.ttf): Copyright 2022 The Instrument Serif Project Authors (https://github.com/Instrument/instrument-serif)
 - Gloock (assets/fonts/Gloock-Regular.ttf): Copyright 2022 The Gloock Project Authors (https://github.com/duartp/gloock)
 - Nothing You Could Do (assets/fonts/NothingYouCouldDo-Regular.ttf): Copyright (c) 2010, Kimberly Geswein (kimberlygeswein.com)
+- Montserrat (assets/fonts/Montserrat-ExtraBold.ttf, a static ExtraBold instance of the variable font): Copyright 2011 The Montserrat Project Authors (https://github.com/JulietaUla/Montserrat)
 
 These fonts are licensed under the SIL Open Font License, Version 1.1 (text below).
 
