@@ -1,4 +1,4 @@
-# Hal-abuur Red Kinetic engine
+# Fandhaal Red Kinetic engine
 
 Renders the **Red Kinetic Talk** edit of a talking-head video from the footage, its SRT and a small `plan.json`.
 Like the reference reels, **every phrase is designed as it is said**: its small italic words appear word by word and its

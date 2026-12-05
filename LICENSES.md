@@ -17,7 +17,7 @@ These fonts are licensed under the SIL Open Font License, Version 1.1 (text belo
 
 ## Engine code (run.py, rk/)
 
-Copyright Hal-abuur. Made for Hal-abuur Studio users.
+Copyright Fandhaal. Made for Fandhaal Studio users.
 
 ---
 

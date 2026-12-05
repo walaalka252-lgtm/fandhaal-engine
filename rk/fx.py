@@ -774,7 +774,7 @@ class End(Beat):
 
     def prep(self):
         W, H, u = self.W, self.H, self.u
-        name = (self.word or self.ctx.plan.get('brand') or 'Hal-abuur').upper()
+        name = (self.word or self.ctx.plan.get('brand') or 'Fandhaal').upper()
         self.bw = L.BigWord(name, L.big_size(name, W, H, 0.78, 0.075))
         self.thin = L.thin_line(self.line or '', 4.2 * u, None, dark=True) if self.line and self.line.lower() not in ('follow', 'la soco') else None
         self.btn = L.pill(self.spec.get('button', 'Follow'), 4.4 * u)

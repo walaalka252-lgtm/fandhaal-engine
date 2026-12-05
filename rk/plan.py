@@ -462,7 +462,7 @@ def auto(cues, dur, has_mask=True, fmt='9:16', brand=None, captions=True, closeu
         # ---- effects from the library, only where the words call for them
         if t0 - last['fx'] >= 7.0 and not (beats and beats[-1].get('fx') not in ('say',)):
             if CTA.search(text) and t0 > dur * 0.6 and not used.get('comment-cta'):
-                fx = {'fx': 'comment-cta', 'word': (product[0] if product else key_word(text)).upper(), 'name': brand or 'Hal-abuur'}
+                fx = {'fx': 'comment-cta', 'word': (product[0] if product else key_word(text)).upper(), 'name': brand or 'Fandhaal'}
             elif t0 - first_t < 9 and (brand or product) and not used.get('cover-story') and i <= 2 and has_word(text, r' (' + re.escape(norm(brand or product[0])[:5]) + r')'):
                 fx = {'fx': 'cover-story', 'word': (brand or product[0]).upper(), 'items': [t[0] for t in topics[1:4]]}
             elif has_word(text, *KINDS) and not used.get('orbit') and has_mask:
@@ -534,7 +534,7 @@ def auto(cues, dur, has_mask=True, fmt='9:16', brand=None, captions=True, closeu
         b['say'] = text
         beats.append(b)
     end_t = max(beats[-1]['at'] + 0.8, dur - 1.6)
-    beats.append({'at': round(end_t, 2), 'end': round(dur, 2), 'fx': 'end', 'word': (brand or (product[0] if product else 'Hal-abuur')), 'button': 'Follow', 'done': 'Following'})
+    beats.append({'at': round(end_t, 2), 'end': round(dur, 2), 'fx': 'end', 'word': (brand or (product[0] if product else 'Fandhaal')), 'button': 'Follow', 'done': 'Following'})
     for b in beats[:-1]:
         if b['end'] > end_t:
             b['end'] = round(max(b['at'] + 0.5, end_t), 2)

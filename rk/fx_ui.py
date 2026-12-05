@@ -104,7 +104,7 @@ class Phone(Beat):
         cx = W - pw * 0.62 if self.side > 0 else pw * 0.62
         cy = clamp(lay.chin + ph * 0.5 - 0.02 * H, H * 0.3, H - ph * 0.5 - 0.02 * H)
         self.xy = (cx, cy)
-        self.title = (self.word or '').title() or 'Hal-abuur'
+        self.title = (self.word or '').title() or 'Fandhaal'
         self.rows = self.items[:3] or [w for w in (self.line or '').split()[:3]] or ['…']
         self.btn = self.spec.get('button', 'OK')
         self.done = self.spec.get('done', '✓')
@@ -339,7 +339,7 @@ class HeadlineWall(Beat):
             base = D.rrect(int(cw), h, 1.6 * u, fill='#FFFFFF')
             av = D.circle(6.4 * u, L.RED)
             D.blend_spr(base, av, 1.8 * u, 2.2 * u)
-            T, s = text_spr((self.ctx.plan.get('brand') or 'Hal-abuur'), 'bold', 2.5 * u, L.INK)
+            T, s = text_spr((self.ctx.plan.get('brand') or 'Fandhaal'), 'bold', 2.5 * u, L.INK)
             D.blend_spr(base, s, 9.6 * u - T.left, 3.8 * u - T.base + T.cap)
             ln = ' '.join(words[:4])
             T2, s2 = text_spr(ln, 'reg', 2.5 * u, '#4A4A50')
@@ -469,7 +469,7 @@ class PullBack(Beat):
         self.win = (cx - ww / 2, cy - wh / 2, cx + ww / 2, cy + wh / 2)
         self.k = ww / W
         self.bar_h = 3.6 * u
-        title = self.spec.get('title') or self.ctx.plan.get('brand') or 'Hal-abuur'
+        title = self.spec.get('title') or self.ctx.plan.get('brand') or 'Fandhaal'
         self.tT = text_spr(title, 'semi', 2.2 * u, '#6A6A70')
         steps = self.items[:4] or [w for w in (self.line or self.spec.get('say') or '').split() if len(w) > 3][:4] or [self.word]
         self.steps = steps
@@ -1266,7 +1266,7 @@ class CommentCTA(Beat):
     def prep(self):
         W, H, u, lay = self.W, self.H, self.u, self.lay
         self.mode = self.spec.get('mode') or ('follow' if re.search(r'follow|soco', (self.word + ' ' + self.line).lower()) else 'comment')
-        self.name = self.spec.get('name') or self.ctx.plan.get('brand') or 'Hal-abuur'
+        self.name = self.spec.get('name') or self.ctx.plan.get('brand') or 'Fandhaal'
         sh = int((0.34 if self.ctx.vertical else 0.44) * H)
         sw = int(W if self.ctx.vertical else 0.46 * W)
         self.sheet = D.rrect(sw, sh + int(3 * u), 3 * u, fill='#FFFFFF')

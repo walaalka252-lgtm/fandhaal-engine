@@ -102,7 +102,7 @@ class CouchWall(Beat):
 
     def prep(self):
         W, H, u = self.W, self.H, self.u
-        words = self.items or [w for w in (self.line or self.word or '').split() if len(w) > 2] or [self.word or 'Hal-abuur']
+        words = self.items or [w for w in (self.line or self.word or '').split() if len(w) > 2] or [self.word or 'Fandhaal']
         cols, rows = (3, 5) if self.ctx.vertical else (5, 3)
         self.tiles = []
         k = 0
@@ -165,7 +165,7 @@ class UIWorld(Beat):
         self.bh = int(size * (2.2 + 1.35 * len(self.lines)) + 6 * u)
         self.box, self.bp = white_card(self.bw_, self.bh, u, r=2.2 * u, shadow_a=0.18)
         self.Ts = [text_spr(ln, 'semi', size, L.INK) for ln in self.lines]
-        lab = self.spec.get('label') or 'Hal-abuur'
+        lab = self.spec.get('label') or 'Fandhaal'
         self.lab = text_spr(lab, 'xb', 1.9 * u, '#8A8A90', tracking=0.08)
         self.send = D.circle(5.4 * u, L.RED)
         arr = D.line_sprite(int(5.4 * u), int(5.4 * u), [(2.7 * u, 3.9 * u), (2.7 * u, 1.5 * u)], 0.55 * u)
@@ -398,7 +398,7 @@ class PaperCut(Beat):
             bg = bg * (1 - a[..., None]) + c * a[..., None]
         self.bgimg = bg.astype(np.float32)
         self.sp = 0.8 if lay.closeup else 0.9
-        word = (self.word or 'HAL-ABUUR').upper()[:12]
+        word = (self.word or 'FANDHAAL').upper()[:12]
         cols = [('#E0182D', '#FFFFFF'), ('#1A1A1A', '#FFFFFF'), ('#FFFFFF', '#1A1A1A'), ('#F4EBD0', '#E0182D')]
         fonts = ['black', 'mast', 'serif', 'black_i', 'xb']
         size = min(0.16 * W, 0.9 * W / max(4, len(word)))
@@ -620,7 +620,7 @@ class CoverStory(Beat):
 
     def prep(self):
         W, H, u, lay = self.W, self.H, self.u, self.lay
-        title = (self.spec.get('title') or self.word or 'HAL-ABUUR').upper()
+        title = (self.spec.get('title') or self.word or 'FANDHAAL').upper()
         size = D.fit_size(title, 'mast', W * 0.92, H * 0.17)
         T, s = text_spr(title, 'mast', size, '#FFFFFF')
         self.mast, self.mpad = D.shadow(s, blur=0.6 * u, dy=0.3 * u, alpha=0.25)
@@ -701,7 +701,7 @@ class TypeWall(Beat):
 
     def prep(self):
         W, H, u = self.W, self.H, self.u
-        phrase = (self.word or self.line or 'HAL-ABUUR').upper()
+        phrase = (self.word or self.line or 'FANDHAAL').upper()
         n = 5 if self.ctx.vertical else 3
         rh = H / n
         size = rh * 0.78 / 0.727
@@ -795,7 +795,7 @@ class SceneText(Beat):
 
     def prep(self):
         W, H, u, lay = self.W, self.H, self.u, self.lay
-        txt = (self.word or 'HAL-ABUUR').upper()
+        txt = (self.word or 'FANDHAAL').upper()
         A0 = self.ctx.still_alpha(self.t0 + 0.1)
         top = self.ctx.top_safe
         cands = []
@@ -902,7 +902,7 @@ class FreezeSticker(Beat):
             self.off = (0, 0)
         self.sticker, p = D.shadow(spr, blur=2.0 * u, dy=1.4 * u, alpha=0.45)
         self.s = 0.66 if lay.closeup else 0.8
-        txt = (self.word or 'HAL-ABUUR').upper()
+        txt = (self.word or 'FANDHAAL').upper()
         T, ts = text_spr(txt, 'black', 4.2 * u, '#FFFFFF', tracking=0.06)
         wd, ht = int(T.adv + 4 * u), int(T.cap + 3.2 * u)
         box = D.rrect(wd, ht, 1.0 * u, fill='#ffffff', border='#ffffff', bw=0.4 * u, fill_a=0)
