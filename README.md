@@ -19,7 +19,7 @@ without it the camera keeps the centre of the frame) and ffmpeg. Fonts and the f
 
 ```bash
 python3 run.py doctor                                  # checks ffmpeg, OpenCV face model, fonts
-python3 run.py auto VIDEO.mp4 VIDEO.srt -o plan.json --format 9:16   # a first storyboard (one beat per phrase)
+python3 run.py auto VIDEO.mp4 VIDEO.srt -o plan.json --format 9:16   # evaluates the video, then a first storyboard
 python3 run.py els                                     # every element, what it is for and its fields
 python3 run.py check plan.json                         # problems: times outside a beat, unknown icons, parts too close
 python3 run.py stills plan.json -o stills              # one still per beat + stills/sheet.jpg: LOOK AT IT
@@ -56,7 +56,13 @@ command continues where it stopped. It ends with `DONE: final.mp4` (H.264, AAC).
 - `layout`: `full` (the speaker full frame; `el` = `card`, `compare` or `routecard`, placed beside the shoulder with
   `"side": "L"` or `"R"`; no hero words), `side` (1–3 beats in a row) and `paper` (1–3 beats in a row). Beats in a row
   with the same layout (less than 1.2 s apart) make one part; the moves between parts are eased (side 1.25 s, paper 1.2 s
-  continuous zoom). Leave about 2 s of full frame between two parts; let side and paper take turns.
+  continuous zoom). Let side and paper take turns.
+- **The video is evaluated first** (`pace.py`): a **short** video (2:00 or less: TikTok, Reels, Shorts) has me full frame
+  **4–6 s** at the opening and between two parts; a **long** video (over 2:00: YouTube) has **10–30 s**, so it does not get
+  graphics every few seconds. Every part starts where I speak again after a pause and ends where I stop (the pause
+  wins over the exact seconds); the engine starts the moves in the pauses by itself. `auto` prints SHORT or LONG,
+  writes the pauses to `pauses.txt` (`*` = the end of a sentence) and drafts the parts on them; `check` lists every
+  full-frame stretch outside the range and every part that starts or ends while I am speaking.
 - `hero`: the key word(s) of the beat in the wide black grotesque, on the paper only: `[["@word", "WORD"]]`, a second
   pair replaces the first on its word, `[..., "orange"]` for a number. 12 letters at most.
 - `keys`: the key words the subtitles show in orange. `"captions": false` turns the subtitles off; `"sfx": false` the sounds.
@@ -70,7 +76,8 @@ clock, fork, wallet, arrow, down, ff, dot.
 
 ## How to make a good plan
 
-1. Start from `auto`: it cuts the SRT into phrases and puts the layouts in turn with placeholder cards.
+1. Start from `auto`: it evaluates the video (short or long, the pauses), places the parts on the pauses with the right
+   full-frame lengths, cuts their SRT lines into phrases and puts the layouts in turn with placeholder cards.
 2. Read every sentence like an editor: what is said **here**? Give it the one element that shows it (direction or a goal
    → compass, a way to a goal → route, speed → gauge, people → people, a list of things → tiles, a wrong thing → stamp,
    danger → warn, the right way → photo, understanding → idea, time or patience → clock, success step by step → steps,

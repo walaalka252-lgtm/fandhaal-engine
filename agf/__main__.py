@@ -2,7 +2,8 @@
 
   doctor                                    check ffmpeg, OpenCV (face model), fonts
   auto VIDEO SRT [-o plan.json] [--format 9:16|16:9]
-                                            a first storyboard: one beat per phrase, the layouts in turn
+                                            evaluates the video (SHORT or LONG, the pauses → pauses.txt), then a first
+                                            storyboard: the parts on the pauses, one beat per phrase
   els                                       every element, what it is for and its fields
   check plan.json                           problems in a plan
   stills plan.json [--at 1.5,3.2] [-o stills]   still frames (the beats + --at) and stills/sheet.jpg

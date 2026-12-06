@@ -2,7 +2,9 @@
 left into the light and a warm paper card slides in from the dark right side; 9:16: a paper panel slides down over the
 top half and the speaker sits in the bottom half) and paper (graphics only on warm paper: the footage shrinks into a card
 and a dot on one continuous zoom, and grows back the same way). Elements on the paper, hero words in the wide black
-grotesque, Cloud Breath subtitles. Render in parts (resumable), stills, check, auto, catalog."""
+grotesque, Cloud Breath subtitles. Render in parts (resumable), stills, check, auto, catalog.
+The video is evaluated first (pace.py): short (2:00 or less) → me full frame 4–6 s between the parts; long → 10–30 s.
+The moves into and out of a part start in the pauses of my speech, never while a sentence is still being said."""
 import hashlib
 import json
 import math
@@ -14,7 +16,7 @@ import time
 import numpy as np
 import cv2
 
-from . import media, els
+from . import media, els, pace
 from .kit import (paper, rrect_alpha, paste, fill, soft_shadow, lerp, clamp, ease_io_sine, ease_io_cubic, Lay, draw_heroes,
                   INK, WHITE, ORANGE)
 from .subs import CloudSubs, parse_srt
@@ -114,6 +116,7 @@ def load_plan(path):
             p = os.path.join(base, plan[k])
             if os.path.exists(p) or not os.path.exists(plan[k]):
                 plan[k] = p
+    plan['_dir'] = base
     return plan
 
 
@@ -129,6 +132,10 @@ class Show:
         self.cues = []
         if plan.get('srt') and os.path.exists(plan['srt']):
             self.cues = parse_srt(open(plan['srt'], encoding='utf-8', errors='replace').read())
+        try:                                   # where I pause: the moves start there (pace.py)
+            self.pauses = pace.find_pauses(plan['video'], self.cues, self.dur, plan.get('_dir'))
+        except Exception:
+            self.pauses = []
         self.problems = []
         self.beats = []
         for n, b in enumerate(plan.get('beats', [])):
@@ -175,6 +182,8 @@ class Show:
             else:
                 cur = {'layout': b['layout'], 'a': b['at'], 'b': b['end'], 'beats': [b]}
                 self.parts.append(cur)
+        for p in self.parts:
+            p['a0'], p['b0'] = p['a'], p['b']          # the words of the part (check); the moves may start in the pauses
         D = self.dur
         starts = []
         for k, p in enumerate(self.parts):
@@ -182,19 +191,39 @@ class Show:
             p['next'] = (nxt['a'] - (0.30 if nxt['layout'] == 'side' else 0.0)) if nxt else None
         for p in self.parts:
             a, b = p['a'], p['b']
+            q = pace.before(self.pauses, a) if self.pauses else None
+            r = pace.after(self.pauses, b) if self.pauses else None
             if p['layout'] == 'side':
                 p['in0'] = a - 0.30 if a > 0.6 else None
                 p['out0'] = b - 0.45 if b < D - 1.0 else None
+                if p['in0'] is not None and q and p['in0'] < q[0]:        # in when I stop speaking, not during my last words
+                    p['in0'] = q[0]
+                if p['out0'] is not None and r and p['out0'] < r[0]:      # out when I stop again
+                    p['out0'] = min(r[0], D - SIDE_MOVE)
                 if p['out0'] is not None and p['next'] is not None:
                     p['out0'] = min(p['out0'], p['next'] - SIDE_MOVE)
+                if p['out0'] is not None:
+                    self.hold_last(p, p['out0'] - (b - 0.45))
                 p['span'] = (p['in0'] if p['in0'] is not None else -1.0, (p['out0'] + SIDE_MOVE) if p['out0'] is not None else D + 1)
             else:
+                if r and b - 0.30 < r[0]:                                   # the paper opens back when I stop speaking
+                    b = r[0] + 0.30
                 if p['next'] is not None:
                     b = min(b, p['next'] - 1.0)
+                self.hold_last(p, b - p['b0'])
                 p['shrink'] = pchip([a - 0.10, a, a + 0.58, a + 1.12, a + 1.22], [0, 0, math.log(0.36), L0, L0]) if a > 0.4 else None
                 p['expand'] = pchip([b - 0.30, b - 0.20, b + 0.35, b + 0.97, b + 1.07], [L0, L0, math.log(0.36), 0, 0]) if b < D - 1.1 else None
                 p['b'] = b
                 p['span'] = (a if p['shrink'] else -1.0, (b + 0.97) if p['expand'] else D + 1)
+
+    def hold_last(self, p, d):
+        """The move out was carried into my pause by d s: the last card and hero word stay on until it starts."""
+        if d <= 0.02:
+            return
+        b = p['beats'][-1]
+        b['end_draw'] = b['end'] + d
+        if b['el'] is not None:
+            b['el'] = els.make(b['spec'], b['at'], b['end_draw'])
 
     def part_at(self, t):
         for p in self.parts:
@@ -346,9 +375,10 @@ class Renderer:
     # ---------- parts ----------
     def draw_beats(self, dst, L, p, t):
         for b in p['beats']:
-            if b['at'] - 0.15 <= t <= b['end'] + 0.7:
+            end = b.get('end_draw', b['end'])
+            if b['at'] - 0.15 <= t <= end + 0.7:
                 if b['hero']:
-                    draw_heroes(dst, L, [(h[0], h[1], h[2]) for h in b['hero']], t, end=b['end'] - 0.34)
+                    draw_heroes(dst, L, [(h[0], h[1], h[2]) for h in b['hero']], t, end=end - 0.34)
                 if b['el'] is not None and b['el'].graphic_ok:
                     b['el'].draw(dst, L, t)
 
@@ -618,6 +648,8 @@ def check(plan_path, log=print):
         gap = ps[k]['a'] - ps[k - 1]['b']
         if gap < 1.6:
             probs.append('parts at %.1f s and %.1f s: leave about 2 s of full frame between them (now %.1f s)' % (ps[k - 1]['a'], ps[k]['a'], gap))
+    log(pace.describe(show.dur, len(show.pauses)))
+    probs += pace.check(show.dur, [(p['a0'], p['b0']) for p in ps], show.pauses, show.cues)
     for b in show.beats:
         if b['layout'] == 'full':
             for p in ps:
@@ -641,32 +673,29 @@ def key_word(text):
 
 
 def auto(video, srt, out, fmt='9:16', log=print):
+    """A first storyboard. The video is evaluated first: short or long (the full-frame lengths) and where I pause.
+    The parts sit between pauses (they start where I speak again, end where I stop): side and paper in turn, one beat
+    per phrase with a placeholder card and hero word. The time between two parts is me full frame (no beat)."""
     info = media.probe(video)
     cues = parse_srt(open(srt, encoding='utf-8', errors='replace').read())
-    beats = []
-    order = ['full', 'side', 'side', 'full', 'paper', 'paper', 'full', 'side', 'full', 'paper']
-    k = 0
-    last_end = -9
-    for (a, b, txt) in cues:
-        if b - a < 1.2:
-            continue
-        lay = order[k % len(order)]
-        k += 1
-        kw = key_word(txt)
-        if lay == 'full':
-            el = {'kind': 'card', 'icon': 'check', 'title': kw.capitalize(), 'sub': ' '.join(txt.split()[:6]),
-                  't': '@' + kw.lower(), 'side': 'R'}
-            beats.append({'at': round(a, 2), 'end': round(b, 2), 'layout': 'full', 'el': el})
-        else:
-            el = {'kind': 'card', 'icon': 'check', 'title': kw.capitalize(), 'sub': ' '.join(txt.split()[:6])}
-            beats.append({'at': round(a, 2), 'end': round(b, 2), 'layout': lay, 'hero': [['@' + kw.lower(), kw.upper()]], 'el': el})
-        last_end = b
+    dur = info['dur']
     base = os.path.dirname(os.path.abspath(out))
+    pauses = pace.find_pauses(video, cues, dur, base)
+    pace.write_txt(os.path.join(base, 'pauses.txt'), pauses, dur)
+    log(pace.describe(dur, len(pauses)))
+    beats = []
+    for k, (a, b) in enumerate(pace.draft_parts(dur, pauses, cues, part=(4.5, 10.0))):
+        lay = ('side', 'paper')[k % 2]
+        for (s, e, txt) in pace.phrases(cues, a, b):
+            kw = key_word(txt)
+            el = {'kind': 'card', 'icon': 'check', 'title': kw.capitalize(), 'sub': ' '.join(txt.split()[:6])}
+            beats.append({'at': s, 'end': e, 'layout': lay, 'hero': [['@' + kw.lower(), kw.upper()]], 'el': el})
     plan = {'video': os.path.relpath(os.path.abspath(video), base), 'srt': os.path.relpath(os.path.abspath(srt), base), 'format': fmt, 'captions': True,
             'keys': [], 'beats': beats}
     with open(out, 'w') as f:
         json.dump(plan, f, ensure_ascii=False, indent=1)
-    log('wrote %s: %d beats (placeholders: replace every element with the one that shows what is said)' % (out, len(beats)))
+    log('wrote %s: %d beats; the pauses are in pauses.txt (placeholders: replace every element with the one that shows what is said; '
+        'if you move a part, keep its start where I speak again after a pause and its end where I stop)' % (out, len(beats)))
 
 
 def catalog():
