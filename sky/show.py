@@ -768,10 +768,17 @@ def auto(video, srt, out, fmt='16:9', log=print):
     beats = []
     themes = ['sky', 'light', 'sky', 'paper']
     n = 0
-    for k, (a, b) in enumerate(pace.draft_parts(dur, pauses, cues, part=(4.5, 10.0))):
+    parts = pace.draft_parts(dur, pauses, cues, part=(4.5, 10.0))
+    if parts and parts[0][0] == 0:                 # the hook: graphics only from frame 0 to the first pause
+        h = parts.pop(0)[1]
+        mw = pace.main_word(cues).capitalize()
+        beats.append({'at': 0.0, 'end': h, 'layout': 'graphics', 'theme': 'sky', 'hook': True,
+                      'caption': [[0.3, '*' + mw + '*']], 'el': {'kind': 'card', 'icon': 'check', 'label': mw, 't': 0.4}})
+    for k, (a, b) in enumerate(parts):
         lay = ('box', 'graphics')[k % 2]
         for (s, e, txt) in pace.phrases(cues, a, b):
-            kw = key_word(txt)
+            ws = txt.split()
+            kw = key_word(' '.join(ws[:max(1, int(len(ws) * 0.6 + 0.5))]))     # said early in the beat, so its moment falls inside it
             beats.append({'at': s, 'end': e, 'layout': lay, 'theme': themes[n % len(themes)],
                           'caption': [['@' + kw.lower(), '*' + kw.capitalize() + '*']],
                           'el': {'kind': 'card', 'icon': 'check', 'label': kw.capitalize(), 't': '@' + kw.lower()}})

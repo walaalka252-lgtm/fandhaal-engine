@@ -19,7 +19,8 @@ without it the framing keeps the centre) and ffmpeg. Fonts and the face model ar
 
 ```bash
 python3 run.py doctor                                   # checks ffmpeg, OpenCV face model, fonts
-python3 run.py auto VIDEO.mp4 VIDEO.srt -o plan.json --format 16:9   # evaluates the video, then a first storyboard
+python3 run.py clean VIDEO.mp4 VIDEO.srt -o clean.mp4               # first: fillers, repeated takes, long pauses
+python3 run.py auto clean.mp4 clean.srt -o plan.json --format 16:9   # evaluates the video, then a first storyboard
 python3 run.py els                                      # every element, what it is for and its fields
 python3 run.py check plan.json                          # problems: times outside a beat, unknown icons, parts too close
 python3 run.py stills plan.json -o stills               # one still per beat + stills/sheet.jpg: LOOK AT IT
@@ -60,6 +61,15 @@ command continues where it stopped. It ends with `DONE: final.mp4` (H.264, AAC).
   out in 1.35 s, graphics crossfade in 0.55 s. A box part lasts 3 s at least. Let box and graphics take turns. `"box"` picks the box: 16:9 `low` (a wide box at the bottom right),
   `right` (a tall box on the right) or `corner` (in the bottom-right corner); 9:16 `low` (the bottom half), `top` or
   `corner`. Without it the boxes take turns.
+- **Clean first**: `python3 run.py clean VIDEO SRT -o clean.mp4` cuts what a careful editor cuts: fillers (eem,
+  umm, hmm: a long steady sound with no word in it), a sentence said twice (the earlier take) and restart remarks
+  ("aan ku celiyo", "ii raali ahaw", "maya maya", "sorry"), and pauses longer than 0.8 s (→ 0.45 s). It cuts only in
+  pauses, on the frame grid (picture and voice stay in sync), with 12 ms voice fades and a small punch-in (100% / 106%)
+  at the cuts (`--no-punch` turns it off), and writes clean.mp4, clean.srt (re-timed) and cuts.txt. Then run `auto`
+  on clean.mp4 and clean.srt.
+- **The hook**: `auto` drafts the first beat as the hook (`"hook": true`): graphics only from frame 0 to the first
+  pause after 1.5–3.5 s, the main idea of the video in the strongest element. `check` warns when the hook is missing
+  or longer than 4.5 s.
 - **The video is evaluated first** (`pace.py`): a **short** video (2:00 or less: TikTok, Reels, Shorts) has me full frame
   **4–6 s** at the opening and between two parts; a **long** video (over 2:00: YouTube) has **10–30 s**, so it does not get
   graphics every few seconds. Every part starts where I speak again after a pause and ends where I stop (the pause

@@ -4,7 +4,9 @@
   long  (over 2:00, YouTube):    me full frame 10–30 s, so a long video does not get graphics every few seconds
 
 In both, every part starts and ends in a pause of the speech (after a sentence or a phrase), never while a sentence
-is still being said: the pause wins over the exact seconds. The pauses come from the audio (voice activity: the
+is still being said: the pause wins over the exact seconds. The video opens with the hook: a graphics part of about
+2–3.5 s from frame 0 to the first pause (the main idea of the video in the template's strongest picture); the speaker's
+first full-frame stretch comes right after it. The pauses come from the audio (voice activity: the
 voice energy in 200–3500 Hz falls to the noise floor for 0.25 s or longer), checked against the gaps of the SRT.
 Used by `auto` (the draft), `check` (the rules) and the renderer (the moves start in the pauses).
 """
@@ -22,6 +24,12 @@ SPEAKER = {'short': (4.0, 6.0), 'long': (10.0, 30.0)}
 SLACK = {'short': (0.5, 1.5), 'long': (1.0, 5.0)}   # what check lets the pause bend the range by (below, above)
 MIN_PAUSE = 0.25
 SR, HOP = 16000, 0.02
+HOOK = (1.5, 3.5)                                   # the hook ends in the first pause in this range …
+HOOK_MAX = 4.5                                      # … and never runs longer than this
+STOP = set('waa iyo oo ah ka ku u la in inuu inay inaad ayaa baa waxa waxaa waxay wuxuu waxaan waxaad ee kale haddii '
+           'hadda marka markaad markii sida sidaas kaas taas tan kan wax qof aad uu ay aan ma mid laakiin sidoo kadib '
+           'kuwa kuwaas halkan halkaas maxaa sababta dhab runtii aniga adiga isaga iyada annaga idinka iyaga '
+           'the and a to of in is it that for on you i we they this with be are was have not but so if at as'.split())
 
 
 def kind(dur):
@@ -37,10 +45,30 @@ def mmss(t):
     return '%d:%02d' % (t // 60, t % 60)
 
 
+def main_word(cues):
+    """The word the video is about (the content word said most often): the hook's placeholder title."""
+    n = {}
+    for (a, b, txt) in cues:
+        for w in txt.split():
+            w = w.strip('.,!?;:"\'()…').lower()
+            if len(w) >= 4 and w not in STOP and not w.isdigit():
+                n[w] = n.get(w, 0) + 1
+    return max(n, key=lambda w: (n[w], len(w))).upper() if n else 'HADAFKA'
+
+
+def hook_end(pauses, cues):
+    """Where the hook ends: the first pause after about 1.5–3.5 s (a sentence end first), else the end of my first line."""
+    stops = [(p[0], p[2]) for p in pauses if p[0] > 0.3]
+    t = _pick(stops, HOOK[0], HOOK[1], 2.6, (0.5, 1.0)) if stops else None
+    if t is None and cues and cues[0][1] <= HOOK_MAX:
+        t = cues[0][1]
+    return round(t, 2) if t else None
+
+
 def describe(dur, n_pauses=None):
     k = kind(dur)
     lo, hi = SPEAKER[k]
-    s = '%s video with my face (%s, %s 2:00): me full frame %g–%g s at the opening and between two parts; ' \
+    s = '%s video with my face (%s, %s 2:00): a 2–3.5 s hook, then me full frame %g–%g s after it and between two parts; ' \
         'every part starts and ends in a pause of my speech' % (k.upper(), mmss(dur), 'over' if k == 'long' else 'not over', lo, hi)
     if n_pauses is not None:
         s += ' (%d pauses found)' % n_pauses
@@ -202,9 +230,10 @@ def _pick(cands, lo, hi, target, slack):
     return None
 
 
-def draft_parts(dur, pauses, cues, part=(4.5, 10.0)):
-    """The graphics parts [(a, b)] of a draft: me full frame for the speaker range at the opening and between two parts,
-    each part from the end of a pause (a: I speak again) to the start of a later pause (b: I stop)."""
+def draft_parts(dur, pauses, cues, part=(4.5, 10.0), hook=True):
+    """The graphics parts [(a, b)] of a draft: the hook from 0 s to the first pause, then me full frame for the speaker
+    range after it and between two parts, each part from the end of a pause (a: I speak again) to the start of a later
+    pause (b: I stop). The first part returned is the hook (it starts at 0)."""
     k = kind(dur)
     lo, hi = SPEAKER[k]
     slack = (SLACK[k][0], max(SLACK[k][1], 3.0))
@@ -217,6 +246,10 @@ def draft_parts(dur, pauses, cues, part=(4.5, 10.0)):
         starts = [(c[0], 1) for c in cues]
         stops = [(c[1], 1) for c in cues]
     parts, t = [], 0.0
+    h = hook_end(pauses, cues) if hook else None
+    if h:
+        parts.append((0.0, h))
+        t = h
     while True:
         a = _pick([s for s in starts if s[0] > t + 0.5], t + lo, t + hi, t + (lo + hi) / 2, slack)
         if a is None or a > speech_end - part[0] * 0.8:
@@ -261,9 +294,10 @@ def phrases(cues, a, b, max_len=6.0, min_len=1.6):
 
 
 # ---------------------------------------------------------------- check
-def check(dur, parts, pauses, cues=None):
-    """Problems with the rhythm: me full frame outside the range, a part that starts or ends while I speak.
-    parts: [(a, b)] = the first beat's `at` and the last beat's `end` of every part, in order."""
+def check(dur, parts, pauses, cues=None, hook=True):
+    """Problems with the rhythm: no hook or a long one, me full frame outside the range, a part that starts or ends
+    while I speak. parts: [(a, b)] = the first beat's `at` and the last beat's `end` of every part, in order; a part
+    that starts at 0 s is the hook."""
     k = kind(dur)
     lo, hi = SPEAKER[k]
     s0, s1 = SLACK[k]
@@ -277,9 +311,26 @@ def check(dur, parts, pauses, cues=None):
 
     speech_end = cues[-1][1] if cues else dur
     prev_b = 0.0
+    hooked = bool(parts) and parts[0][0] < 0.4
+    if hooked:
+        a, b = parts[0]
+        if b - a > HOOK_MAX:
+            o = offer(stops, HOOK[0], HOOK[1])
+            probs.append('the hook lasts %.1f s: keep it about 2–3.5 s, from 0 s to the first pause%s' % (b - a, ' (' + o + ' s)' if o else ''))
+        if pauses and b < speech_end - 0.3 and speaking_at(pauses, b, 'b'):
+            o = offer(stops, b - 2.0, b + 2.0)
+            probs.append('the hook ends at %.1f s while I am speaking: end it where I stop%s' % (b, ' (' + o + ' s)' if o else ''))
+        prev_b = b
+    elif hook and speech_end > HOOK_MAX + 2:
+        o = offer(stops, HOOK[0], HOOK[1])
+        probs.append('no hook: open the video with a 2–3.5 s graphics part from 0 s to the first pause%s: the main idea of the '
+                     'video in the template\'s strongest picture, so the first seconds catch the eye' % (' (' + o + ' s)' if o else ''))
     for i, (a, b) in enumerate(parts):
+        if hooked and i == 0:
+            continue
         gap = a - prev_b
-        where = 'the opening' if i == 0 else 'between the parts at %.1f s and %.1f s' % (parts[i - 1][0], a)
+        first = i == (1 if hooked else 0)
+        where = ('the start (after the hook)' if hooked else 'the opening') if first else 'between the parts at %.1f s and %.1f s' % (parts[i - 1][0], a)
         if gap < lo - s0 or gap > hi + s1:
             o = offer(starts, prev_b + lo, prev_b + hi)
             probs.append('me full frame %.1f s at %s: in this %s video leave %g–%g s (start the part at the end of a pause%s)'
@@ -298,6 +349,6 @@ def check(dur, parts, pauses, cues=None):
         o = offer(starts, prev_b + lo, prev_b + hi)
         probs.append('me full frame %.1f s after the last part (from %.1f s): in this %s video bring a part in after %g–%g s%s'
                      % (tail, prev_b, k.upper(), lo, hi, ' (pauses: ' + o + ' s)' if o else ''))
-    if not parts and speech_end > hi + s1:
-        probs.append('no graphics part at all: in this %s video a part comes after %g–%g s of me full frame' % (k.upper(), lo, hi))
+    if len(parts) - (1 if hooked else 0) <= 0 and speech_end > hi + s1:
+        probs.append('no graphics part after the hook: in this %s video a part comes after %g–%g s of me full frame' % (k.upper(), lo, hi))
     return probs

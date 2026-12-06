@@ -1,6 +1,8 @@
 """Command line: python3 run.py <command> …   (or: python3 -m sky <command> …)
 
   doctor                                    check ffmpeg, OpenCV (face model), fonts
+  clean VIDEO SRT [-o clean.mp4] [--no-punch]  first: cuts fillers (eem, umm), repeated takes and long
+                                            pauses → clean.mp4 + clean.srt (re-timed) + cuts.txt; edit those
   auto VIDEO SRT [-o plan.json] [--format 16:9|9:16]
                                             evaluates the video (SHORT or LONG, the pauses → pauses.txt), then a first
                                             storyboard: the parts on the pauses, one beat per phrase
@@ -29,12 +31,21 @@ def main(argv=None):
     ap.add_argument('--at', default=None)
     ap.add_argument('--budget', type=float, default=None)
     ap.add_argument('--chunk', type=float, default=6.0)
+    ap.add_argument('--no-punch', action='store_true')
     a = ap.parse_args(argv)
     if a.cmd == 'doctor':
         return doctor()
     from sky import show, media
     if a.cmd == 'els':
         log(show.catalog())
+        return 0
+    if a.cmd == 'clean':
+        if len(a.args) < 2:
+            ap.error('clean VIDEO SRT')
+        from sky import clean as C, pace
+        video, srt = a.args[0], a.args[1]
+        cues = [(c[0], c[1], c[2]) for c in _cues(srt)]
+        C.clean(video, cues, a.out or 'clean.mp4', punch=not a.no_punch, log=log)
         return 0
     if a.cmd == 'auto':
         if len(a.args) < 2:
@@ -59,6 +70,17 @@ def main(argv=None):
         log('time %.0f s' % (time.time() - t0))
         return 0 if ok else 3
     ap.error('unknown command ' + a.cmd)
+
+
+def _cues(srt):
+    """(start, end, text) of every SRT line, with the engine's own parser."""
+    txt = open(srt, encoding='utf-8-sig', errors='replace').read()
+    try:
+        from sky.talk import parse_srt
+        return [(c['start'], c['end'], c['text']) for c in parse_srt(txt)]
+    except ImportError:
+        from sky.subs import parse_srt
+        return parse_srt(txt)
 
 
 def doctor():
