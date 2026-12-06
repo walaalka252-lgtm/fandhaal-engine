@@ -8,7 +8,10 @@ a rising chart, a long road, lists, grids), on a white field with soft red light
 in Inter ExtraBold Italic, key words red.
 
 plan.json gives the beats: {"at", "end", "layout": side|window|white, "el": {element}}; between the beats the
-speaker is full frame. Times inside an element may be seconds or "@word" (when that word is said)."""
+speaker is full frame. Times inside an element may be seconds or "@word" (when that word is said).
+
+The video is evaluated first (pace.py): short (2:00 or less) → me full frame 4–6 s between the parts; long → 10–30 s.
+The moves into and out of a part start in the pauses of my speech, never while a sentence is still being said."""
 import hashlib
 import json
 import math
@@ -20,13 +23,14 @@ import numpy as np
 import cv2
 
 from . import media
+from . import pace
 from . import draw as D
 from .util import clamp, prog, ease_out_cubic, ease_in_out_sine, hexrgb
 from . import kit_cards as cards
 from . import kit_els as els
 from . import kit_glass as glass
 
-VERSION = '2.0.0'
+VERSION = '2.1.0'
 FPS = 30
 FORMATS = {'9:16': (1080, 1920), '16:9': (1920, 1080)}
 LAYOUTS = ('side', 'window', 'white')
@@ -157,6 +161,7 @@ def load_plan(path):
             p = os.path.join(base, plan[k])
             if os.path.exists(p) or not os.path.exists(plan[k]):
                 plan[k] = p
+    plan['_dir'] = base
     return plan
 
 
@@ -173,6 +178,11 @@ class Show:
         self.dur = float(self.info['dur'])
         with open(plan['srt'], encoding='utf-8-sig') as f:
             self.cues = parse_srt(f.read())
+        self.tcues = [(c['start'], c['end'], c['text']) for c in self.cues]
+        try:                                   # where I pause: the moves start there (pace.py)
+            self.pauses = pace.find_pauses(plan['video'], self.tcues, self.dur, plan.get('_dir'))
+        except Exception:
+            self.pauses = []
         self.problems = []
         beats = []
         for i, b in enumerate(plan.get('beats', [])):
@@ -220,6 +230,15 @@ class Show:
         for p in P:
             p['o0'], p['o1'] = p['start'] - 0.8 * p['din'], p['start'] + 0.2 * p['din']
             p['c0'], p['c1'] = p['end'] - 0.1 * p['dout'], p['end'] + 0.9 * p['dout']
+            q = pace.before(self.pauses, p['start']) if self.pauses else None
+            if q and p['o0'] < q[0]:            # the move in starts when I stop speaking, never during my last words
+                p['o0'] = q[0]
+                p['o1'] = max(p['o1'], p['o0'] + p['din'])
+            r = pace.after(self.pauses, p['end']) if self.pauses else None
+            if r and p['c0'] < r[0]:            # and the move back starts when I stop again
+                d = r[0] - p['c0']
+                p['c0'] += d
+                p['c1'] += d
         for a, b in zip(P, P[1:]):
             if b['o0'] < a['c1']:
                 mid = (a['c1'] + b['o0']) / 2
@@ -789,6 +808,8 @@ def check(plan_path, log=print):
         if b['start'] - a['end'] < 0.6:
             probs.append('%s at %.1f s and %s at %.1f s are too close; leave at least 0.6 s of full frame between two layouts (or use one layout)'
                          % (a['layout'], a['end'], b['layout'], b['start']))
+    log(pace.describe(show.dur, len(show.pauses)))
+    probs += pace.check(show.dur, [(p['start'], p['end']) for p in show.periods], show.pauses, show.tcues)
     if not probs:
         log('OK: %d beats, %d layout periods, %.1f s' % (len(show.beats), len(show.periods), show.dur))
     for p in probs:
@@ -807,53 +828,32 @@ def key_word(text):
 
 
 def auto(video, srt, out, fmt='9:16', log=print):
-    """A first storyboard: one beat per phrase, layouts in turn (side, corner window, white), a hero element
-    with the key word on each beat. Then you rewrite every element to show what is said (run.py els)."""
+    """A first storyboard. The video is evaluated first: short or long (the full-frame lengths) and where I pause.
+    The parts sit between pauses (they start where I speak again, end where I stop), one beat per phrase, the layouts
+    in turn (side, corner window, white), a hero element with the key word on each beat. Then you rewrite every
+    element to show what is said (run.py els)."""
     info = media.probe(video)
     with open(srt, encoding='utf-8-sig') as f:
         cues = parse_srt(f.read())
     dur = info['dur']
-    phrases = []
-    for c in cues:
-        d = c['end'] - c['start']
-        n = max(1, int(round(d / 4.5)))
-        words = c['text'].split()
-        per = max(1, math.ceil(len(words) / n))
-        for k in range(0, len(words), per):
-            a = c['start'] + d * k / max(1, len(words))
-            b = c['start'] + d * min(len(words), k + per) / max(1, len(words))
-            phrases.append({'at': round(a, 2), 'end': round(b, 2), 'text': ' '.join(words[k:k + per])})
-    merged = []
-    for p in phrases:
-        if merged and (p['end'] - merged[-1]['at'] < 2.2 or merged[-1]['end'] - merged[-1]['at'] < 1.6):
-            merged[-1]['end'] = p['end']
-            merged[-1]['text'] += ' ' + p['text']
-        else:
-            merged.append(dict(p))
+    tc = [(c['start'], c['end'], c['text']) for c in cues]
+    base = os.path.dirname(os.path.abspath(out)) or '.'
+    pauses = pace.find_pauses(video, tc, dur, base)
+    pace.write_txt(os.path.join(base, 'pauses.txt'), pauses, dur)
+    log(pace.describe(dur, len(pauses)))
     order = ['side', 'window', 'white', 'window']
-    sizes = {'side': 2, 'window': 3, 'white': 1}
-    beats, k, i, t_free = [], 0, 0, 1.6
-    while i < len(merged):
+    beats = []
+    for k, (a, b) in enumerate(pace.draft_parts(dur, pauses, tc, part=(4.5, 10.0))):
         lay = order[k % len(order)]
-        group = []
-        while i < len(merged) and len(group) < sizes[lay]:
-            if merged[i]['at'] >= t_free:
-                group.append(merged[i])
-            i += 1
-        for g in group:
-            beats.append({'at': g['at'], 'end': g['end'], 'layout': lay,
-                          'el': {'kind': 'hero', 'icon': 'star', 'label': key_word(g['text'])}, 'say': g['text']})
-        if group:
-            t_free = group[-1]['end'] + 2.5
-            k += 1
-        while i < len(merged) and merged[i]['at'] < t_free:
-            i += 1
-    plan = {'video': os.path.relpath(video, os.path.dirname(os.path.abspath(out)) or '.'),
-            'srt': os.path.relpath(srt, os.path.dirname(os.path.abspath(out)) or '.'),
+        for (s, e, txt) in pace.phrases(tc, a, b):
+            beats.append({'at': s, 'end': e, 'layout': lay, 'el': {'kind': 'hero', 'icon': 'star', 'label': key_word(txt)}, 'say': txt})
+    plan = {'video': os.path.relpath(video, base),
+            'srt': os.path.relpath(srt, base),
             'format': fmt, 'captions': True, 'red': sorted(set(b['el']['label'].lower() for b in beats))[:40], 'beats': beats}
     with open(out, 'w') as f:
         json.dump(plan, f, indent=1, ensure_ascii=False)
-    log('wrote %s: %d beats (%.1f s of video). Now rewrite every "el" to show what is said (python3 run.py els).'
+    log('wrote %s: %d beats (%.1f s of video); the pauses are in pauses.txt. Now rewrite every "el" to show what is said '
+        '(python3 run.py els); if you move a part, keep its start where I speak again after a pause and its end where I stop.'
         % (out, len(beats), dur))
     return plan
 

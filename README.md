@@ -17,7 +17,7 @@ it the camera keeps the centre of the frame) and ffmpeg. Fonts and the face mode
 
 ```bash
 python3 run.py doctor                                  # checks ffmpeg, OpenCV face model, fonts
-python3 run.py auto VIDEO.mp4 VIDEO.srt -o plan.json --format 9:16   # a first storyboard (one beat per phrase)
+python3 run.py auto VIDEO.mp4 VIDEO.srt -o plan.json --format 9:16   # evaluates the video, then a first storyboard
 python3 run.py els                                     # every element, what it is for and its fields
 python3 run.py check plan.json                         # problems: times outside a beat, unknown icons, layouts too close
 python3 run.py stills plan.json -o stills              # one still per beat + stills/sheet.jpg: LOOK AT IT
@@ -53,7 +53,13 @@ command continues where it stopped. It ends with `DONE: final.mp4` (H.264, AAC).
 - One beat = one sentence or idea (1.6–6 s), no overlaps. Between the beats the speaker is full frame.
 - `layout`: `side` (1–2 beats), `window` (2–4 beats in a row), `white` (1–2 beats). Beats in a row with the same layout
   (less than 1.2 s apart) make one part; the moves between parts are eased (side 1.25 s, window 0.9 s, white 0.7 s).
-  Leave 2–4 s of full frame between two parts and let the parts take turns (side → window → white → window …).
+  Let the parts take turns (side → window → white → window …).
+- **The video is evaluated first** (`pace.py`): a **short** video (2:00 or less: TikTok, Reels, Shorts) has me full frame
+  **4–6 s** at the opening and between two parts; a **long** video (over 2:00: YouTube) has **10–30 s**, so it does not get
+  graphics every few seconds. Every part starts where I speak again after a pause and ends where I stop (the pause
+  wins over the exact seconds); the engine starts the moves in the pauses by itself. `auto` prints SHORT or LONG,
+  writes the pauses to `pauses.txt` (`*` = the end of a sentence) and drafts the parts on them; `check` lists every
+  full-frame stretch outside the range and every part that starts or ends while I am speaking.
 - `red`: the key words the subtitles show in red. `"captions": false` turns the subtitles off.
 
 ## Elements (`run.py els` prints them all with an example)
@@ -67,7 +73,8 @@ in half-sizes of the card, size; corners only, never the top-left where the titl
 
 ## How to make a good plan
 
-1. Start from `auto`: it cuts the SRT into phrases and puts the layouts in turn with a placeholder hero on each beat.
+1. Start from `auto`: it evaluates the video (short or long, the pauses), places the parts on the pauses with the right
+   full-frame lengths, cuts their SRT lines into phrases and puts the layouts in turn with a placeholder hero on each beat.
 2. Read every sentence like an editor: what is said **here**? Give it the one element that shows it (a comparison →
    balance, speed → gauge, a goal → route, the biggest problem → rank, people → people, wrong things → stamp, a list →
    list, the right way → road, time → progress, success → chart, long → distance, one idea → hero), with the speaker's
