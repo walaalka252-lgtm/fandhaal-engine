@@ -19,7 +19,7 @@ without it the framing keeps the centre) and ffmpeg. Fonts and the face model ar
 
 ```bash
 python3 run.py doctor                                   # checks ffmpeg, OpenCV face model, fonts
-python3 run.py auto VIDEO.mp4 VIDEO.srt -o plan.json --format 16:9   # a first storyboard (one beat per phrase)
+python3 run.py auto VIDEO.mp4 VIDEO.srt -o plan.json --format 16:9   # evaluates the video, then a first storyboard
 python3 run.py els                                      # every element, what it is for and its fields
 python3 run.py check plan.json                          # problems: times outside a beat, unknown icons, parts too close
 python3 run.py stills plan.json -o stills               # one still per beat + stills/sheet.jpg: LOOK AT IT
@@ -57,10 +57,15 @@ command continues where it stopped. It ends with `DONE: final.mp4` (H.264, AAC).
 - One beat = one sentence or idea (1.5–7 s), no overlaps. Time that no beat covers is the speaker full frame.
 - `layout`: `full` (me full frame, subtitles only), `box` (me in the rounded box beside the graphics) and `graphics`
   (graphics only). Beats in a row with the same layout (less than 1.2 s apart) make one part; the box moves in and
-  out in 1.35 s, graphics crossfade in 0.55 s. A box part lasts 3 s at least. Leave about 2 s of full frame between two
-  parts; let box and graphics take turns. `"box"` picks the box: 16:9 `low` (a wide box at the bottom right),
+  out in 1.35 s, graphics crossfade in 0.55 s. A box part lasts 3 s at least. Let box and graphics take turns. `"box"` picks the box: 16:9 `low` (a wide box at the bottom right),
   `right` (a tall box on the right) or `corner` (in the bottom-right corner); 9:16 `low` (the bottom half), `top` or
   `corner`. Without it the boxes take turns.
+- **The video is evaluated first** (`pace.py`): a **short** video (2:00 or less: TikTok, Reels, Shorts) has me full frame
+  **4–6 s** at the opening and between two parts; a **long** video (over 2:00: YouTube) has **10–30 s**, so it does not get
+  graphics every few seconds. Every part starts where I speak again after a pause and ends where I stop (the pause
+  wins over the exact seconds); the engine starts the moves in the pauses by itself. `auto` prints SHORT or LONG,
+  writes the pauses to `pauses.txt` (`*` = the end of a sentence) and drafts the parts on them; `check` lists every
+  full-frame stretch outside the range and every part that starts or ends while I am speaking.
 - `theme`: `sky` (hooks, journeys, goals), `light` (cards, lists, UI), `paper` (statements, warnings), `dark` (1–3
   contrast moments: a problem, a danger), `accent` (one big number). Themes change with a soft crossfade (a planet-rim
   flip to and from dark).
