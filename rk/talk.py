@@ -30,7 +30,7 @@ from . import kit_cards as cards
 from . import kit_els as els
 from . import kit_glass as glass
 
-VERSION = '2.1.0'
+VERSION = '2.2.0'
 FPS = 30
 FORMATS = {'9:16': (1080, 1920), '16:9': (1920, 1080)}
 LAYOUTS = ('side', 'window', 'white')
@@ -239,6 +239,8 @@ class Show:
                 d = r[0] - p['c0']
                 p['c0'] += d
                 p['c1'] += d
+            if p['start'] < 0.3:                # the hook: in from the very first frame
+                p['o0'] = p['o1'] = -0.01
         for a, b in zip(P, P[1:]):
             if b['o0'] < a['c1']:
                 mid = (a['c1'] + b['o0']) / 2
@@ -843,7 +845,13 @@ def auto(video, srt, out, fmt='9:16', log=print):
     log(pace.describe(dur, len(pauses)))
     order = ['side', 'window', 'white', 'window']
     beats = []
-    for k, (a, b) in enumerate(pace.draft_parts(dur, pauses, tc, part=(4.5, 10.0))):
+    parts = pace.draft_parts(dur, pauses, tc, part=(4.5, 10.0))
+    if parts and parts[0][0] == 0:                 # the hook: graphics only from frame 0 to the first pause
+        h = parts.pop(0)[1]
+        beats.append({'at': 0.0, 'end': h, 'layout': 'white', 'hook': True,
+                      'el': {'kind': 'hero', 'icon': 'star', 'label': pace.main_word(tc)},
+                      'say': 'HOOK: the main idea of the video in the strongest picture; ' + ' '.join(c[2] for c in tc if c[0] < h)})
+    for k, (a, b) in enumerate(parts):
         lay = order[k % len(order)]
         for (s, e, txt) in pace.phrases(tc, a, b):
             beats.append({'at': s, 'end': e, 'layout': lay, 'el': {'kind': 'hero', 'icon': 'star', 'label': key_word(txt)}, 'say': txt})
