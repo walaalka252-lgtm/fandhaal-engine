@@ -263,6 +263,7 @@ class Show:
                 b['o1'] = max(b['o1'], b['o0'] + 0.3)
         # the full-frame stretches: one camera move each (seeded, so each video gets its own)
         rng = random.Random(int(self.plan.get('seed', 0)) * 7 + 3)
+        self.cam = (rng.uniform(16, 24), rng.uniform(0, 6.28), rng.uniform(20, 30), rng.uniform(0, 6.28))
         edges = [0.0] + [x for p in P for x in (p['o0'], p['c1'])] + [self.dur]
         self.full = []
         prev = None

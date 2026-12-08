@@ -226,16 +226,11 @@ class Looks:
 
     # full-frame camera: a move per stretch between two parts
     def full_zoom(self, t):
-        mv, a, b = self.S.full_move(t)
-        u = clamp((t - a) / max(0.5, b - a))
-        u = u * u * (3 - 2 * u)
-        if mv == 'push':
-            return 1.0 + 0.07 * u, 0.0
-        if mv == 'pull':
-            return 1.07 - 0.07 * u, 0.0
-        if mv == 'drift':
-            return 1.05, (u - 0.5) * 0.035
-        return 1.0, 0.0
+        """One slow, continuous camera breath over the whole video (no jumps at the joins, never fast): its period,
+        phase and drift come from the seed, so each video gets its own."""
+        P, ph, P2, ph2 = self.S.cam
+        z = 1.035 + 0.035 * math.sin(2 * math.pi * t / P + ph)
+        return z, 0.012 * math.sin(2 * math.pi * t / P2 + ph2)
 
     # ---------------------------------------------------------------- the frame
     def compose(self, M, t, lay, e, face, m_full, p):
