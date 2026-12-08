@@ -29,12 +29,14 @@ from .util import clamp, prog, ease_out_cubic, ease_in_out_sine, hexrgb
 from . import kit_cards as cards
 from . import kit_els as els
 from . import kit_glass as glass
+from . import looks as L
+import random
 
-VERSION = '2.2.0'
+VERSION = '3.0.0'
 FPS = 30
 FORMATS = {'9:16': (1080, 1920), '16:9': (1920, 1080)}
-LAYOUTS = ('side', 'window', 'white')
-DUR = {'side': 1.25, 'window': 0.9, 'white': 0.7}
+LAYOUTS = L.LAYOUTS
+DUR = L.DUR
 ICONS = ['nav', 'bolt', 'pin', 'road', 'clock', 'hourglass', 'chart', 'dollar', 'star', 'heart', 'users', 'user_check',
          'shield', 'warn', 'ban', 'lock', 'book', 'gear', 'doc', 'chat', 'bulb']
 TIME_KEYS = {'t', 't_in', 't_out', 't_go', 't_road', 't_goal', 't_reach', 't_hot', 't_tag', 't_age', 't_all', 't_label',
@@ -190,11 +192,21 @@ class Show:
             end = resolve_time(b['end'], self.cues, at, self.problems, 'beat %d end' % (i + 1))
             lay = b.get('layout', 'window')
             if lay not in LAYOUTS:
-                self.problems.append('beat %d: layout must be side, window or white (not %r)' % (i + 1, lay))
+                self.problems.append('beat %d: layout must be one of %s (not %r)' % (i + 1, ', '.join(LAYOUTS), lay))
                 lay = 'window'
             el = resolve_el(b.get('el') or {}, self.cues, at - 0.5, self.problems, 'beat %d' % (i + 1))
             el['t1'] = end
-            beats.append({'id': i, 'at': at, 'end': end, 'layout': lay, 'el': el})
+            if lay == 'title':
+                el['_times'] = []
+                after = max(0.0, at - 0.3)
+                for w in str(el.get('text', '')).split():
+                    tw = word_time(self.cues, ' ' + w.strip('.,!?').lower() + ' ', after) or word_time(self.cues, w.strip('.,!?').lower(), after)
+                    ok = tw is not None and tw < end and (not el['_times'] or el['_times'][-1] is None or tw > el['_times'][-1] + 0.05)
+                    el['_times'].append(tw if ok else None)
+                    if ok:
+                        after = tw + 0.12
+            look = {k: b[k] for k in L.LOOK_KEYS if k in b}
+            beats.append({'id': i, 'at': at, 'end': end, 'layout': lay, 'el': el, 'look': look})
         beats.sort(key=lambda x: x['at'])
         self.beats = beats
         self.periods = self.make_periods()
@@ -215,7 +227,7 @@ class Show:
                 P[-1]['end'] = max(P[-1]['end'], b['end'])
                 P[-1]['beats'].append(b)
             else:
-                P.append({'layout': b['layout'], 'start': b['at'], 'end': b['end'], 'beats': [b]})
+                P.append({'layout': b['layout'], 'start': b['at'], 'end': b['end'], 'beats': [b], 'look': dict(b['look'])})
             b['period'] = P[-1]
         for p in P:
             d = DUR[p['layout']]
@@ -241,13 +253,30 @@ class Show:
                 p['c1'] += d
             if p['start'] < 0.3:                # the hook: in from the very first frame
                 p['o0'] = p['o1'] = -0.01
+                if p['layout'] == 'glass':       # the glass panel slides in over the first second, I glide aside
+                    p['o0'], p['o1'] = 0.0, 0.9
         for a, b in zip(P, P[1:]):
             if b['o0'] < a['c1']:
                 mid = (a['c1'] + b['o0']) / 2
                 a['c1'], b['o0'] = min(a['c1'], mid), max(b['o0'], mid)
                 a['c0'] = min(a['c0'], a['c1'] - 0.3)
                 b['o1'] = max(b['o1'], b['o0'] + 0.3)
+        # the full-frame stretches: one camera move each (seeded, so each video gets its own)
+        rng = random.Random(int(self.plan.get('seed', 0)) * 7 + 3)
+        edges = [0.0] + [x for p in P for x in (p['o0'], p['c1'])] + [self.dur]
+        self.full = []
+        prev = None
+        for a, b in zip(edges[::2], edges[1::2]):
+            mv = self.plan.get('full_moves', {}).get(str(len(self.full))) or rng.choice([m for m in L.FULL_MOVES if m != prev])
+            self.full.append((mv, a, b))
+            prev = mv
         return P
+
+    def full_move(self, t):
+        for mv, a, b in getattr(self, 'full', []):
+            if a - 0.05 <= t <= b + 0.05:
+                return mv, a, b
+        return 'static', 0.0, 1.0
 
     def state(self, t):
         """(layout or 'full', e 0..1, period)."""
@@ -488,7 +517,7 @@ def face_track(path, info, work, log=print):
 
 
 # ================================================================ one frame
-class Renderer:
+class Renderer(L.Looks):
     def __init__(self, show, work, log=print):
         self.S, self.work, self.log = show, work, log
         W, H = show.W, show.H
@@ -508,7 +537,7 @@ class Renderer:
             ws = []
             for i in range(int(c['start'] * FPS), int(c['hold'] * FPS) + 1, 3):
                 lay, e, p = show.state(i / FPS)
-                ws.append(self.sub_spot(lay, e)[2])
+                ws.append(self.sub_spot2(lay, e, p)[2])
             self.sub_w.append(max(480, min(ws)) if ws else 1400)
 
     # -- where the subtitles go: (centre x, baseline, max width, ink 0..1)
@@ -548,6 +577,8 @@ class Renderer:
         for b in self.S.beats:
             if not (b['at'] - 0.9 <= t <= b['end'] + 0.5):
                 continue
+            if b['layout'] == 'title':
+                continue
             key = (b['id'], int(size[0]), int(size[1]))
             if key not in self.cache:
                 if len(self.cache) > 40:
@@ -564,14 +595,15 @@ class Renderer:
         M = src_u8.astype(np.float32) * (1 / 255.0)
         face = (self.fx[min(i, len(self.fx) - 1)] * self.sw, self.fy[min(i, len(self.fy) - 1)] * self.sh)
         full_reg = (0, 0, W, H)
-        m_full = cover(self.sw, self.sh, full_reg, face, (W / 2, H * (0.42 if W > H else 0.40)))
+        z, drift = self.full_zoom(t)
+        m_full = cover(self.sw, self.sh, full_reg, face, (W / 2 + drift * W, H * (0.42 if W > H else 0.40)), zoom=z)
         if lay == 'full' or e <= 0.0005:
             out = warp(M, m_full, W, H)
-        elif S.fmt == '16:9':
-            out = self.frame16(M, t, lay, e, face, m_full)
         else:
-            out = self.frame9(M, t, lay, e, face, m_full)
-        cx, by, mw, ink = self.sub_spot(lay, e)
+            out = self.compose(M, t, lay, e, face, m_full, p)
+        cx, by, mw, ink = self.sub_spot2(lay, e, p)
+        if lay == 'title':
+            ink = 0.0
         if S.plan.get('captions', True):
             self.subs.draw(out, t, cx, by, self.chunk_w(t), ink)
         return (np.clip(out, 0, 1) * 255 + 0.5).astype(np.uint8)
@@ -797,6 +829,11 @@ def check(plan_path, log=print):
             if v > b['end'] - 0.25 or v < b['at'] - 1.0:
                 probs.append('beat %d: %s is at %.2f s, outside the beat (%.2f–%.2f s): move the beat or pick another word'
                              % (n, k, v, b['at'], b['end']))
+        if b['layout'] == 'title':
+            if not str(el.get('text', '')).strip():
+                probs.append('beat %d: a title beat needs "el": {"kind": "title", "text": "..."}' % n)
+            prev = b
+            continue
         try:
             els.make(dict(el), 960, 560, '9')
         except Exception as e:
@@ -829,39 +866,90 @@ def key_word(text):
     return (max(ws, key=len) if ws else (text.split() or ['…'])[0]).upper()
 
 
-def auto(video, srt, out, fmt='9:16', log=print):
-    """A first storyboard. The video is evaluated first: short or long (the full-frame lengths) and where I pause.
-    The parts sit between pauses (they start where I speak again, end where I stop), one beat per phrase, the layouts
-    in turn (side, corner window, white), a hero element with the key word on each beat. Then you rewrite every
-    element to show what is said (run.py els)."""
+def seed_of(srt_text, dur):
+    return int(hashlib.sha1(('%s|%.2f' % (srt_text, dur)).encode()).hexdigest()[:8], 16)
+
+
+def pick_look(rng, lay, fmt, used):
+    """A look for a part that the parts before it in this video have not used yet, if there is one."""
+    ch = L.CHOICES.get(lay, {})
+    opts = [{}]
+    for k, vals in (('pos', ch.get('pos16' if fmt == '16:9' else 'pos9')), ('shape', ch.get('shape')), ('in', ch.get('in'))):
+        if vals:
+            opts = [dict(o, **{k: v}) for o in opts for v in vals]
+    fresh = [o for o in opts if (lay, tuple(sorted(o.items()))) not in used] or opts
+    o = rng.choice(fresh)
+    used.add((lay, tuple(sorted(o.items()))))
+    return o
+
+
+def auto(video, srt, out, fmt='9:16', log=print, seed=None):
+    """A first storyboard, different for every video. The video is evaluated first: short or long (the full-frame
+    lengths) and where I pause. Then a seed (from the words and the length, or --seed) picks this video's own
+    structure: how it opens (graphics, kinetic title over me, me in a window, me cut out, me beside the panel), the
+    order of the layouts (side, window, white, frame, glass, never the same twice in a row), and each part's look
+    (which side, which corner, which window shape, how it comes in), and the camera move of each full-frame stretch.
+    Then you rewrite every element to show what is said (run.py els)."""
     info = media.probe(video)
     with open(srt, encoding='utf-8-sig') as f:
-        cues = parse_srt(f.read())
+        srt_text = f.read()
+    cues = parse_srt(srt_text)
     dur = info['dur']
+    if seed is None:
+        seed = seed_of(srt_text, dur)
+    rng = random.Random(seed)
     tc = [(c['start'], c['end'], c['text']) for c in cues]
     base = os.path.dirname(os.path.abspath(out)) or '.'
     pauses = pace.find_pauses(video, tc, dur, base)
     pace.write_txt(os.path.join(base, 'pauses.txt'), pauses, dur)
     log(pace.describe(dur, len(pauses)))
-    order = ['side', 'window', 'white', 'window']
+    used = set()
     beats = []
     parts = pace.draft_parts(dur, pauses, tc, part=(4.5, 10.0))
-    if parts and parts[0][0] == 0:                 # the hook: graphics only from frame 0 to the first pause
+    opening = rng.choice(['white', 'window', 'frame', 'glass', 'side'])
+    if parts and parts[0][0] == 0:                 # the hook: from frame 0 to the first pause, its own way each video
         h = parts.pop(0)[1]
-        beats.append({'at': 0.0, 'end': h, 'layout': 'white', 'hook': True,
-                      'el': {'kind': 'hero', 'icon': 'star', 'label': pace.main_word(tc)},
-                      'say': 'HOOK: the main idea of the video in the strongest picture; ' + ' '.join(c[2] for c in tc if c[0] < h)})
+        said = ' '.join(c[2] for c in tc if c[0] < h)
+        hb = {'at': 0.0, 'end': h, 'layout': opening, 'hook': True}
+        hb.update(pick_look(rng, opening, fmt, used))
+        if opening == 'title':
+            words = [w.strip('.,!?') for w in said.split()][:6]
+            hb['el'] = {'kind': 'title', 'text': ' '.join(words), 'red': [pace.main_word(tc).lower()]}
+        else:
+            hb['el'] = {'kind': 'hero', 'icon': 'star', 'label': pace.main_word(tc)}
+        hb['say'] = 'HOOK (' + opening + '): the main idea of the video in the strongest picture; ' + said
+        beats.append(hb)
+    pool = ['side', 'window', 'white', 'frame', 'glass']
+    last = beats[-1]['layout'] if beats else None
     for k, (a, b) in enumerate(parts):
-        lay = order[k % len(order)]
-        for (s, e, txt) in pace.phrases(tc, a, b):
-            beats.append({'at': s, 'end': e, 'layout': lay, 'el': {'kind': 'hero', 'icon': 'star', 'label': key_word(txt)}, 'say': txt})
+        cand = [x for x in pool if x != last]
+        if k == len(parts) - 1:
+            cand = [x for x in cand if x != 'title'] or cand
+        lay = rng.choice(cand)
+        look = pick_look(rng, lay, fmt, used)
+        ph = pace.phrases(tc, a, b)
+        if lay == 'title':                          # a title part holds one phrase; the rest of the part goes full
+            ph = ph[:1]
+        for (s, e, txt) in ph:
+            if lay == 'title':
+                el = {'kind': 'title', 'text': ' '.join(txt.split()[:6]), 'red': [key_word(txt).lower()]}
+            else:
+                el = {'kind': 'hero', 'icon': 'star', 'label': key_word(txt)}
+            bt = {'at': s, 'end': e, 'layout': lay, 'el': el, 'say': txt}
+            bt.update(look)
+            beats.append(bt)
+        last = lay
     plan = {'video': os.path.relpath(video, base),
-            'srt': os.path.relpath(srt, base),
-            'format': fmt, 'captions': True, 'red': sorted(set(b['el']['label'].lower() for b in beats))[:40], 'beats': beats}
+            'srt': os.path.relpath(srt, base), 'seed': seed,
+            'format': fmt, 'captions': True,
+            'red': sorted(set((b['el'].get('label') or '').lower() for b in beats if b['el'].get('label')))[:40], 'beats': beats}
     with open(out, 'w') as f:
         json.dump(plan, f, indent=1, ensure_ascii=False)
+    log('seed %d → opening: %s; parts: %s' % (seed, opening, ' → '.join(
+        '%s(%s)' % (b['layout'], ','.join(str(b.get(k)) for k in L.LOOK_KEYS if b.get(k))) for b in beats
+        if b is beats[0] or b['layout'] != beats[beats.index(b) - 1]['layout'])))
     log('wrote %s: %d beats (%.1f s of video); the pauses are in pauses.txt. Now rewrite every "el" to show what is said '
-        '(python3 run.py els); if you move a part, keep its start where I speak again after a pause and its end where I stop.'
+        '(python3 run.py els). Keep the layouts and looks auto chose: they are what makes this video its own.'
         % (out, len(beats), dur))
     return plan
 

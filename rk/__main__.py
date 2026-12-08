@@ -32,6 +32,7 @@ def main(argv=None):
     ap.add_argument('--budget', type=float, default=None)
     ap.add_argument('--chunk', type=float, default=6.0)
     ap.add_argument('--no-punch', action='store_true')
+    ap.add_argument('--seed', type=int, default=None)
     a = ap.parse_args(argv)
     if a.cmd == 'doctor':
         return doctor()
@@ -53,7 +54,7 @@ def main(argv=None):
         video, srt = a.args[0], a.args[1]
         info = media.probe(video)
         fmt = a.format or ('9:16' if info['h'] >= info['w'] else '16:9')
-        talk.auto(video, srt, a.out or 'plan.json', fmt, log=log)
+        talk.auto(video, srt, a.out or 'plan.json', fmt, log=log, seed=a.seed)
         return 0
     if a.cmd == 'check':
         probs = talk.check(a.args[0], log=log)

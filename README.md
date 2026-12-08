@@ -1,4 +1,20 @@
-# Hal-abuur Red Kinetic Talk engine (2.0)
+# Fandhaal Red Kinetic Talk engine (3.0)
+
+**New in 3.0: no two videos alike.** `auto` picks a seed from the words and length of the footage (or `--seed N`) and
+with it this video's own structure: how it opens (graphics, a kinetic title over me, me in a window, me in a big frame,
+a glass panel beside me, me beside the panel), the order of the layouts (never the same twice in a row) and each part's look:
+
+| layout | look fields on the beat |
+|---|---|
+| `side` | `"pos"`: left/right (16:9), top/bottom (9:16) · `"in"`: push/wipe |
+| `window` | `"pos"`: bl/br/tl/tr · `"shape"`: round/circle/pill · `"in"`: shrink/pop/slide |
+| `white` | `"in"`: fade/iris/swipe |
+| `frame` | me in a big rounded frame beside the graphics · `"pos"`: left/right (16:9), top/bottom (9:16) · `"in"`: shrink/tilt |
+| `glass` | I stay full (moved to one side), a frosted glass panel slides in on the other side with the graphics · `"in"`: slide/rise |
+
+Every full-frame stretch gets its own camera move (static, slow push, slow pull, drift). Keep the layouts and looks
+`auto` chose (rewrite only the elements): they are what makes this video its own.
+
 
 Renders the **Red Kinetic Talk** edit of a talking-head video from the footage, its SRT and a small `plan.json`.
 The speaker is full frame, or **beside a white side panel** that slides in on one long eased move (the speaker
