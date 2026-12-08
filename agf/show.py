@@ -345,11 +345,12 @@ class Renderer:
     def full_map(self, i):
         W, H, sw, sh = self.W, self.H, self.sw, self.sh
         fx, fy, fw = self.face(i)
-        z, dr = 1.0, 0.0
-        if not getattr(self, '_mir', (False, False))[0] and not getattr(self, '_mir', (False, False))[1]:
-            P, ph, P2, ph2 = self.show.cam            # one slow continuous camera breath: no jumps at the joins
-            t_ = i / FPS
-            z, dr = 1.035 + 0.035 * math.sin(2 * math.pi * t_ / P + ph), 0.012 * math.sin(2 * math.pi * t_ / P2 + ph2)
+        P, ph, P2, ph2 = self.show.cam                # one slow continuous camera breath: no jumps at the joins
+        t_ = i / FPS
+        z, dr = 1.035 + 0.035 * math.sin(2 * math.pi * t_ / P + ph), 0.012 * math.sin(2 * math.pi * t_ / P2 + ph2)
+        mx, my = getattr(self, '_mir', (False, False))
+        if mx:
+            dr = -dr                                  # the mirrored source: the same drift seen from the other side
         s = max(W / sw, H / sh) * z
         tx = min(0.0, max(W - sw * s, W / 2 + dr * W - fx * s))
         ty = min(0.0, max(H - sh * s, H * 0.40 - fy * s))
