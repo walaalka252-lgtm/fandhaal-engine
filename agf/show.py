@@ -225,6 +225,7 @@ class Show:
                 p['b'] = b
                 p['span'] = (a if p['shrink'] else -1.0, (b + 0.97) if p['expand'] else D + 1)
         rng = random.Random(int(self.plan.get('seed', 0)) * 11 + 5)      # a camera move per full-frame stretch
+        self.cam = (rng.uniform(16, 24), rng.uniform(0, 6.28), rng.uniform(20, 30), rng.uniform(0, 6.28))
         edges = [0.0] + [x for p in self.parts for x in p['span']] + [D]
         self.full = []
         prev = None
@@ -346,10 +347,9 @@ class Renderer:
         fx, fy, fw = self.face(i)
         z, dr = 1.0, 0.0
         if not getattr(self, '_mir', (False, False))[0] and not getattr(self, '_mir', (False, False))[1]:
-            mv, a, b = self.show.full_move(i / FPS)
-            u = clamp((i / FPS - a) / max(0.5, b - a))
-            u = u * u * (3 - 2 * u)
-            z, dr = {'push': (1 + 0.07 * u, 0.0), 'pull': (1.07 - 0.07 * u, 0.0), 'drift': (1.05, (u - 0.5) * 0.035)}.get(mv, (1.0, 0.0))
+            P, ph, P2, ph2 = self.show.cam            # one slow continuous camera breath: no jumps at the joins
+            t_ = i / FPS
+            z, dr = 1.035 + 0.035 * math.sin(2 * math.pi * t_ / P + ph), 0.012 * math.sin(2 * math.pi * t_ / P2 + ph2)
         s = max(W / sw, H / sh) * z
         tx = min(0.0, max(W - sw * s, W / 2 + dr * W - fx * s))
         ty = min(0.0, max(H - sh * s, H * 0.40 - fy * s))
