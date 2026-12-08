@@ -15,6 +15,7 @@ import time
 
 import numpy as np
 import cv2
+import random
 
 from . import media, els, pace
 from .kit import (paper, rrect_alpha, paste, fill, soft_shadow, lerp, clamp, ease_io_sine, ease_io_cubic, Lay, draw_heroes,
@@ -24,7 +25,14 @@ from .subs import CloudSubs, parse_srt
 VERSION = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'VERSION')).read().strip()
 FPS = 30
 FORMATS = {'9:16': (1080, 1920), '16:9': (1920, 1080)}
-LAYOUTS = ('full', 'side', 'paper')
+LAYOUTS = ('full', 'side', 'paper', 'pip')
+LOOK_KEYS = ('pos', 'shape', 'in')
+CHOICES = {                      # each part's look: two parts, two videos, two runs never come out alike
+    'side': {'pos16': ['left', 'right'], 'pos9': ['bottom', 'top']},
+    'paper': {'in': ['dot', 'wipe', 'blur']},
+    'pip': {'pos16': ['bl', 'br', 'tl', 'tr'], 'pos9': ['bl', 'br', 'tl', 'tr'], 'shape': ['phone', 'tile', 'wide']},
+}
+FULL_MOVES = ('static', 'push', 'pull', 'drift')
 TIME_KEYS = {'t', 't_goal', 't_card', 't_draw', 't_walk', 't_caption', 't_go', 't_sub', 't_pill', 't_x', 't_arrow', 't_chip',
              't_tag', 't_lines', 't_fill'}
 SIDE_MOVE = 1.25
@@ -148,7 +156,7 @@ class Show:
                 continue
             lay = b.get('layout', 'side')
             if lay not in LAYOUTS:
-                self.problems.append('%s: layout must be full, side or paper (not %r)' % (where, lay))
+                self.problems.append('%s: layout must be full, side, paper or pip (not %r)' % (where, lay))
                 lay = 'side'
             el = resolve_el(b.get('el') or {}, self.cues, at, self.problems, where + '.el')
             obj = els.make(el, at, end)
@@ -165,7 +173,8 @@ class Show:
                     continue
                 col = ORANGE if (len(h) > 2 and str(h[2]).lower() in ('orange', 'accent')) else INK
                 heroes.append((ht, str(h[1]).upper(), col))
-            self.beats.append({'id': n, 'at': at, 'end': end, 'layout': lay, 'el': obj, 'spec': el, 'hero': heroes})
+            look = {k: b[k] for k in LOOK_KEYS if k in b}
+            self.beats.append({'id': n, 'at': at, 'end': end, 'layout': lay, 'el': obj, 'spec': el, 'hero': heroes, 'look': look})
         self.beats.sort(key=lambda b: b['at'])
         self.make_parts()
 
@@ -180,7 +189,7 @@ class Show:
                 cur['beats'].append(b)
                 cur['b'] = max(cur['b'], b['end'])
             else:
-                cur = {'layout': b['layout'], 'a': b['at'], 'b': b['end'], 'beats': [b]}
+                cur = {'layout': b['layout'], 'a': b['at'], 'b': b['end'], 'beats': [b], 'look': dict(b['look'])}
                 self.parts.append(cur)
         for p in self.parts:
             p['a0'], p['b0'] = p['a'], p['b']          # the words of the part (check); the moves may start in the pauses
@@ -193,7 +202,7 @@ class Show:
             a, b = p['a'], p['b']
             q = pace.before(self.pauses, a) if self.pauses else None
             r = pace.after(self.pauses, b) if self.pauses else None
-            if p['layout'] == 'side':
+            if p['layout'] in ('side', 'pip'):
                 p['in0'] = a - 0.30 if a > 0.6 else None
                 p['out0'] = b - 0.45 if b < D - 1.0 else None
                 if p['in0'] is not None and q and p['in0'] < q[0]:        # in when I stop speaking, not during my last words
@@ -215,6 +224,20 @@ class Show:
                 p['expand'] = pchip([b - 0.30, b - 0.20, b + 0.35, b + 0.97, b + 1.07], [L0, L0, math.log(0.36), 0, 0]) if b < D - 1.1 else None
                 p['b'] = b
                 p['span'] = (a if p['shrink'] else -1.0, (b + 0.97) if p['expand'] else D + 1)
+        rng = random.Random(int(self.plan.get('seed', 0)) * 11 + 5)      # a camera move per full-frame stretch
+        edges = [0.0] + [x for p in self.parts for x in p['span']] + [D]
+        self.full = []
+        prev = None
+        for a0, b0 in zip(edges[::2], edges[1::2]):
+            mv = rng.choice([m for m in FULL_MOVES if m != prev])
+            self.full.append((mv, a0, b0))
+            prev = mv
+
+    def full_move(self, t):
+        for mv, a, b in getattr(self, 'full', []):
+            if a - 0.05 <= t <= b + 0.05:
+                return mv, a, b
+        return 'static', 0.0, 1.0
 
     def hold_last(self, p, d):
         """The move out was carried into my pause by d s: the last card and hero word stay on until it starts."""
@@ -242,7 +265,7 @@ class Show:
     def sounds(self):
         s = []
         for p in self.parts:
-            if p['layout'] == 'side':
+            if p['layout'] in ('side', 'pip'):
                 if p['in0'] is not None: s.append((p['in0'] + 0.1, 'whoosh', 1.0))
                 if p['out0'] is not None: s.append((p['out0'] + 0.1, 'whoosh', 0.9))
             else:
@@ -314,13 +337,21 @@ class Renderer:
     # ---------- camera ----------
     def face(self, i):
         i = min(max(0, i), len(self.fx) - 1)
-        return self.fx[i], self.fy[i], max(8.0, self.fw[i])
+        fx, fy = self.fx[i], self.fy[i]
+        mx, my = getattr(self, '_mir', (False, False))
+        return (self.sw - fx if mx else fx), (self.sh - fy if my else fy), max(8.0, self.fw[i])
 
     def full_map(self, i):
         W, H, sw, sh = self.W, self.H, self.sw, self.sh
         fx, fy, fw = self.face(i)
-        s = max(W / sw, H / sh)
-        tx = min(0.0, max(W - sw * s, W / 2 - fx * s))
+        z, dr = 1.0, 0.0
+        if not getattr(self, '_mir', (False, False))[0] and not getattr(self, '_mir', (False, False))[1]:
+            mv, a, b = self.show.full_move(i / FPS)
+            u = clamp((i / FPS - a) / max(0.5, b - a))
+            u = u * u * (3 - 2 * u)
+            z, dr = {'push': (1 + 0.07 * u, 0.0), 'pull': (1.07 - 0.07 * u, 0.0), 'drift': (1.05, (u - 0.5) * 0.035)}.get(mv, (1.0, 0.0))
+        s = max(W / sw, H / sh) * z
+        tx = min(0.0, max(W - sw * s, W / 2 + dr * W - fx * s))
         ty = min(0.0, max(H - sh * s, H * 0.40 - fy * s))
         return s, tx, ty
 
@@ -444,6 +475,75 @@ class Renderer:
             fill(frame, np.clip(al - er, 0, 1) * (0.85 - 0.5 * yy), WHITE, x0, y0)
         return (cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2)
 
+    # ---------- pip: me in a glass-framed window floating on the paper ----------
+    def pip_rect(self, look):
+        W, H = self.W, self.H
+        shape, pos = look.get('shape', 'phone'), look.get('pos', 'bl')
+        if self.show.fmt == '16:9':
+            w, h = {'phone': (420, 740), 'tile': (560, 560), 'wide': (720, 440)}[shape]
+            x = 80 if pos[1] == 'l' else W - 80 - w
+            y = (H - h) / 2 if shape == 'phone' else (80 if pos[0] == 't' else H - 80 - h)
+        else:
+            w, h = {'phone': (440, 760), 'tile': (560, 560), 'wide': (900, 560)}[shape]
+            x = 60 if pos[1] == 'l' else W - 60 - w
+            if shape == 'wide':
+                x = (W - w) / 2
+            y = 120 if pos[0] == 't' else H - 300 - h
+        return float(x), float(y), float(w), float(h)
+
+    def pip(self, src, i, t, p):
+        W, H = self.W, self.H
+        look = p['look']
+        e = self.show.side_e(p, t)
+        x, y, w, h = self.pip_rect(look)
+        fr = paper(W, H).copy()
+        if self.show.fmt == '16:9':
+            if x < W / 2:
+                L = Lay((x + w + 80, 100, W - (x + w + 80) - 90, H - 260))
+                sub_x = x + w + 80 + (W - (x + w + 80) - 90) / 2
+            else:
+                L = Lay((90, 100, x - 170, H - 260))
+                sub_x = 90 + (x - 170) / 2
+        else:
+            if y > H / 2:
+                L = Lay((60, 110, W - 120, y - 200))
+            else:
+                L = Lay((60, y + h + 60, W - 120, H - (y + h + 60) - 300))
+            sub_x = W / 2
+        self.draw_beats(fr, L, p, t)
+        M = self.full_map(i)
+        fx, fy, fw = self.face(i)
+        s, tx, ty = M
+        # the window's own view: my face in its middle, a little closer than full frame
+        sp = max(w / self.sw, h / self.sh) * 1.25
+        cxf, cyf = fx * s + tx, fy * s + ty
+        # geometry from the full frame (e = 0) to the window (e = 1)
+        gx, gy = lerp(0, x, e), lerp(0, y, e)
+        gw, gh = lerp(W, w, e), lerp(H, h, e)
+        ss = lerp(s, sp, e)
+        ox = lerp(tx, x + w / 2 - fx * sp, e) - gx
+        oy = lerp(ty, y + h * 0.42 - fy * sp, e) - gy
+        bw, bh = max(8, int(round(gw))), max(8, int(round(gh)))
+        ox = min(0.0, max(bw - self.sw * ss, ox))
+        oy = min(0.0, max(bh - self.sh * ss, oy))
+        view = cv2.warpAffine(src, np.float32([[ss, 0, ox], [0, ss, oy]]), (bw, bh), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+        r = lerp(0.0, 44.0 if look.get('shape') != 'tile' else 60.0, min(1.0, e * 1.4))
+        x0, y0 = int(round(gx)), int(round(gy))
+        al = rrect_alpha(x0, y0, bw, bh, x0 + bw / 2, y0 + bh / 2, bw, bh, r)
+        if e < 1:                                       # the paper comes in around me as I shrink into the window
+            a = clamp(e * 1.6)
+            full = self.view(src, M)
+            fr = (fr.astype(np.float32) * a + full.astype(np.float32) * (1 - a)).astype(np.uint8)
+        soft_shadow(fr, al, x0, y0, dy=max(4, bh * 0.03), sigma=max(6, min(bw, bh) * 0.05), k=0.22 * e)
+        paste(fr, view, al, x0, y0)
+        if e > 0.3:                                     # an iOS glass rim: a thin bright edge, brighter on top
+            er = cv2.erode(al, np.ones((5, 5), np.uint8))
+            yy = np.linspace(0, 1, bh, dtype=np.float32)[:, None]
+            fill(fr, np.clip(al - er, 0, 1) * (0.95 - 0.55 * yy) * clamp((e - 0.3) / 0.5), WHITE, x0, y0)
+        if self.show.fmt != '16:9':
+            self.sub_y_now = (y - 70) if y > H / 2 else min(H * 0.88, y + h + 90 + 0.0) if False else H * 0.882
+        return fr, lerp(W / 2, sub_x, e), clamp(e * 1.4)
+
     def frame(self, src, i):
         show = self.show
         t = i / FPS
@@ -459,6 +559,30 @@ class Renderer:
             elif p['expand'] and t >= p['b'] - 0.35:
                 curve = p['expand']
             ink = 1.0
+            style = p['look'].get('in', 'dot')
+            if curve is not None and style != 'dot':
+                if curve is p['shrink']:
+                    u = clamp((t - p['a'] + 0.05) / 1.1)
+                else:
+                    u = 1 - clamp((t - p['b'] + 0.3) / 1.2)
+                u = u * u * (3 - 2 * u)
+                if u < 0.999:
+                    M = self.full_map(i)
+                    view = self.view(src, M)
+                    if style == 'blur':
+                        k = 1 + 2 * int(2 + 22 * u)
+                        v = cv2.GaussianBlur(view, (k, k), 0)
+                        z = 1 + 0.06 * u
+                        v = cv2.warpAffine(v, np.float32([[z, 0, W / 2 * (1 - z)], [0, z, H / 2 * (1 - z)]]), (W, H), borderMode=cv2.BORDER_REPLICATE)
+                        a = sstep_np(0.25, 1.0, u)
+                        fr = (fr.astype(np.float32) * a + v.astype(np.float32) * (1 - a)).astype(np.uint8)
+                    else:                                  # wipe: the paper sweeps in with a soft edge, left to right
+                        X = np.arange(W, dtype=np.float32)[None, :] + np.arange(H, dtype=np.float32)[:, None] * 0.25
+                        edge = -0.25 * H - 160 + (W + 0.25 * H + 320) * u
+                        a = np.clip((edge - X) / 160.0, 0, 1)[..., None]
+                        fr = (fr.astype(np.float32) * a + view.astype(np.float32) * (1 - a)).astype(np.uint8)
+                    ink = u
+                curve = None
             if curve is not None:
                 geom = self.card_geom(curve, t)
                 if geom is not None:
@@ -470,28 +594,55 @@ class Renderer:
                     ix = max(0, min(x1, sub_x + 300) - max(x0, sub_x - 300))
                     iy = max(0, min(y1, self.sub_y + 22) - max(y0, self.sub_y - 22))
                     ink = 1.0 - ix * iy / (600 * 44)
+        elif p is not None and p['layout'] == 'pip':
+            fr, sub_x, ink = self.pip(src, i, t, p)
         elif p is not None and p['layout'] == 'side':
             e = show.side_e(p, t)
+            pos = p['look'].get('pos')
             if show.fmt == '16:9':
-                fr, left = self.side16(src, i, e)
+                mir = pos == 'right'                  # the speaker on the right, the paper card from the dark left
+                self._mir = (mir, False)
+                fr, left = self.side16(np.ascontiguousarray(src[:, ::-1]) if mir else src, i, e)
+                self._mir = (False, False)
+                if mir:
+                    fr = np.ascontiguousarray(fr[:, ::-1])
+                    left = W - left - self.cw
                 canvas = paper(self.cw, self.ch).copy()
                 self.draw_beats(canvas, self.L_card, p, t)
                 paste(fr, canvas, self.card_al, int(round(left)), self.ctop)
-                sub_x = lerp(W / 2, (self.card_left - 40) / 2, e)
+                sub_x = lerp(W / 2, (W - (self.card_left - 40) / 2) if mir else (self.card_left - 40) / 2, e)
             else:
-                fr = self.split9(src, i, e)
+                top = pos == 'top'                    # the speaker on top, the paper panel rising from below
+                self._mir = (False, top)
+                fr = self.split9(np.ascontiguousarray(src[::-1]) if top else src, i, e)
+                self._mir = (False, False)
                 canvas = paper(W, 960).copy()
                 self.draw_beats(canvas, self.L_panel, p, t)
-                yi = int(round(960.0 * e - 960.0))
-                soft_shadow(fr, self.panel_al, 0, yi, dy=8, sigma=16, k=0.30)
-                paste(fr, canvas, self.panel_al, 0, yi)
+                if top:
+                    fr = np.ascontiguousarray(fr[::-1])
+                    yi = int(round(H - 960.0 * e))
+                    al = self.panel_al[::-1]
+                    soft_shadow(fr, al, 0, yi, dy=-8, sigma=16, k=0.30)
+                    paste(fr, canvas, np.ascontiguousarray(al), 0, yi)
+                    self.sub_y_now = H * 0.40
+                else:
+                    yi = int(round(960.0 * e - 960.0))
+                    soft_shadow(fr, self.panel_al, 0, yi, dy=8, sigma=16, k=0.30)
+                    paste(fr, canvas, self.panel_al, 0, yi)
         else:
             M = self.full_map(i)
             fr = self.view(src, M)
             self.full_cards(fr, i, t, M)
         if self.subs is not None:
-            self.subs.draw(fr, t, sub_x, self.sub_y, ink)
+            sy = getattr(self, 'sub_y_now', None) or self.sub_y
+            self.subs.draw(fr, t, sub_x, sy, ink)
+        self.sub_y_now = None
         return fr
+
+
+def sstep_np(a, b, x):
+    u = clamp((x - a) / max(1e-6, b - a))
+    return u * u * (3 - 2 * u)
 
 
 # ================================================================ commands
@@ -547,7 +698,7 @@ def render(plan_path, out, budget=None, part_s=6.0, log=print):
     vid = os.path.join(work, 'video.mp4')
     media.run([media.FFMPEG, '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', lst, '-c', 'copy', vid])
     wav = os.path.join(work, 'mix.wav')
-    audio.build(plan['video'], show.sounds(), show.dur, wav, work, log=log, sfx_on=plan.get('sfx', True),
+    audio.build(plan['video'], show.sounds(), show.dur, wav, work, log=log, sfx_on=plan.get('sfx', False),
                 voice=bool(show.info.get('audio')))
     media.run([media.FFMPEG, '-v', 'error', '-y', '-i', vid, '-i', wav, '-map', '0:v', '-map', '1:a', '-c:v', 'copy',
                '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-shortest', '-movflags', '+faststart', out])
@@ -672,38 +823,72 @@ def key_word(text):
     return max(ws, key=len) if ws else (text.split()[0] if text.split() else 'IDEA')
 
 
-def auto(video, srt, out, fmt='9:16', log=print):
-    """A first storyboard. The video is evaluated first: short or long (the full-frame lengths) and where I pause.
-    The parts sit between pauses (they start where I speak again, end where I stop): side and paper in turn, one beat
-    per phrase with a placeholder card and hero word. The time between two parts is me full frame (no beat)."""
+def pick_look(rng, lay, fmt, used):
+    ch = CHOICES.get(lay, {})
+    opts = [{}]
+    for k, vals in (('pos', ch.get('pos16' if fmt == '16:9' else 'pos9')), ('shape', ch.get('shape')), ('in', ch.get('in'))):
+        if vals:
+            opts = [dict(o, **{k: v}) for o in opts for v in vals]
+    fresh = [o for o in opts if (lay, tuple(sorted(o.items()))) not in used] or opts
+    o = rng.choice(fresh)
+    used.add((lay, tuple(sorted(o.items()))))
+    return o
+
+
+def auto(video, srt, out, fmt='9:16', log=print, seed=None):
+    """A first storyboard, different for every video. The video is evaluated first: short or long (the full-frame
+    lengths) and where I pause. A seed (from the words and the length, or --seed) then picks this video's own structure:
+    how it opens (paper, the paper card beside me, me in a glass window on the paper, or me full with a glass card), the
+    order of the layouts (side, paper, pip; never the same twice in a row) and each part's look (which side, which
+    corner and shape, how the paper comes in: dot, wipe or blur), and a camera move for each full-frame stretch."""
     info = media.probe(video)
-    cues = parse_srt(open(srt, encoding='utf-8', errors='replace').read())
+    srt_text = open(srt, encoding='utf-8', errors='replace').read()
+    cues = parse_srt(srt_text)
     dur = info['dur']
+    if seed is None:
+        seed = int(hashlib.sha1(('%s|%.2f' % (srt_text, dur)).encode()).hexdigest()[:8], 16)
+    rng = random.Random(seed)
     base = os.path.dirname(os.path.abspath(out))
     pauses = pace.find_pauses(video, cues, dur, base)
     pace.write_txt(os.path.join(base, 'pauses.txt'), pauses, dur)
     log(pace.describe(dur, len(pauses)))
+    used = set()
     beats = []
     parts = pace.draft_parts(dur, pauses, cues, part=(4.5, 10.0))
-    if parts and parts[0][0] == 0:                 # the hook: paper from frame 0 to the first pause
+    opening = rng.choice(['paper', 'side', 'pip', 'full'])
+    if parts and parts[0][0] == 0:                 # the hook: from frame 0 to the first pause, its own way each video
         h = parts.pop(0)[1]
         mw = pace.main_word(cues)
         first = ' '.join(c[2] for c in cues if c[0] < h)
-        beats.append({'at': 0.0, 'end': h, 'layout': 'paper', 'hook': True, 'hero': [[0.3, mw[:12]]],
-                      'el': {'kind': 'card', 'icon': 'check', 'title': mw.capitalize(), 'sub': ' '.join(first.split()[:6])}})
+        hb = {'at': 0.0, 'end': h, 'layout': opening, 'hook': True,
+              'el': {'kind': 'card', 'icon': 'check', 'title': mw.capitalize(), 'sub': ' '.join(first.split()[:6])}}
+        if opening != 'full':
+            hb['hero'] = [[0.3, mw[:12]]]
+        else:
+            hb['el']['t'] = 0.3
+            hb['el']['side'] = rng.choice(['L', 'R'])
+        hb.update(pick_look(rng, opening, fmt, used))
+        beats.append(hb)
+    last = beats[-1]['layout'] if beats else None
     for k, (a, b) in enumerate(parts):
-        lay = ('side', 'paper')[k % 2]
-        for (s, e, txt) in pace.phrases(cues, a, b):
+        lay = rng.choice([x for x in ('side', 'paper', 'pip', 'side', 'paper') if x != last])
+        look = pick_look(rng, lay, fmt, used)
+        for (s0, e, txt) in pace.phrases(cues, a, b):
             ws = txt.split()
             kw = key_word(' '.join(ws[:max(1, int(len(ws) * 0.6 + 0.5))]))     # said early in the beat, so its moment falls inside it
             el = {'kind': 'card', 'icon': 'check', 'title': kw.capitalize(), 'sub': ' '.join(txt.split()[:6])}
-            beats.append({'at': s, 'end': e, 'layout': lay, 'hero': [['@' + kw.lower(), kw.upper()]], 'el': el})
+            bt = {'at': s0, 'end': e, 'layout': lay, 'hero': [['@' + kw.lower(), kw.upper()]], 'el': el, 'say': txt}
+            bt.update(look)
+            beats.append(bt)
+        last = lay
     plan = {'video': os.path.relpath(os.path.abspath(video), base), 'srt': os.path.relpath(os.path.abspath(srt), base), 'format': fmt, 'captions': True,
-            'keys': [], 'beats': beats}
+            'seed': seed, 'keys': [], 'beats': beats}
     with open(out, 'w') as f:
         json.dump(plan, f, ensure_ascii=False, indent=1)
+    log('seed %d → opening: %s; parts: %s' % (seed, opening, ' → '.join('%s(%s)' % (b['layout'], ','.join(str(b[k]) for k in LOOK_KEYS if k in b))
+                                                                  for n, b in enumerate(beats) if n == 0 or b['layout'] != beats[n - 1]['layout'])))
     log('wrote %s: %d beats; the pauses are in pauses.txt (placeholders: replace every element with the one that shows what is said; '
-        'if you move a part, keep its start where I speak again after a pause and its end where I stop)' % (out, len(beats)))
+        'keep the layouts and looks auto chose: they are what makes this video its own)' % (out, len(beats)))
 
 
 def catalog():

@@ -10,7 +10,7 @@ grotesque that rises from a mask line, and one element that shows what is said (
 walks, a speed gauge, people with their ages, tiles, a ✕ on a wrong thing, a warning, the right road, an idea, a clock,
 steps to success, a long road), each with one clear sentence in the speaker's words. Everything arrives softly (fade +
 rise + gentle scale, staggered) and leaves the same way. Subtitles: CapCut **Cloud Breath** (the line builds letter by
-letter with a soft breath ahead of it), key words orange. The voice is normalised to −14 LUFS with a few soft UI sounds.
+letter with a soft breath ahead of it), key words orange. The voice is normalised to −14 LUFS; no music, no sound effects.
 
 Needs only what a normal Python sandbox has: Python 3.9+, numpy, Pillow, OpenCV (4.8+ runs the face model itself;
 without it the camera keeps the centre of the frame) and ffmpeg. Fonts and the face model are in `assets/`.
@@ -75,7 +75,7 @@ command continues where it stopped. It ends with `DONE: final.mp4` (H.264, AAC).
   full-frame stretch outside the range and every part that starts or ends while I am speaking.
 - `hero`: the key word(s) of the beat in the wide black grotesque, on the paper only: `[["@word", "WORD"]]`, a second
   pair replaces the first on its word, `[..., "orange"]` for a number. 12 letters at most.
-- `keys`: the key words the subtitles show in orange. `"captions": false` turns the subtitles off; `"sfx": false` the sounds.
+- `keys`: the key words the subtitles show in orange. `"captions": false` turns the subtitles off; no sound effects (`"sfx": true` would add soft UI sounds; templates keep them off).
 
 ## Elements (`run.py els` prints them all with an example)
 
