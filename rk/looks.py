@@ -517,7 +517,7 @@ class Looks:
         spk = warp(M, (m[0], m[1] - x, m[2] - y), w, h)
         r = 46 * sstep(0.0, 0.6, e)
         if lk.get('in') == 'tilt' and 0.02 < e < 0.995:          # the frame turns in on its way, then lies flat
-            ang = (1 - e) * (6 if lk.get('pos') in ('left', 'top') else -6)
+            ang = math.sin(math.pi * e) * (5 if lk.get('pos') in ('left', 'top') else -5)
             buf = np.zeros((h, w, 4), np.float32)
             a = D.rrect_alpha(w, h, max(1, r))
             buf[..., :3] = spk * a[..., None]
