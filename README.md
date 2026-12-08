@@ -1,5 +1,12 @@
 # Hal-abuur Sky Motion Reel engine (1.0)
 
+**New in 2.0: no two videos alike, everything slow and smooth.** `auto` picks a seed from the words and length (or
+`--seed N`) and with it this video's own structure: how it opens (the sky or me already in a box), the order of the
+layouts and each part's look: `"box"`: low / right / corner / lowleft / left / cornerl / halfr / halfl (16:9),
+low / top / corner / cornerl / cornert (9:16); `"in"` on a box part: shrink / float (floats up slowly from below);
+`"in"` on a graphics part: fade / cloud (clouds roll up) / zoom (a gentle push-in onto the sky). The full-frame camera
+breathes very slowly and continuously (no jumps at the joins). Keep the layouts and looks `auto` chose.
+
 Renders the **Sky Motion Reel** edit of a talking-head video from the footage, its SRT and a small `plan.json`.
 The speaker appears the way the creator's own CapCut mockup shows it: **full frame**, or **in a rounded box** beside
 the graphics (the footage shrinks into the box on the mockup's curve, a white border and a soft blue shadow, and grows

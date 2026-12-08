@@ -19,6 +19,7 @@ import time
 
 import numpy as np
 import cv2
+import random
 
 from . import media, els, bg, pace
 from . import kit as K
@@ -36,17 +37,31 @@ THEME_TEXT = {'sky': (WHITE, NAVY, 0.28), 'light': (NAVY, ELECTRIC, 0.0), 'paper
               'accent': (WHITE, NAVY, 0.22)}
 THEME_NUM = {'sky': WHITE, 'light': ELECTRIC, 'paper': ELECTRIC, 'dark': WHITE, 'accent': WHITE}
 INK = {'sky': 1.0, 'light': 1.0, 'paper': 1.0, 'dark': 0.0, 'accent': 0.0}
-TS, TX, BG_TR = 1.35, 0.55, 0.6
+TS, TX, BG_TR = 1.35, 0.9, 0.6
 # box name -> (box rect, corner radius, zoom on the speaker, face height in the box, graphics region beside it)
 BOXES = {
     '16:9': {'low': ((1214, 660, 1896, 1042), 89, 1.30, 0.40, (60, 110, 1170, 900)),
              'right': ((1408, 282, 1888, 824), 143, 1.25, 0.38, (60, 110, 1370, 900)),
-             'corner': ((1444, 642, 1920, 1080), 137, 1.35, 0.42, (60, 110, 1400, 900))},
+             'corner': ((1444, 642, 1920, 1080), 137, 1.35, 0.42, (60, 110, 1400, 900)),
+             'lowleft': ((24, 660, 706, 1042), 89, 1.30, 0.40, (750, 110, 1860, 900)),
+             'left': ((32, 282, 512, 824), 143, 1.25, 0.38, (550, 110, 1860, 900)),
+             'cornerl': ((0, 642, 476, 1080), 137, 1.35, 0.42, (520, 110, 1860, 900)),
+             'halfr': ((990, 70, 1870, 1010), 64, 1.15, 0.38, (60, 110, 950, 900)),
+             'halfl': ((50, 70, 930, 1010), 64, 1.15, 0.38, (970, 110, 1860, 900))},
     '9:16': {'low': ((70, 990, 1010, 1519), 70, 1.15, 0.40, (60, 150, 1020, 940)),
              'top': ((70, 150, 1010, 679), 70, 1.15, 0.40, (60, 740, 1020, 1520)),
-             'corner': ((560, 990, 1040, 1530), 110, 1.25, 0.40, (60, 170, 1020, 940))},
+             'corner': ((560, 990, 1040, 1530), 110, 1.25, 0.40, (60, 170, 1020, 940)),
+             'cornerl': ((40, 990, 520, 1530), 110, 1.25, 0.40, (60, 170, 1020, 940)),
+             'cornert': ((560, 150, 1040, 690), 110, 1.25, 0.40, (60, 760, 1020, 1520))},
 }
 BOX_ORDER = {'16:9': ['low', 'right', 'corner'], '9:16': ['low', 'top', 'corner']}
+LOOK_KEYS = ('box', 'in')
+CHOICES = {                      # each part's look: two parts, two videos, two runs never come out alike
+    'box': {'box16': ['low', 'right', 'corner', 'lowleft', 'left', 'cornerl', 'halfr', 'halfl'],
+            'box9': ['low', 'top', 'corner', 'cornerl', 'cornert'], 'in': ['shrink', 'float']},
+    'graphics': {'in': ['fade', 'cloud', 'zoom']},
+}
+FULL_MOVES = ('static', 'push', 'pull', 'drift')
 GFX_REGION = {'16:9': (160, 110, 1760, 900), '9:16': (60, 220, 1020, 1500)}
 SUB_Y = {'16:9': 958, '9:16': 1640}
 SUB_PX = {'16:9': (40, 1000), '9:16': (50, 900)}
@@ -201,7 +216,7 @@ class Show:
                 except Exception as e:
                     self.problems.append(str(e))
             self.beats.append({'id': n, 'at': at, 'end': end, 'layout': lay, 'theme': theme, 'caps': caps, 'el': el, 'spec': b,
-                               'sticker': stk, 'box': b.get('box')})
+                               'sticker': stk, 'box': b.get('box'), 'in': b.get('in')})
         self.beats.sort(key=lambda x: x['at'])
         self.make_parts()
 
@@ -216,7 +231,7 @@ class Show:
                 cur['beats'].append(b)
                 cur['b'] = max(cur['b'], b['end'])
             else:
-                cur = {'layout': b['layout'], 'a': b['at'], 'b': b['end'], 'beats': [b]}
+                cur = {'layout': b['layout'], 'a': b['at'], 'b': b['end'], 'beats': [b], 'style': b.get('in')}
                 self.parts.append(cur)
         for j, p in enumerate(self.parts):              # the moves start in my pauses, never during my words
             p['a0'], p['b0'] = p['a'], p['b']
@@ -258,6 +273,21 @@ class Show:
                     # the part was carried into my pause: the last card stays until the box grows back (not an empty box)
                     b['t_out'] = t_end if p['b'] > p['b0'] + 0.05 else min(b['t_out'], t_end)
                 b['part'] = p
+        rng = random.Random(int(self.plan.get('seed', 0)) * 13 + 7)      # a camera move per full-frame stretch
+        self.cam = (rng.uniform(16, 24), rng.uniform(0, 6.28), rng.uniform(20, 30), rng.uniform(0, 6.28))
+        edges = [0.0] + [x for p in self.parts for x in (p['a'], p['b'])] + [self.dur]
+        self.full = []
+        prev = None
+        for a0, b0 in zip(edges[::2], edges[1::2]):
+            mv = rng.choice([m for m in FULL_MOVES if m != prev])
+            self.full.append((mv, a0, b0))
+            prev = mv
+
+    def full_move(self, t):
+        for mv, a, b in getattr(self, 'full', []):
+            if a - 0.05 <= t <= b + 0.05:
+                return mv, a, b
+        return 'static', 0.0, 1.0
 
     def part_at(self, t):
         for p in self.parts:
@@ -344,8 +374,11 @@ class Renderer:
     def full_map(self, i):
         W, H, sw, sh = self.W, self.H, self.sw, self.sh
         fx, fy, fw = self.face(i)
-        s = max(W / sw, H / sh)
-        tx = min(0.0, max(W - sw * s, W / 2 - fx * s))
+        P, ph, P2, ph2 = self.show.cam                # one slow continuous camera breath: no jumps at the joins
+        t_ = i / FPS
+        z, dr = 1.035 + 0.035 * math.sin(2 * math.pi * t_ / P + ph), 0.012 * math.sin(2 * math.pi * t_ / P2 + ph2)
+        s = max(W / sw, H / sh) * z
+        tx = min(0.0, max(W - sw * s, W / 2 + dr * W - fx * s))
         ty = min(0.0, max(H - sh * s, H * 0.40 - fy * s))
         return s, tx, ty
 
@@ -507,7 +540,7 @@ class Renderer:
             ink = lerp(INK[pb['theme']], INK[b['theme']], ease_io_cubic(q))
         G = G.copy()
         for bb in beats:
-            if bb['at'] - 0.05 <= t <= bb['end'] + 0.1:
+            if bb['at'] - 0.05 <= t <= max(bb['end'], bb.get('t_out', bb['end'])) + 0.7:
                 self.draw_beat(G, bb, t)
         return G, ink
 
@@ -526,7 +559,22 @@ class Renderer:
                 fr, ink = G, ink_g
             else:
                 v = self.view(src, self.full_map(i))
-                fr = np.clip(v.astype(np.float32) * (1 - o) + G.astype(np.float32) * o + 0.5, 0, 255).astype(np.uint8)
+                style = p.get('style') or 'fade'
+                if style == 'cloud':                   # clouds roll up from below and carry the sky in
+                    key = ('cloudx', W, H)
+                    if key not in self._bg:
+                        x = np.arange(W, dtype=np.float32)
+                        self._bg[key] = (60 * np.abs(np.sin(x / 150.0)) + 40 * np.abs(np.sin(x / 83.0 + 1.3)))[None, :]
+                    yy = (H - np.arange(H, dtype=np.float32))[:, None]
+                    edge = o * (H + 420) - 160 + self._bg[key]
+                    a = np.clip((edge - yy) / 150.0, 0, 1)[..., None]
+                elif style == 'zoom':                  # the footage pushes in and opens onto the sky
+                    z = 1 + 0.25 * o
+                    v = cv2.warpAffine(v, np.float32([[z, 0, W / 2 * (1 - z)], [0, z, H * 0.42 * (1 - z)]]), (W, H), borderMode=cv2.BORDER_REPLICATE)
+                    a = sstep(0.15, 0.9, o)
+                else:
+                    a = o
+                fr = np.clip(v.astype(np.float32) * (1 - a) + G.astype(np.float32) * a + 0.5, 0, 255).astype(np.uint8)
                 ink = ink_g * sstep(0.45, 0.70, o)
         else:
             e = show.e_box(p, t)
@@ -534,13 +582,33 @@ class Renderer:
                 fr = self.view(src, self.full_map(i))
             else:
                 G, ink_g = self.graphics(t, p)
-                r, rad, M = self.box_geom(p, e, i)
-                self.put_speaker(G, src, r, rad, M)
+                if (p.get('style') or 'shrink') == 'float' and ((p['in'] and t - p['a'] < 1.8) or (p['out'] and p['b'] - t < 1.8)):
+                    # the box floats up from below to its place (a soft overshoot) while my full frame fades to the sky
+                    r, rad, M = self.box_geom(p, 1.0, i)
+                    FL = 1.8                                  # slow: 1.8 s from the first fade to the box at rest
+                    q = clamp((t - p['a']) / FL) if (p['in'] and t - p['a'] < FL) else clamp((p['b'] - t) / FL)
+                    u = clamp((q - 0.2) / 0.8)
+                    u2 = ease_io_sine(u)
+                    dy = (1 - u2) * (H - r[1] + 60)
+                    e = sstep(0.0, 0.45, q) * 0.999
+                    r = [r[0], r[1] + dy, r[2], r[3] + dy]
+                    M = (M[0], M[1], M[2] + dy)
+                    if u > 0.001:
+                        self.put_speaker(G, src, r, rad, M)
+                    af = 1 - sstep(0.0, 0.5, e)
+                    if af > 0.001:
+                        v = self.view(src, self.full_map(i))
+                        G = np.clip(G.astype(np.float32) * (1 - af) + v.astype(np.float32) * af + 0.5, 0, 255).astype(np.uint8)
+                else:
+                    r, rad, M = self.box_geom(p, e, i)
+                    self.put_speaker(G, src, r, rad, M)
                 fr = G
                 x0, y0, x1, y1 = r
                 k = W / 1920.0
                 if show.fmt == '16:9' and y1 > self.sub_y - 30 and x0 > W * 0.3:
                     sub_x = lerp(W / 2, max(W * 0.22, x0 / 2), sstep(W * 0.31, W * 0.57, x0))
+                elif show.fmt == '16:9' and y1 > self.sub_y - 30 and x1 < W * 0.7:
+                    sub_x = lerp(W / 2, min(W * 0.78, (x1 + W) / 2), sstep(W * 0.69, W * 0.43, x1))
                 cov_y = clamp((y1 - (self.sub_y - 33)) / 65.0) * clamp(((self.sub_y + 32) - y0) / 65.0)
                 cov_x = clamp((x1 - (sub_x - 300 * k)) / (600 * k)) * clamp(((sub_x + 300 * k) - x0) / (600 * k))
                 ink = ink_g * (1 - sstep(0.3, 0.6, cov_x * cov_y))
@@ -755,46 +823,78 @@ def key_word(text):
     return max(ws, key=len) if ws else (text.split()[0] if text.split() else 'IDEA')
 
 
-def auto(video, srt, out, fmt='16:9', log=print):
-    """A first storyboard. The video is evaluated first: short or long (the full-frame lengths) and where I pause.
-    The parts sit between pauses (they start where I speak again, end where I stop): box and graphics in turn, one beat
-    per phrase with a placeholder caption and card. The time between two parts is me full frame (no beat)."""
-    cues = parse_srt(open(srt, encoding='utf-8', errors='replace').read())
+def pick_look(rng, lay, fmt, used):
+    ch = CHOICES.get(lay, {})
+    opts = [{}]
+    for k, vals in (('box', ch.get('box16' if fmt == '16:9' else 'box9')), ('in', ch.get('in'))):
+        if vals:
+            opts = [dict(o, **{k: v}) for o in opts for v in vals]
+    fresh = [o for o in opts if (lay, tuple(sorted(o.items()))) not in used] or opts
+    o = rng.choice(fresh)
+    used.add((lay, tuple(sorted(o.items()))))
+    return o
+
+
+def auto(video, srt, out, fmt='16:9', log=print, seed=None):
+    """A first storyboard, different for every video. The video is evaluated first: short or long (the full-frame
+    lengths) and where I pause. A seed (from the words and the length, or --seed) then picks this video's own structure:
+    how it opens (the sky, or me already in a box), the order of the layouts (box and graphics, never the same look
+    twice), where the box sits (8 places in 16:9, 5 in 9:16, the big half-screen boxes included), how it comes in
+    (shrink or float up), how the sky comes in (fade, rolling clouds or a push-in), the themes, and a camera move for
+    each full-frame stretch."""
+    srt_text = open(srt, encoding='utf-8', errors='replace').read()
+    cues = parse_srt(srt_text)
     dur = media.probe(video)['dur']
+    if seed is None:
+        seed = int(hashlib.sha1(('%s|%.2f' % (srt_text, dur)).encode()).hexdigest()[:8], 16)
+    rng = random.Random(seed)
     base = os.path.dirname(os.path.abspath(out))
     pauses = pace.find_pauses(video, cues, dur, base)
     pace.write_txt(os.path.join(base, 'pauses.txt'), pauses, dur)
     log(pace.describe(dur, len(pauses)))
+    used = set()
     beats = []
-    themes = ['sky', 'light', 'sky', 'paper']
+    themes = ['sky', 'light', 'paper', 'sky', 'light']
+    rng.shuffle(themes)
     n = 0
     parts = pace.draft_parts(dur, pauses, cues, part=(4.5, 10.0))
-    if parts and parts[0][0] == 0:                 # the hook: graphics only from frame 0 to the first pause
+    opening = rng.choice(['graphics', 'box'])
+    if parts and parts[0][0] == 0:                 # the hook: from frame 0 to the first pause, its own way each video
         h = parts.pop(0)[1]
         mw = pace.main_word(cues).capitalize()
-        beats.append({'at': 0.0, 'end': h, 'layout': 'graphics', 'theme': 'sky', 'hook': True,
-                      'caption': [[0.3, '*' + mw + '*']], 'el': {'kind': 'card', 'icon': 'check', 'label': mw, 't': 0.4}})
+        hb = {'at': 0.0, 'end': h, 'layout': opening, 'theme': 'sky', 'hook': True,
+              'caption': [[0.3, '*' + mw + '*']], 'el': {'kind': 'card', 'icon': 'check', 'label': mw, 't': 0.4}}
+        hb.update(pick_look(rng, opening, fmt, used))
+        beats.append(hb)
+    last = beats[-1]['layout'] if beats else None
     for k, (a, b) in enumerate(parts):
-        lay = ('box', 'graphics')[k % 2]
-        for (s, e, txt) in pace.phrases(cues, a, b):
+        lay = rng.choice(['box', 'graphics', 'box']) if last is None else ('graphics' if last == 'box' and rng.random() < 0.6 else 'box' if last == 'graphics' else rng.choice(['box', 'graphics']))
+        look = pick_look(rng, lay, fmt, used)
+        for (s0, e, txt) in pace.phrases(cues, a, b):
             ws = txt.split()
             kw = key_word(' '.join(ws[:max(1, int(len(ws) * 0.6 + 0.5))]))     # said early in the beat, so its moment falls inside it
-            beats.append({'at': s, 'end': e, 'layout': lay, 'theme': themes[n % len(themes)],
-                          'caption': [['@' + kw.lower(), '*' + kw.capitalize() + '*']],
-                          'el': {'kind': 'card', 'icon': 'check', 'label': kw.capitalize(), 't': '@' + kw.lower()}})
+            bt = {'at': s0, 'end': e, 'layout': lay, 'theme': themes[n % len(themes)],
+                  'caption': [['@' + kw.lower(), '*' + kw.capitalize() + '*']],
+                  'el': {'kind': 'card', 'icon': 'check', 'label': kw.capitalize(), 't': '@' + kw.lower()}, 'say': txt}
+            bt.update(look)
+            beats.append(bt)
             n += 1
+        last = lay
     plan = {'video': os.path.relpath(os.path.abspath(video), base), 'srt': os.path.relpath(os.path.abspath(srt), base),
-            'format': fmt, 'captions': True, 'keys': [], 'catch': [], 'beats': beats}
+            'format': fmt, 'captions': True, 'seed': seed, 'keys': [], 'catch': [], 'beats': beats}
     with open(out, 'w') as f:
         json.dump(plan, f, ensure_ascii=False, indent=1)
+    log('seed %d → opening: %s; parts: %s' % (seed, opening, ' → '.join('%s(%s)' % (b['layout'], ','.join(str(b[k]) for k in LOOK_KEYS if k in b))
+                                                                  for m, b in enumerate(beats) if m == 0 or b['layout'] != beats[m - 1]['layout'])))
     log('wrote %s: %d beats; the pauses are in pauses.txt (placeholders: replace every caption and element with what is said; '
-        'if you move a part, keep its start where I speak again after a pause and its end where I stop)' % (out, len(beats)))
+        'keep the layouts and looks auto chose: they are what makes this video its own)' % (out, len(beats)))
 
 
 def catalog():
     lines = ['Layouts (the way I appear): full (me full frame, subtitles only), box (me in a rounded box beside the graphics;',
-             '         "box": "low" / "right" / "corner" in 16:9, "low" / "top" / "corner" in 9:16, default: they take turns),',
-             '         graphics (graphics only; my footage crossfades to the scene and back).',
+             '         "box": low / right / corner / lowleft / left / cornerl / halfr / halfl in 16:9, low / top / corner / cornerl / cornert in 9:16;',
+             '         "in": shrink / float (the box floats up from below)),',
+             '         graphics (graphics only; "in": fade / cloud (clouds roll up) / zoom (the footage pushes in onto the sky)).',
              'Themes: sky (blue sky, clouds; hooks, journeys), light (white UI wash; cards, lists), paper (white with ice blobs;',
              '        statements), dark (ink with a glowing planet rim; 1-3 contrast moments), accent (electric blue; one number).',
              'Beat: {"at", "end", "layout", "theme", "caption": [["@word", "Two to *five* words"]], "el": {...},',
