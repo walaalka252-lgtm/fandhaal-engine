@@ -4,9 +4,9 @@
   long  (over 2:00, YouTube):    me full frame 10–30 s, so a long video does not get graphics every few seconds
 
 In both, every part starts and ends in a pause of the speech (after a sentence or a phrase), never while a sentence
-is still being said: the pause wins over the exact seconds. The video opens with the hook: a graphics part of about
-2–3.5 s from frame 0 to the first pause (the main idea of the video in the template's strongest picture); the speaker's
-first full-frame stretch comes right after it. The pauses come from the audio (voice activity: the
+is still being said: the pause wins over the exact seconds. The video opens on the speaker full frame from frame 0
+(4–6 s, only the subtitles): no graphics before the speaker (the graphics hook of 6 Dec is off by default since
+15 Dec; hook=True brings it back). The pauses come from the audio (voice activity: the
 voice energy in 200–3500 Hz falls to the noise floor for 0.25 s or longer), checked against the gaps of the SRT.
 Used by `auto` (the draft), `check` (the rules) and the renderer (the moves start in the pauses).
 """
@@ -68,7 +68,7 @@ def hook_end(pauses, cues):
 def describe(dur, n_pauses=None):
     k = kind(dur)
     lo, hi = SPEAKER[k]
-    s = '%s video with my face (%s, %s 2:00): a 2–3.5 s hook, then me full frame %g–%g s after it and between two parts; ' \
+    s = '%s video with my face (%s, %s 2:00): me full frame %g–%g s first (from frame 0) and between two parts; ' \
         'every part starts and ends in a pause of my speech' % (k.upper(), mmss(dur), 'over' if k == 'long' else 'not over', lo, hi)
     if n_pauses is not None:
         s += ' (%d pauses found)' % n_pauses
@@ -230,7 +230,7 @@ def _pick(cands, lo, hi, target, slack):
     return None
 
 
-def draft_parts(dur, pauses, cues, part=(4.5, 10.0), hook=True):
+def draft_parts(dur, pauses, cues, part=(4.5, 10.0), hook=False):
     """The graphics parts [(a, b)] of a draft: the hook from 0 s to the first pause, then me full frame for the speaker
     range after it and between two parts, each part from the end of a pause (a: I speak again) to the start of a later
     pause (b: I stop). The first part returned is the hook (it starts at 0)."""
@@ -294,7 +294,7 @@ def phrases(cues, a, b, max_len=6.0, min_len=1.6):
 
 
 # ---------------------------------------------------------------- check
-def check(dur, parts, pauses, cues=None, hook=True):
+def check(dur, parts, pauses, cues=None, hook=False):
     """Problems with the rhythm: no hook or a long one, me full frame outside the range, a part that starts or ends
     while I speak. parts: [(a, b)] = the first beat's `at` and the last beat's `end` of every part, in order; a part
     that starts at 0 s is the hook."""
@@ -311,7 +311,7 @@ def check(dur, parts, pauses, cues=None, hook=True):
 
     speech_end = cues[-1][1] if cues else dur
     prev_b = 0.0
-    hooked = bool(parts) and parts[0][0] < 0.4
+    hooked = hook and bool(parts) and parts[0][0] < 0.4
     if hooked:
         a, b = parts[0]
         if b - a > HOOK_MAX:
