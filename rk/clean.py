@@ -266,7 +266,7 @@ def color_args(video, info):
     return args + ['-pix_fmt', 'yuv420p10le' if deep else 'yuv420p']
 
 
-def render(video, K, out, info, punch=True, log=print):
+def render(video, K, out, info, punch=False, log=print):
     fps = info.get('fps') or 30.0
     W, H = info['w'], info['h']
     work = tempfile.mkdtemp(prefix='fclean-')
@@ -311,7 +311,7 @@ def render(video, K, out, info, punch=True, log=print):
     return sum(1 for i in range(1, len(zoom)) if zoom[i] != zoom[i - 1])
 
 
-def clean(video, cues, out, punch=True, log=print):
+def clean(video, cues, out, punch=False, log=print):
     info = media.probe(video)
     dur = float(info['dur'])
     base = os.path.dirname(os.path.abspath(out)) or '.'

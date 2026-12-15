@@ -32,6 +32,7 @@ def main(argv=None):
     ap.add_argument('--budget', type=float, default=None)
     ap.add_argument('--chunk', type=float, default=6.0)
     ap.add_argument('--no-punch', action='store_true')
+    ap.add_argument('--punch', action='store_true')   # the 100/106% punch-in at the cuts: off by default since 15 Dec
     ap.add_argument('--seed', type=int, default=None)
     a = ap.parse_args(argv)
     if a.cmd == 'doctor':
@@ -46,7 +47,7 @@ def main(argv=None):
         from rk import clean as C, pace
         video, srt = a.args[0], a.args[1]
         cues = [(c[0], c[1], c[2]) for c in _cues(srt)]
-        C.clean(video, cues, a.out or 'clean.mp4', punch=not a.no_punch, log=log)
+        C.clean(video, cues, a.out or 'clean.mp4', punch=a.punch and not a.no_punch, log=log)
         return 0
     if a.cmd == 'auto':
         if len(a.args) < 2:
