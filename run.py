@@ -10,7 +10,7 @@
   python3 run.py check story.json
   python3 run.py stills story.json -o stills [--draft] [--scenes 1,2] [--at 1.5,4.0]
   python3 run.py render story.json -o out.mp4 [--budget 540] [--quality best|good|draft] [--draft]
-  python3 run.py join story.json --clips clips -o out.mp4 [--mute 3,5] [--sync sync.json]   (clips made with an AI video model;
+  python3 run.py join story.json --clips clips -o out.mp4 [--mute 3,5 | --silent] [--sync sync.json]   (clips made with an AI video model;
       sync.json = {"3": [[clip s, voice s], ...]}: that moment of scene 3's clip lands on that moment of the voice)
 """
 import argparse, os, sys, json, time, shutil, subprocess, glob, math
@@ -266,7 +266,7 @@ def cmd_join(a):
         for k, v in raw.items():
             try: sync[int(str(k).strip().lstrip('sceneSCENE -'))] = [(float(x[0]), float(x[1])) for x in v]
             except Exception: log(f'sync: cannot read scene {k!r}')
-    J.join(st, videos, a.out, clip_audio_ok=True, sfx_events=None, mute=mute, sync=sync)
+    J.join(st, videos, a.out, clip_audio_ok=not getattr(a, 'silent', False), sfx_events=None, mute=[] if getattr(a, 'silent', False) else mute, sync=sync)
     i = probe(a.out); print(f'DONE: {a.out} · {i["dur"]:.2f} s')
 
 def main():
@@ -282,7 +282,7 @@ def main():
     c = sp.add_parser('check'); c.add_argument('story')
     s = sp.add_parser('stills'); s.add_argument('story'); s.add_argument('-o', '--out', default='stills'); s.add_argument('--draft', action='store_true'); s.add_argument('--scenes'); s.add_argument('--at'); s.add_argument('--budget', type=float)
     r = sp.add_parser('render'); r.add_argument('story'); r.add_argument('-o', '--out', default='paper-3d.mp4'); r.add_argument('--budget', type=float); r.add_argument('--quality', choices=['best', 'good', 'draft']); r.add_argument('--draft', action='store_true')
-    j = sp.add_parser('join'); j.add_argument('story'); j.add_argument('--clips', required=True); j.add_argument('-o', '--out', default='paper-3d.mp4'); j.add_argument('--mute'); j.add_argument('--sync')
+    j = sp.add_parser('join'); j.add_argument('story'); j.add_argument('--clips', required=True); j.add_argument('-o', '--out', default='paper-3d.mp4'); j.add_argument('--mute'); j.add_argument('--silent', action='store_true', help='only the voice: no clip sound, no paper hits'); j.add_argument('--sync')
     a = ap.parse_args()
     f = {'doctor': doctor, 'pauses': cmd_pauses, 'words': cmd_words, 'sheet': cmd_sheet, 'init': cmd_init, 'els': cmd_els, 'check': cmd_check, 'stills': cmd_stills, 'render': cmd_render, 'join': cmd_join}.get(a.cmd)
     if not f: ap.print_help(); return 2
