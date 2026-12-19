@@ -294,17 +294,18 @@ def join(story, videos, out, clip_audio_ok=None, sfx_events=None, budget_end=Non
     tz = TR.T(W, H)
     bounds = [p['at'] for p in parts[1:]]
     paper_bg = tex.paper(W // 2, H // 2, (226, 214, 188), 5); paper_bg = cv2.resize(paper_bg, (W, H))
-    # one transition at every change of part: the owner's 10, varied, slow (about 1.2-1.5 s), never a sound
+    # one of the owner's 10 transitions at every PERSON <-> PAPER change, varied, slow (about 1.2-1.5 s), never a sound
     tr = []
     for j, b in enumerate(bounds):
         a_, b_ = parts[j], parts[j + 1]
         want = (a_.get('scene') or {}).get('transition', '') if a_['kind'] == 'paper' else ''
-        if want == 'cut' and a_['kind'] == b_['kind']: tr.append(None); continue
+        # two PAPER scenes: the camera transition is inside the clips (the end of one runs into the start of the next) -> a straight cut
+        if a_['kind'] == b_['kind'] and want not in TR.NAMES: tr.append(None); continue
         name = want if want in TR.NAMES else (TR.ALIAS.get(want) or TR.pick(j, seed=len(parts)))
         if tr and tr[-1] and tr[-1][0] == name: name = TR.pick(j + 3, seed=len(parts))
         h = min(TR.HALF[name], (a_['end'] - a_['at']) / 2 - .05, (b_['end'] - b_['at']) / 2 - .05)
         tr.append((name, max(.25, h), b))
-    log('transitions: ' + ', '.join(x[0] for x in tr if x))
+    log('transitions: ' + ', '.join(x[0] if x else 'cut' for x in tr))
     readers = {}
     def paper_frame(i, t):
         p_ = parts[i]
