@@ -276,17 +276,48 @@ def join(story, videos, out, clip_audio_ok=None, sfx_events=None, budget_end=Non
     words = story['_words']; subs = Subs(words, W, H, story['format'])
     parts = story['parts']; sub_on = story.get('subs') or {}
     face = Reader(src, W, H, fps, 0.0) if info['video'] else None
-    plates = {}; remaps = {}; sync = sync or {}
+    plates = {}; remaps = {}; sync = sync or {}; ANC = {}; DUR = {}
     for i, p in enumerate(parts):
         if p['kind'] == 'paper' and i in videos:
             sp = clip_fit(videos[i], p['end'] - p['at'])
             plates[i] = (videos[i], sp)
+            DUR[i] = probe(videos[i])['dur'] or (p['end'] - p['at'])
             an = sync.get(p.get('n')) or sync.get(str(p.get('n')))
-            if an:
-                D = probe(videos[i])['dur'] or (p['end'] - p['at'])
-                segs, hold0, errs = sync_plan([(c, t - p['at']) for c, t in an], D, p['end'] - p['at'])
-                remaps[i] = (segs, hold0)
-                log(f'scene {p.get("n")}: synced {len(an)} moment(s) to the voice' + (f' (still off: {", ".join(f"{e:+.2f} s" for e in errs if abs(e) >= .15)})' if any(abs(e) >= .15 for e in errs) else ''))
+            ANC[i] = [(float(c), float(t) - p['at']) for c, t in an] if an else []
+    # seamless cuts between two paper clips: find where the end of A and the start of B match (same move, frame hidden)
+    from . import match as M
+    MATCH = {}
+    def clip_at(i, w):
+        """the clip time that shows w s into part i (its anchors so far)"""
+        if not ANC[i]: return w * plates[i][1]
+        segs, hold0, _ = sync_plan(ANC[i], DUR[i], parts[i]['end'] - parts[i]['at'])
+        t = hold0; c = segs[0][0]
+        if w <= t: return segs[0][0]
+        for c0, c1, sp_ in segs:
+            d = (c1 - c0) / sp_
+            if w <= t + d: return c0 + (w - t) * sp_
+            t += d; c = c1
+        return c + (w - t)
+    for j in range(len(parts) - 1):
+        a_, b_ = parts[j], parts[j + 1]
+        if a_['kind'] != 'paper' or b_['kind'] != 'paper' or j not in plates or j + 1 not in plates: continue
+        if (a_.get('scene') or {}).get('transition', '') in ('ui_card_open', 'dynamic_arc', 'echo_shift', 'red_white_bars', 'fade_scan', 'heat_flash', 'vignette_blend', 'page_turning', 'spaceship_beam', 'black_fade'): continue
+        wa = a_['end'] - a_['at']; ca = clip_at(j, wa)
+        try:
+            r = M.best_cut(videos[j], max(0.0, ca - 1.0), min(DUR[j], ca + 1.4), videos[j + 1], 0.0, min(1.5, DUR[j + 1]), fps)
+        except Exception as e:
+            r = None; log(f'cut {j + 1}: could not measure the motion ({e})')
+        if not r: continue
+        ANC[j] = [x for x in ANC[j] if x[0] < r['ca'] - .15] + [(r['ca'], wa)]
+        ANC[j + 1] = [(r['cb'], 0.0)] + [x for x in ANC[j + 1] if x[0] > r['cb'] + .15]
+        MATCH[j] = r
+        log(f'cut {j + 1}: A at {r["ca"]:.2f} s → B at {r["cb"]:.2f} s, move ({r["v"][0]:+.2f}, {r["v"][1]:+.2f})' + (' — the two moves do not match well' if r['match'] > 1.0 else ''))
+    for i in plates:
+        if ANC.get(i):
+            p = parts[i]
+            segs, hold0, errs = sync_plan(ANC[i], DUR[i], p['end'] - p['at'])
+            remaps[i] = (segs, hold0)
+            log(f'scene {p.get("n")}: {len(ANC[i])} moment(s) placed' + (f' (still off: {", ".join(f"{e:+.2f} s" for e in errs if abs(e) >= .15)})' if any(abs(e) >= .15 for e in errs) else ''))
     tmpv = out + '.video.mp4'
     enc = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(fps), '-i', '-',
                             '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-maxrate', '14M', '-bufsize', '28M', '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', tmpv], stdin=subprocess.PIPE)
@@ -300,12 +331,14 @@ def join(story, videos, out, clip_audio_ok=None, sfx_events=None, budget_end=Non
         a_, b_ = parts[j], parts[j + 1]
         want = (a_.get('scene') or {}).get('transition', '') if a_['kind'] == 'paper' else ''
         # two PAPER scenes: the camera transition is inside the clips (the end of one runs into the start of the next) -> a straight cut
-        if a_['kind'] == b_['kind'] and want not in TR.NAMES: tr.append(None); continue
+        if a_['kind'] == b_['kind'] and want not in TR.NAMES:
+            r = MATCH.get(j)
+            tr.append(('_match', .26 if r['match'] > 1.0 else .16, b, r['v']) if r else None); continue
         name = want if want in TR.NAMES else (TR.ALIAS.get(want) or TR.pick(j, seed=len(parts)))
         if tr and tr[-1] and tr[-1][0] == name: name = TR.pick(j + 3, seed=len(parts))
         h = min(TR.HALF[name], (a_['end'] - a_['at']) / 2 - .05, (b_['end'] - b_['at']) / 2 - .05)
         tr.append((name, max(.25, h), b))
-    log('transitions: ' + ', '.join(x[0] if x else 'cut' for x in tr))
+    log('transitions: ' + ', '.join((('matched cut' if x[0] == '_match' else x[0]) if x else 'cut') for x in tr))
     readers = {}
     def paper_frame(i, t):
         p_ = parts[i]
@@ -334,7 +367,8 @@ def join(story, videos, out, clip_audio_ok=None, sfx_events=None, budget_end=Non
         fr = None
         for j, x in enumerate(tr):
             if x and x[2] - x[1] <= t < x[2] + x[1]:
-                fr = tz.draw(x[0], part_frame(j, t, ff), part_frame(j + 1, t, ff), (t - (x[2] - x[1])) / (2 * x[1])); break
+                pp = (t - (x[2] - x[1])) / (2 * x[1])
+                fr = M.blend(part_frame(j, t, ff), part_frame(j + 1, t, ff), pp, x[3]) if x[0] == '_match' else tz.draw(x[0], part_frame(j, t, ff), part_frame(j + 1, t, ff), pp); break
         if fr is None: fr = part_frame(pi, t, ff)
         for i in list(readers):
             if t > parts[i]['end'] + 1.0 and readers[i][0]: readers[i][0].close(); readers[i][0] = None; readers[i][1] = paper_bg
