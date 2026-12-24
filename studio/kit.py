@@ -253,7 +253,7 @@ def Ssign(S,at=(0,0,0),rows=(('GUUL',20),('CABSI',-160)),h=2.4,skin=None,ink='#F
         def d(cv,tx_=tx_,L=L,left=left): cv.translate(14,19); cv.drawRect(skia.Rect.MakeXYWH(-20,-24,L+30,60),fill('#FFFFFF')); (cv.save(),cv.translate(L/2-4,0),cv.scale(-1,1) if left else None,cv.drawPath(tpath(tx_,font,24,0,8.6,'c'),fill(ink)),cv.restore())
         c=cols[i%len(cols)]; m,mx,my,w_,h_=pathmask(p,q); im=printed(w_,h_,lambda cv,c=c,d=d:(cv.drawPaint(fill(c)),cv.translate(14,19),cv.save(),cv.translate(L/2-4,0),cv.scale(-1,1) if left else None,cv.drawPath(tpath(tx_,font,24,0,8.6,'c'),fill(ink)),cv.restore()),q)[...,:3]; k=.010*size; g=S.cut(p,.030,k,Skin('#FFFFFF',rough=.5,coat=.2),side=Skin(c,rough=.6),img=np.ascontiguousarray(im),bevel=1.6,top=1.2,q=q); y=h-.26-i*.36*size
         for z_ in g.L[2:]: z_.skin=Skin(img=np.ascontiguousarray(np.dstack([im,m])),cut=True,two=True,rough=.5)
-        mv=lambda t,i=i,a=a,y=y:(tuple(place_((0,y,0),(0,a+(0 if t0 is None else (1-ENTER(clamp((t-t0-i*step)/.9)))*-200)+1.0*math.sin(t*1.1+i),0))@np.array([mx*k,0,.045,1.])),(0,a+(0 if t0 is None else (1-ENTER(clamp((t-t0-i*step)/.9)))*-200)+1.0*math.sin(t*1.1+i),0),1.) if t0 is None or t>t0+i*step else None
+        mv=lambda t,i=i,a=a,y=y,mx=mx,k=k:(tuple(place_((0,y,0),(0,a+(0 if t0 is None else (1-ENTER(clamp((t-t0-i*step)/.9)))*-200)+1.0*math.sin(t*1.1+i),0))@np.array([mx*k,0,.045,1.])),(0,a+(0 if t0 is None else (1-ENTER(clamp((t-t0-i*step)/.9)))*-200)+1.0*math.sin(t*1.1+i),0),1.) if t0 is None or t>t0+i*step else None
         for z_ in g.L: z_.mv=mv; z_.lo=((0,0,0),(0,0,0),1.); n.L.append(z_)
     return n
 def Scar(S,at=(0,0,0),rot=0.,L=1.,col='#C8452F',drive=None,skin=None,lights=0.,kind='car'):

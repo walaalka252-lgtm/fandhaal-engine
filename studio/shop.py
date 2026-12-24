@@ -126,10 +126,10 @@ def parcel(w=430,h=330,top=130,col='#C99F70',tape='#E7C79C',label=None,q=1.5,see
     """a cardboard box, taped, with a label"""
     t=Thing(w,h,q,**k); f=tex.fb(t.ph,t.pw,sc=4,oc=5,seed=seed); fl=tex.fb(t.ph,t.pw,sc=70,oc=2,seed=seed+1,ax=.3,ay=8.); m=t.solid(rrpath(2,2,w-4,h-4,9),top,15,'bevel',col=col,rough=.82); t.C=np.clip(t.C.astype(np.float32)*(.86+.22*f+.09*(fl-.5))[...,None],0,255).astype(np.uint8); t.H+=(1.2*(f-.5)+.5*fl)*(m>127)
     y=np.abs((np.arange(t.ph)/q-h/2))[:,None]; t.H-=4.*np.exp(-(y/2.2)**2)*(m>127); tp=t.mask(rrpath(2,h/2-29,w-4,58,2)); kk=(tp.astype(np.float32)/255*.80)[...,None]; t.C=(t.C*(1-kk)+bgr8(tape).astype(np.float32)*kk).astype(np.uint8); t.mat(tp,.24,0,0,.45); t.H+=.8*(tp>127)
-    if label:
+    if label is not None:
         t.bit(rrpath(w*.56,h*.10,w*.36,h*.34,4),top+1.4,1.,'bevel',col='#FBF6EC',rough=.7); r=np.random.RandomState(seed)
         def g(cv):
-            x0,y0,ww,hh=w*.56,h*.10,w*.36,h*.34; text(cv,label,'hanken-grotesk-700',fit(label,'hanken-grotesk-700',26,ww-24),x0+12,y0+32,fill('#1E1712',.95),'l'); X=x0+12
+            x0,y0,ww,hh=w*.56,h*.10,w*.36,h*.34; (text(cv,label,'hanken-grotesk-700',fit(label,'hanken-grotesk-700',26,ww-24),x0+12,y0+32,fill('#1E1712',.95),'l') if label else cv.drawRRect(rr(x0+12,y0+18,ww*.5,12,6),fill('#1E1712',.8))); X=x0+12
             while X<x0+ww-14: b=1.2+3.6*r.rand(); cv.drawRect(skia.Rect.MakeXYWH(X,y0+46,b,hh-58),fill('#1E1712',.92)); X+=b+1.4+3.*r.rand()
         t.draw(g,m)
     return t
@@ -237,7 +237,7 @@ class Shop:
         for i,(g,n,pr) in enumerate(s.goods):
             k=ENTER(clamp((t-T['tiles'][i])/.42)); X,Y=34+(i%2)*356,476+(i//2)*392
             if k<=0: continue
-            cv.save(); cv.translate(X+168,Y+190+(1-k)*46); z=.86+.14*k; cv.scale(z,z); cv.translate(-X-168,-Y-190); cv.drawRRect(rr(X,Y+6,336,376,30),fill('#7A5A40',.22*k,MaskFilter=bmask(11))); cv.drawRRect(rr(X,Y,336,376,30),fill('#FFFFFF',k)); cv.save(); cv.clipRRect(rr(X+10,Y+10,316,272,23),True); cv.drawImageRect(g,skia.Rect.MakeXYWH(X+3,Y-4,330,300),skia.SamplingOptions(skia.FilterMode.kLinear),skia.Paint(Alphaf=float(k))); cv.restore(); text(cv,n,f1,34,X+22,Y+344,fill(ink,.92*k),'l'); pw=tw(pr,f1,32)+30; cv.drawRRect(rr(X+336-pw-14,Y+306,pw,52,26),fill(c['a'],.95*k)); text(cv,pr,f1,32,X+336-14-pw/2,Y+344,fill(ink,k),'c'); cv.restore()
+            cv.save(); cv.translate(X+168,Y+190+(1-k)*46); z=.86+.14*k; cv.scale(z,z); cv.translate(-X-168,-Y-190); cv.drawRRect(rr(X,Y+6,336,376,30),fill('#7A5A40',.22*k,MaskFilter=bmask(11))); cv.drawRRect(rr(X,Y,336,376,30),fill('#FFFFFF',k)); cv.save(); cv.clipRRect(rr(X+10,Y+10,316,272,23),True); cv.drawImageRect(g,skia.Rect.MakeXYWH(X+3,Y-4,330,300),skia.SamplingOptions(skia.FilterMode.kLinear),skia.Paint(Alphaf=float(k))); cv.restore(); n and str(n).strip() and text(cv,n,f1,fit(str(n),f1,34,190),X+22,Y+344,fill(ink,.92*k),'l'); pr=str(pr or '').strip(); n=str(n or '').strip(); pw=tw(pr,f1,32)+30 if pr else 0; pr and (cv.drawRRect(rr(X+336-pw-14,Y+306,pw,52,26),fill(c['a'],.95*k)),text(cv,pr,f1,32,X+336-14-pw/2,Y+344,fill(ink,k),'c')); not pr and not n and [cv.drawRRect(rr(X+22,Y+312+j*24,150-60*j,11,5.5),fill(ink,.20*k)) for j in (0,1)]; cv.restore()
         # its name and the awning that comes down
         k0=ENTER(clamp((t-T['open']-.12)/.5)); text(cv,s.W['name'],f2,fit(s.W['name'],f2,88,w-90),w/2,428+(1-k0)*26,fill(ink,k0),'c')
         k=ENTER(clamp((t-T['open'])/.55)); dr=292*k; n=8; sw=w/n

@@ -1,6 +1,7 @@
 """The sounds of a film. Every sound belongs to a thing that is seen, lands on the frame on which it happens, and stays under the voice. The voice itself is never touched. No music, no booms.
 
 python3 sound.py list [word …]                         what the kit has (388 recorded and made sounds, CC0) and when each one lands
+python3 sound.py mix films/a.json IN.mp4 OUT.mp4       a plan: every ready picture knows its sounds, nothing to write
 python3 sound.py mix films/X.py IN.mp4 OUT.mp4         puts films/X_sound.py under the voice of IN.mp4 (the picture is copied)
 python3 sound.py sheet films/X.py VIDEO.mp4 out.jpg    the frame of every sound: is it the right thing, at the right moment?
 
@@ -162,7 +163,10 @@ def soundfile_of(p): return os.path.splitext(p)[0]+'_sound.py'
 def voice_of(p):
     r=subprocess.run(['ffmpeg','-v','error','-i',p,'-map','0:a:0','-ac','2','-ar',str(SR),'-f','f32le','-'],capture_output=True); return np.frombuffer(r.stdout,np.float32).reshape(-1,2).copy()
 def build(film,video):
-    sys.path.insert(0,HERE); M=module(film); q=module(soundfile_of(film),'sound_'); v=voice_of(video); dur=M.N/getattr(M,'FPS',M.F.fps); n=int(dur*SR); v=np.vstack([v,np.zeros((max(0,n-len(v)),2),np.float32)])[:max(n,1)]; S=Sound(dur,lufs(v),M.W); q.sounds(S,M); return S,M,v
+    sys.path.insert(0,HERE)
+    if film.endswith('.json'): from roll import load; from studio import sounds as q; M=load(film)      # a plan: its pictures know their sounds
+    else: M=module(film); q=module(soundfile_of(film),'sound_')
+    v=voice_of(video); dur=M.N/getattr(M,'FPS',M.F.fps); n=int(dur*SR); v=np.vstack([v,np.zeros((max(0,n-len(v)),2),np.float32)])[:max(n,1)]; S=Sound(dur,lufs(v),M.W); q.sounds(S,M); return S,M,v
 def mix(film,video,out):
     import soundfile as sf
     S,M,v=build(film,video); y=S.layer(v); z=v+y; tmp=out+'.wav'; sf.write(tmp,z,SR,subtype='FLOAT'); r=subprocess.run(['ffmpeg','-v','error','-y','-i',video,'-i',tmp,'-map','0:v:0','-map','1:a:0','-c:v','copy','-c:a','aac','-b:a','256k','-movflags','+faststart',out]); os.remove(tmp)

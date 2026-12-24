@@ -30,7 +30,7 @@ def penfont(n):
     for m in re.finditer(r'<glyph\b([^>]*)/?>',s,re.S):
         t=m.group(1); u=re.search(r'unicode="([^"]*)"',t); d=re.search(r'\bd="([^"]*)"',t,re.S); x=re.search(r'horiz-adv-x="([\d.]+)"',t)
         if u:
-            k=u.group(1); k=chr(int(k[3:-1],16)) if k.startswith('&#x') else {'&quot;':'"','&amp;':'&','&lt;':'<','&gt;':'>'}.get(k,k)
+            k=u.group(1); k=chr(int(k[3:-1],16)) if k.startswith('&#x') else {'&quot;':'"','&amp;':'&','&lt;':'<','&gt;':'>','&apos;':"'"}.get(k,k)
             if len(k)==1: G_[k]=(d.group(1) if d else '',float(x.group(1)) if x else d0)
     _PF[n]=(up,G_); return _PF[n]
 def flat(p,step):
@@ -43,9 +43,13 @@ def flat(p,step):
     return o
 def hand(txt,size=100.,font='EMSAllure',step=1.6,join=.05):
     """-> strokes in writing order (points in units, baseline 0), width"""
-    up,G_=penfont(font); x=0; S_=[]
+    up,G_=penfont(font); x=0; S_=[]; txt=str(txt)
+    for a,b in (('’',"'"),('‘',"'"),('“','"'),('”','"'),('–','-'),('—','-'),('…','...')): txt=txt.replace(a,b)
     for i_,ch in enumerate(txt):
         if i_ and txt[i_-1]=='w' and ch in 'lbdhk': x+=up*.12      # so that a w does not melt into a tall letter
+        if ch=='€' and '€' not in G_:      # a C with two strokes
+            for q in flat(svgp(G_['C'][0]),step*up/size): S_.append(np.c_[q[:,0]+x,-q[:,1]]*size/up)
+            w_=G_['C'][1]; S_+=[np.c_[np.linspace(x-w_*.10,x+w_*.62,16),np.full(16,-y_)]*size/up for y_ in (up*.30,up*.42)]; x+=w_; continue
         if ch not in G_: x+=up*.3; continue
         d,adv=G_[ch]
         if d:
@@ -217,7 +221,7 @@ def clip(n,cols=('#0B3D2E','#1F6B52','#E6BC5C','#F6EFDF','#07110E'),w=540,h=960)
     elif d==2:
         c=(w/2,h*.38); cv.drawCircle(*c,176,fill('#F6EFDF',.96)); cv.drawCircle(*c,176,stroke(O,14)); [cv.drawLine(c[0]+150*math.sin(i*math.pi/6),c[1]-150*math.cos(i*math.pi/6),c[0]+(126 if i%3 else 112)*math.sin(i*math.pi/6),c[1]-(126 if i%3 else 112)*math.cos(i*math.pi/6),stroke(K,8,.9)) for i in range(12)]; cv.drawLine(*c,c[0]-26,c[1]-78,stroke(K,16)); cv.drawLine(*c,c[0]-18,c[1]-122,stroke('#9A2B1E',9)); cv.drawCircle(*c,13,fill(K))
     elif d==3:
-        cv.drawRRect(rr(90,190,360,360,36),fill('#FFFFFF',.97)); cv.save(); cv.clipRRect(rr(90,190,360,360,36),True); cv.drawRect(skia.Rect.MakeXYWH(90,190,360,96),fill('#9A2B1E')); cv.restore(); text(cv,'Diseembar','hanken-grotesk-700',50,270,256,fill('#FFFFFF'),'c'); [cv.drawCircle(128+(i%7)*47,330+(i//7)*46,14 if i<21 else 15,fill('#CFD8D3' if i<21 else O)) for i in range(31)]
+        cv.drawRRect(rr(90,190,360,360,36),fill('#FFFFFF',.97)); cv.save(); cv.clipRRect(rr(90,190,360,360,36),True); cv.drawRect(skia.Rect.MakeXYWH(90,190,360,96),fill('#9A2B1E')); cv.restore(); [cv.drawCircle(150+i*80,238,11,fill('#FFFFFF',.9)) for i in range(4)]; [cv.drawCircle(128+(i%7)*47,330+(i//7)*46,14 if i<21 else 15,fill('#CFD8D3' if i<21 else O)) for i in range(31)]
     elif d==4:
         for i in range(6): cv.drawPath(poly([(0,h*(.30+.09*i)+40*math.sin(i*2.)),(w*.3,h*(.24+.09*i)),(w*.62,h*(.33+.09*i)),(w,h*(.25+.09*i)),(w,h),(0,h)],True),fill(cmix('#7FB9C0',K,min(1,.2+.15*i)),.9))
         cv.drawCircle(w*.68,h*.17,64,fill('#F6EFDF',.95))

@@ -8,7 +8,7 @@ def keep(f):
         if os.path.exists(p):
             try: z=np.load(p); return tuple(z[n] for n in z.files)
             except Exception: pass
-        r=f(*a,**k); r=r if isinstance(r,tuple) else (r,); np.savez(p+'.tmp.npz',**{'a%d'%i:x for i,x in enumerate(r)}); os.replace(p+'.tmp.npz',p); return r
+        r=f(*a,**k); r=r if isinstance(r,tuple) else (r,); q='%s.%d.tmp.npz'%(p,os.getpid()); np.savez(q,**{'a%d'%i:x for i,x in enumerate(r)}); os.replace(q,p); return r
     return g
 def fb(n,m=None,sc=6,oc=5,seed=0,gain=.5,ax=1.,ay=1.):
     """soft noise 0..1 that repeats at the edges. ax, ay = stretch"""

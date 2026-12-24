@@ -115,7 +115,7 @@ class Thread:
 def pin(place,x,y,t0,col='#A62A1C',r=24,z=4.):
     """a pin that is pressed in at t0"""
     t=turned(2*r+4,[(0,66),(r*.35,64),(r*.7,54),(r*.92,38),(r,18)],2.4,col,.16,0.,.95,x=x,y=y,z=z); place.add(t)
-    def f(tm): k=clamp((tm-t0+.30)/.30); t.on=k>0; e=1-ENTER(k); t.sc=1+e*1.4; t.z=z+e*300; t.x=x+e*120; t.y=y-e*170
+    def f(tm): k=clamp((tm-t0+.30)/.30); t.on=k>0; e=1-ENTER(k); t.sc=1+e*.6; t.z=z+e*130; t.x=x+e*46; t.y=y-e*64
     place.ticks.append(f); return t
 def compass(d=520,q=1.8,col=GOLD,**k):
     """a brass compass; .needle turns by itself"""

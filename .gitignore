@@ -1,5 +1,8 @@
-__pycache__/
+films/*
+!films/.keep
+*.work
+__pycache__
 *.so
 !studio/pre/*.so
-*.work/
+assets/earth/maps*.npz
 cache/

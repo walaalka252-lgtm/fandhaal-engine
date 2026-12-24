@@ -54,19 +54,27 @@ def listen(o):
     import vpf.__main__ as M; from vpf import plan as Pl
     import json as _j; from vpf.media import FFPROBE; q=_j.loads(subprocess.run([FFPROBE,'-v','error','-print_format','json','-show_streams',o.video],stdout=subprocess.PIPE,text=True).stdout or '{}').get('streams',[]); see=[v for v in q if v.get('codec_type')=='video' and not (v.get('disposition') or {}).get('attached_pic') and v.get('codec_name') not in ('mjpeg','png')]
     if not any(v.get('codec_type')=='audio' for v in q): raise SystemExit('there is no voice in '+o.video)
+    if o.colours in('own','storyboard'): o.colours='footage'      # a voice: brief gives each storyboard its own
     if not see and not o.faceless: o.faceless=True; print('ONLY A VOICE: this will be a faceless film, a place must stand at every moment')      # his rule of 24 Dec: a voice -> faceless, footage -> with the speaker
     keep={}; Pl.auto,a=(lambda D,w,s:(D.setdefault('world',''),D.setdefault('seed',0),D.setdefault('parts',[]))),Pl.auto; o.world=o.seed=o.mode=None
     try: M.auto(o)
     finally: Pl.auto=a
     base=os.path.dirname(os.path.abspath(o.out)); D=json.load(open(o.out,encoding='utf8')); D.update(json.load(open(os.path.join(base,D['data']),encoding='utf8'))); [D.pop(k,None) for k in ('data','parts','world','captions','key','fix','type')]; D['kind']=kind(o.kind); json.dump(D,open(o.out,'w',encoding='utf8'),ensure_ascii=False); os.remove(os.path.splitext(o.out)[0]+'.data.json'); print('NOW: python3 run.py brief '+o.out); return 0
 def brief(o):
-    from studio import hand; from studio.film import Colours; D=json.load(open(o.plan,encoding='utf8')); h=D.get('hand'); n=D.get('hands',0); c=D.get('colours','footage'); col=Colours(D['look'],None if c=='footage' else c)
-    if not h or 'threads' not in h or (o.again and n<3): h=hand.draw(bright=bool(col.light)); D['hand']=h; D['hand2']=hand.draw(bright=bool(col.light)); D['hands']=n+1; json.dump(D,open(o.plan,'w',encoding='utf8'),ensure_ascii=False)
-    elif o.again: print('That was the last push: take a thread from the words.\n')
-    print(hand.show(h,hand.sentences(D['words']),D.get('hand2') or h)); print('\nCOLOURS (%s): F.col.%s\n  large surfaces take main; one or two things other; lamps warm and cold; ONE thing the accent; the rest keeps the colour of its matter.'%('measured in the footage' if c=='footage' else 'sent',col.show().replace(' | ','\n                              F.col.')))
+    from studio import guide; D=json.load(open(o.plan,encoding='utf8'))
     if o.kind: D['kind']=kind(o.kind); json.dump(D,open(o.plan,'w',encoding='utf8'),ensure_ascii=False)
-    k=D.get('kind') or ''; print('\nKIND: '+(k+' = '+KINDS[k]+('\n'+MIXED if '+' in k else '')+'\n  Both storyboards are of this kind and are two different designs.' if k else 'not asked yet. ASK the person: 2D, 2.5D, 3D, 2D and 3D mixed, 2.5D and 3D mixed; then: brief '+o.plan+' --kind 2D+3D')); return 0
+    k=D.get('kind') or ''
+    if not k: print('Which kind does the person want? 2D, 2.5D, 3D, 2D+3D or 2.5D+3D. Then: python3 run.py brief %s --kind 2.5D'%o.plan); return 1
+    print(guide.brief(D,o.plan,k)); return 0
+def pictures(o):
+    from studio import guide; print(guide.pictures([kind(q) for q in o.kind] or ['2D','2.5D','3D'])); return 0
+def see(o):
+    from see import main as m; sys.argv=['see.py',o.film,o.out]+[str(x) for x in o.at]; m(); return 0
 def check(o):
+    if o.film.endswith('.json'):
+        from roll import load; F=load(o.film).F; [print('CHANGE  ',q) for q in F.warn]
+        for q in F.shots: F.stage(q)
+        [print('CHANGE  ',q) for q in F.warn[len(F.warn):]]; print('OK: %d pictures'%len(F.pics) if not F.warn else '%d things to change'%len(F.warn)); return 0
     from studio import hand; from roll import load; src=open(o.film,encoding='utf8').read(); L=hand.look_for(src); n=len(L); [print('HABIT    %s: take it out, or say in one sentence why only this story needs it'%q) for q in L]; M=load(o.film); F=M.F; A=F.D.get('hand')
     for q in F.shots:
         S=F.stage(q); w=q['wet']
@@ -119,14 +127,19 @@ def main():
     for n in ('still','full'): q=S.add_parser(n); q.add_argument('film'); q.add_argument('out'); q.add_argument('at',nargs='+',type=float)
     q=S.add_parser('roll'); q.add_argument('film'); q.add_argument('out'); q.add_argument('--budget',type=float,default=0); q.add_argument('--quick',action='store_true'); q.add_argument('--jobs',type=int,default=0)
     q=S.add_parser('brief'); q.add_argument('plan'); q.add_argument('--kind',default=''); q.add_argument('--again',action='store_true'); q=S.add_parser('check'); q.add_argument('film'); q=S.add_parser('strip'); q.add_argument('film'); q.add_argument('out'); q.add_argument('a',type=float); q.add_argument('b',type=float); q.add_argument('step',type=float,nargs='?',default=.2)
-    q=S.add_parser('verify'); q.add_argument('film'); q.add_argument('out'); o=A.parse_args()
+    q=S.add_parser('see'); q.add_argument('film'); q.add_argument('out'); q.add_argument('at',nargs='*',type=int); q=S.add_parser('pictures'); q.add_argument('kind',nargs='*'); q=S.add_parser('verify'); q.add_argument('film'); q.add_argument('out'); o=A.parse_args()
     if o.c=='doctor': return doctor()
     if o.c=='things': return things(o.word)
     if o.c=='brief': return brief(o)
     if o.c=='check': return check(o)
+    if o.c=='see': return see(o)
+    if o.c=='pictures': return pictures(o)
     if o.c=='strip': os.environ['HAL_DRAFT']='1'; from roll import strip; return strip(o.film,o.out,o.a,o.b,o.step)
     if o.c=='clean': from vpf.clean import clean; from vpf.words import parse; clean(o.video,parse(open(o.srt,encoding='utf8',errors='replace').read()),o.out); return 0
     if o.c=='listen': return listen(o)
+    if o.c in('still','full') and o.film.endswith('.json'):
+        from roll import load; F=load(o.film).F
+        if o.c=='still': sys.argv=[o.film,o.out]+[str(t) for t in o.at]; F.main(); return 0
     if o.c=='still': return subprocess.call([sys.executable,o.film,o.out]+[str(t) for t in o.at])
     if o.c=='full':
         import cv2; from roll import load; F=load(o.film)

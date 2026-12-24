@@ -55,11 +55,14 @@ class Way:
     """a camera that goes from place to place: (time it leaves, seconds, where to)"""
     def __init__(s,start,*legs): s.a,s.L=start,legs
     def __call__(s,t):
-        c=s.a
+        c=s.a; dip=getattr(s,'dip',0.)
         for t0,d,b in s.L:
             if t<=t0: break
-            c=c.mix(b,glide(clamp((t-t0)/d)))
+            u=clamp((t-t0)/d); a=c; c=c.mix(b,s.ease(u) if dip else glide(u))
+            if dip and 0<u<1: q=1-dip*min(1.,math.hypot(b.x-a.x,b.y-a.y)/1500.)*math.sin(math.pi*s.ease(u))**2; c=Cam(c.x,c.y,c.zoom*q,c.tilt,c.roll,c.k,c.dy)      # a long way: the camera rises a little, so that the way is calm
         return c
+    @staticmethod
+    def ease(u): return .5-.5*math.cos(math.pi*u)*(1-.10*math.sin(math.pi*u)**2)
 # ---------------------------------------------------------------- a place of the film
 class Place(Stage):
     def __init__(s,film,surface,him=None,off=(620,-900,1250),reach=2000.,light=1.30,cool=.13,env=None,home=None,sun=None):
@@ -78,7 +81,8 @@ class Place(Stage):
         for i,(a,d,b) in enumerate(L):
             e=a+d; n=L[i+1][0] if i+1<len(L) else e+2.5
             if b is s.full: continue
-            if e<=t<n: D=(t-e)/max(1.,n-e)
+            if i+1==len(L) and t>=e: D=1-math.exp(-(t-e)/3.2)
+            elif e<=t<n: D=(t-e)/max(1.,n-e)
             elif i+1<len(L) and n<=t<n+L[i+1][1]: D=(n-e)/max(1.,n-e)*(1-glide((t-n)/L[i+1][1]))
         return c if D==0 else Cam(c.x,c.y,c.zoom*(1+s.push*D),c.tilt,c.roll+s.turn*D,c.k,c.dy)
     def go(s,*legs): s.way=Way(s.full,*[(a,d,s.full if b is None else b) for a,d,b in legs]); return s
@@ -222,7 +226,7 @@ class Film:
         mk=q['mk']
         if mk not in s.live:
             for k in [k for k in s.live if k is not mk and k not in keep_]: s.live.pop(k)
-            gc.collect(); s.live[mk]=mk() if not (isinstance(mk,Stage) or hasattr(mk,'picture')) else mk
+            gc.collect(); s.live[mk]=mk() if not (isinstance(mk,Stage) or hasattr(mk,'picture')) else mk; getattr(s,'built',None) and s.built(mk)
         return s.live[mk]
     def scene(s,q,n,keep_=()):
         """one place at frame n, without subtitles"""

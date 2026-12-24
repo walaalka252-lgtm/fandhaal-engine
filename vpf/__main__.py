@@ -44,7 +44,7 @@ def auto(o):
     if o.faceless: e=Wo.envelope(Wo.sound(o.video)); D['env']=[round(e(k/25),3) for k in range(int(sd*25)+2)]
     Pl.auto(D,o.world,o.seed); save(D,o.out); P_=look.Pal(lk,None if D['colours']=='footage' else D['colours'],D.get('mode')); P_.swatch(os.path.join(base,'colours.jpg')); print('%s video, %.1f s, %s; world: %s; colours: %s (%s ground)'%(pace.kind(D['dur']).upper(),D['dur'],'%dx%d'%fmt,D['world'],'measured in the footage' if D['colours']=='footage' else D['colours'],P_.mode)); print('words with their times:'); L=[]
     for w in W: L.append('%.2f %s'%(w['a'],w['w']))
-    print(' | '.join(L)); print('pauses:',' '.join('%.2f-%.2f%s'%(a,b,'*' if s else '') for a,b,s in D['pauses'])); print('wrote %s (%.0f s). Rewrite its beats, then: check, stills, render'%(o.out,time.time()-t))
+    print(' | '.join(L)); print('pauses:',' '.join('%.2f-%.2f%s'%(a,b,'*' if s else '') for a,b,s in D['pauses'])); print('wrote %s (%.0f s)'%(o.out,time.time()-t))
 def film(o): from .film import Film; return Film(plan(o.plan),os.path.dirname(os.path.abspath(o.plan)) or '.')
 def boxes(F,t):
     """texts that touch each other or leave the frame"""

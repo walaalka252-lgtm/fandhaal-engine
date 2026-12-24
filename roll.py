@@ -1,7 +1,13 @@
 """python3 roll.py FILM.py OUT.mp4 [--budget seconds] [--jobs n]: draws a film piece by piece. Run it again to go on where it stopped"""
 import sys,os,time,json,hashlib,subprocess,importlib.util
 HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE)
-def load(p): m=importlib.util.spec_from_file_location('film_',p); q=importlib.util.module_from_spec(m); m.loader.exec_module(q); return q
+def load(p):
+    if p.endswith('.json'):      # a small plan with ready pictures
+        import types; from studio.plan import film,Bad
+        try: F=film(p)
+        except Bad as e: raise SystemExit('CHANGE THE PLAN  '+str(e))
+        return types.SimpleNamespace(F=F,frame=F.frame,N=F.N,W=F.W,H=F.H,SRC=F.SRC,FPS=F.fps,w=F.w)
+    m=importlib.util.spec_from_file_location('film_',p); q=importlib.util.module_from_spec(m); m.loader.exec_module(q); return q
 def pipe(F,out,crf): return subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','%dx%d'%(F.W,F.H),'-r','%g'%getattr(F,'FPS',30),'-i','-','-vf','scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int','-c:v','libx264','-preset','veryfast','-crf',str(crf),'-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-g','60',out],stdin=subprocess.PIPE)
 def piece(p,n0,n1,out):
     """the pictures, still without subtitles, almost without loss; beside them where the subtitles of each frame stand"""
@@ -19,12 +25,13 @@ def words(p,n0,n1,src,out):
         if len(b)<k: e.kill(); raise SystemExit('piece %s is too short'%src)
         im=np.frombuffer(b,np.uint8).reshape(F.H,F.W,3); im=G.written(im,n,*L[n-n0]) if L[n-n0] else im; e.stdin.write(cv2.cvtColor(np.ascontiguousarray(im),cv2.COLOR_BGR2RGB).tobytes())
     e.stdin.close(); e.wait(); os.replace(tmp,out)
-CRF=17
+CRF=21 if float(os.environ.get('E1_SIZE','1'))<1 else 17      # --quick: also a smaller file, easy to send to a phone
 def _voice(F):
     """the voice is copied as it is; only a sound that an mp4 cannot hold (wav, ogg, mp3 of a phone) becomes AAC"""
     c=subprocess.run(['ffprobe','-v','error','-select_streams','a:0','-show_entries','stream=codec_name','-of','csv=p=0',F.SRC],stdout=subprocess.PIPE,text=True).stdout.strip().split('\n')[0]; return ['-c:a','copy'] if c in('aac','') else ['-c:a','aac','-b:a','256k','-ar','48000']
 def two(t):
     """a film file = its pictures and its subtitles: only what belongs to the pictures makes them be drawn again"""
+    if t.lstrip().startswith('{'): q=json.loads(t); k=q.pop('keys',None); return json.dumps(q,sort_keys=True),json.dumps(k)
     import re; o=[]; w=[]; i=0; L=t.split('\n')
     while i<len(L):
         if re.match(r'\s*F\.say\(',L[i]):
