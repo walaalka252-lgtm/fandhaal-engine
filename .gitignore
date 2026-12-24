@@ -1,0 +1,5 @@
+__pycache__/
+*.so
+!studio/pre/*.so
+*.work/
+cache/
