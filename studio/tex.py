@@ -1,7 +1,7 @@
 """What things are made of: textures (colour bgr, height in units, material) made by rule, kept on disk"""
 import os,hashlib
 from .stage import *
-CACHE=os.environ.get('HAL_CACHE',os.path.join(os.path.expanduser('~'),'.cache','hal-vpf'))
+CACHE=os.environ.get('HAL_CACHE') or os.path.join(os.path.expanduser('~'),'.cache','hal-vpf')
 def keep(f):
     def g(*a,**k):
         os.makedirs(CACHE,exist_ok=True); p=os.path.join(CACHE,f.__name__+'-'+hashlib.sha1(repr((a,sorted(k.items()),f.__code__.co_code[:200])).encode()).hexdigest()[:10]+'.npz')

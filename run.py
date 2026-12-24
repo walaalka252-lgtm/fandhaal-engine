@@ -12,7 +12,7 @@ python3 run.py check films/my.py                       things before the face, t
 python3 run.py roll films/my.py final.mp4 --budget 240 draws the film (run it again while it prints RESUME), then checks it
 python3 run.py verify films/my.py final.mp4"""
 import os, sys, json, subprocess, argparse, shutil
-HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE); VERSION='1.0.0'
+HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE); VERSION=open(os.path.join(HERE,'VERSION')).read().strip()
 def sh(*a): return subprocess.run(a,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
 def doctor():
     from vpf.__main__ import doctor as d
