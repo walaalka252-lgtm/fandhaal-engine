@@ -1,0 +1,1290 @@
+{
+"sounds": [
+{
+"id": "cup-tick-1",
+"name": "cup tick 1",
+"category": "recorded",
+"file": "more/cup-tick-1.ogg",
+"duration": 0.14,
+"description": "Porcelain or glass: a small, hard, dry tick. Cup against cup, a shard, a piece that finds its place.",
+"tags": [
+"recorded",
+"cup",
+"tick"
+],
+"sync": {
+"at": 0.0043
+},
+"level": {
+"lev": -28.0
+}
+},
+{
+"id": "cup-touch-1",
+"name": "cup touch 1",
+"category": "recorded",
+"file": "more/cup-touch-1.ogg",
+"duration": 0.55,
+"description": "Porcelain: a cup or a vessel is set down and rings shortly.",
+"tags": [
+"recorded",
+"cup",
+"touch"
+],
+"sync": {
+"at": 0.0044
+},
+"level": {
+"lev": -28.0
+}
+},
+{
+"id": "cup-knock-1",
+"name": "cup knock 1",
+"category": "recorded",
+"file": "more/cup-knock-1.ogg",
+"duration": 0.25,
+"description": "Porcelain: a thick vessel is knocked, short and dull.",
+"tags": [
+"recorded",
+"cup",
+"knock"
+],
+"sync": {
+"at": 0.004
+},
+"level": {
+"lev": -28.0
+}
+},
+{
+"id": "step-wood-1",
+"name": "step wood 1",
+"category": "recorded",
+"file": "more/step-wood-1.ogg",
+"duration": 0.25,
+"description": "A step on a wooden floor.",
+"tags": [
+"recorded",
+"step",
+"wood"
+],
+"sync": {
+"at": 0.0059
+},
+"level": {
+"lev": -29.0
+}
+},
+{
+"id": "step-stone-1",
+"name": "step stone 1",
+"category": "recorded",
+"file": "more/step-stone-1.ogg",
+"duration": 0.11,
+"description": "A step on stone.",
+"tags": [
+"recorded",
+"step",
+"stone"
+],
+"sync": {
+"at": 0.0049
+},
+"level": {
+"lev": -29.0
+}
+},
+{
+"id": "step-carpet-1",
+"name": "step carpet 1",
+"category": "recorded",
+"file": "more/step-carpet-1.ogg",
+"duration": 0.08,
+"description": "A step on a carpet, very soft.",
+"tags": [
+"recorded",
+"step",
+"carpet"
+],
+"sync": {
+"at": 0.0088
+},
+"level": {
+"lev": -29.0
+}
+},
+{
+"id": "step-grass-1",
+"name": "step grass 1",
+"category": "recorded",
+"file": "more/step-grass-1.ogg",
+"duration": 0.14,
+"description": "A step in grass or sand.",
+"tags": [
+"recorded",
+"step",
+"grass"
+],
+"sync": {
+"at": 0.0047
+},
+"level": {
+"lev": -29.0
+}
+},
+{
+"id": "step-snow-1",
+"name": "step snow 1",
+"category": "recorded",
+"file": "more/step-snow-1.ogg",
+"duration": 0.18,
+"description": "A step in snow.",
+"tags": [
+"recorded",
+"step",
+"snow"
+],
+"sync": {
+"at": 0.0169
+},
+"level": {
+"lev": -29.0
+}
+},
+{
+"id": "wood-tick-1",
+"name": "wood tick 1",
+"category": "recorded",
+"file": "more/wood-tick-1.ogg",
+"duration": 0.12,
+"description": "A small piece of wood is set down: a chess piece, a block, a peg.",
+"tags": [
+"recorded",
+"wood",
+"tick"
+],
+"sync": {
+"at": 0.0047
+},
+"level": {
+"lev": -28.0
+}
+},
+{
+"id": "cup-tick-2",
+"name": "cup tick 2",
+"category": "recorded",
+"file": "more/cup-tick-2.ogg",
+"duration": 0.14,
+"description": "Porcelain or glass: a small, hard, dry tick. Cup against cup, a shard, a piece that finds its place.",
+"tags": [
+"recorded",
+"cup",
+"tick"
+],
+"sync": {
+"at": 0.0042
+},
+"level": {
+"lev": -28.0
+}
+},
+{
+"id": "cup-touch-2",
+"name": "cup touch 2",
+"category": "recorded",
+"file": "more/cup-touch-2.ogg",
+"duration": 0.55,
+"description": "Porcelain: a cup or a vessel is set down and rings shortly.",
+"tags": [
+"recorded",
+"cup",
+"touch"
+],
+"sync": {
+"at": 0.004
+},
+"level": {
+"lev": -28.0
+}
+},
+{
+"id": "cup-knock-2",
+"name": "cup knock 2",
+"category": "recorded",
+"file": "more/cup-knock-2.ogg",
+"duration": 0.43,
+"description": "Porcelain: a thick vessel is knocked, short and dull.",
+"tags": [
+"recorded",
+"cup",
+"knock"
+],
+"sync": {
+"at": 0.0039
+},
+"level": {
+"lev": -28.0
+}
+},
+{
+"id": "step-wood-2",
+"name": "step wood 2",
+"category": "recorded",
+"file": "more/step-wood-2.ogg",
+"duration": 0.26,
+"description": "A step on a wooden floor.",
+"tags": [
+"recorded",
+"step",
+"wood"
+],
+"sync": {
+"at": 0.0059
+},
+"level": {
+"lev": -29.0
+}
+},
+{
+"id": "step-stone-2",
+"name": "step stone 2",
+"category": "recorded",
+"file": "more/step-stone-2.ogg",
+"duration": 0.11,
+"description": "A step on stone.",
+"tags": [
+"recorded",
+"step",
+"stone"
+],
+"sync": {
+"at": 0.0048
+},
+"level": {
+"lev": -29.0
+}
+},
+{
+"id": "step-carpet-2",
+"name": "step carpet 2",
+"category": "recorded",
+"file": "more/step-carpet-2.ogg",
+"duration": 0.15,
+"description": "A step on a carpet, very soft.",
+"tags": [
+"recorded",
+"step",
+"carpet"
+],
+"sync": {
+"at": 0.0049
+},
+"level": {
+"lev": -29.0
+}
+},
+{
+"id": "step-grass-2",
+"name": "step grass 2",
+"category": "recorded",
+"file": "more/step-grass-2.ogg",
+"duration": 0.15,
+"description": "A step in grass or sand.",
+"tags": [
+"recorded",
+"step",
+"grass"
+],
+"sync": {
+"at": 0.0048
+},
+"level": {
+"lev": -29.0
+}
+},
+{
+"id": "step-snow-2",
+"name": "step snow 2",
+"category": "recorded",
+"file": "more/step-snow-2.ogg",
+"duration": 0.19,
+"description": "A step in snow.",
+"tags": [
+"recorded",
+"step",
+"snow"
+],
+"sync": {
+"at": 0.0146
+},
+"level": {
+"lev": -29.0
+}
+},
+{
+"id": "wood-tick-2",
+"name": "wood tick 2",
+"category": "recorded",
+"file": "more/wood-tick-2.ogg",
+"duration": 0.11,
+"description": "A small piece of wood is set down: a chess piece, a block, a peg.",
+"tags": [
+"recorded",
+"wood",
+"tick"
+],
+"sync": {
+"at": 0.0046
+},
+"level": {
+"lev": -28.0
+}
+},
+{
+"id": "cup-tick-3",
+"name": "cup tick 3",
+"category": "recorded",
+"file": "more/cup-tick-3.ogg",
+"duration": 0.15,
+"description": "Porcelain or glass: a small, hard, dry tick. Cup against cup, a shard, a piece that finds its place.",
+"tags": [
+"recorded",
+"cup",
+"tick"
+],
+"sync": {
+"at": 0.0043
+},
+"level": {
+"lev": -28.0
+}
+},
+{
+"id": "cup-touch-3",
+"name": "cup touch 3",
+"category": "recorded",
+"file": "more/cup-touch-3.ogg",
+"duration": 0.55,
+"description": "Porcelain: a cup or a vessel is set down and rings shortly.",
+"tags": [
+"recorded",
+"cup",
+"touch"
+],
+"sync": {
+"at": 0.0039
+},
+"level": {
+"lev": -28.0
+}
+},
+{
+"id": "cup-knock-3",
+"name": "cup knock 3",
+"category": "recorded",
+"file": "more/cup-knock-3.ogg",
+"duration": 0.25,
+"description": "Porcelain: a thick vessel is knocked, short and dull.",
+"tags": [
+"recorded",
+"cup",
+"knock"
+],
+"sync": {
+"at": 0.004
+},
+"level": {
+"lev": -28.0
+}
+},
+{
+"id": "step-wood-3",
+"name": "step wood 3",
+"category": "recorded",
+"file": "more/step-wood-3.ogg",
+"duration": 0.26,
+"description": "A step on a wooden floor.",
+"tags": [
+"recorded",
+"step",
+"wood"
+],
+"sync": {
+"at": 0.0062
+},
+"level": {
+"lev": -29.0
+}
+},
+{
+"id": "step-stone-3",
+"name": "step stone 3",
+"category": "recorded",
+"file": "more/step-stone-3.ogg",
+"duration": 0.07,
+"description": "A step on stone.",
+"tags": [
+"recorded",
+"step",
+"stone"
+],
+"sync": {
+"at": 0.0048
+},
+"level": {
+"lev": -29.0
+}
+},
+{
+"id": "step-carpet-3",
+"name": "step carpet 3",
+"category": "recorded",
+"file": "more/step-carpet-3.ogg",
+"duration": 0.15,
+"description": "A step on a carpet, very soft.",
+"tags": [
+"recorded",
+"step",
+"carpet"
+],
+"sync": {
+"at": 0.0049
+},
+"level": {
+"lev": -29.0
+}
+},
+{
+"id": "step-grass-3",
+"name": "step grass 3",
+"category": "recorded",
+"file": "more/step-grass-3.ogg",
+"duration": 0.15,
+"description": "A step in grass or sand.",
+"tags": [
+"recorded",
+"step",
+"grass"
+],
+"sync": {
+"at": 0.0049
+},
+"level": {
+"lev": -29.0
+}
+},
+{
+"id": "step-snow-3",
+"name": "step snow 3",
+"category": "recorded",
+"file": "more/step-snow-3.ogg",
+"duration": 0.18,
+"description": "A step in snow.",
+"tags": [
+"recorded",
+"step",
+"snow"
+],
+"sync": {
+"at": 0.0147
+},
+"level": {
+"lev": -29.0
+}
+},
+{
+"id": "wood-tick-3",
+"name": "wood tick 3",
+"category": "recorded",
+"file": "more/wood-tick-3.ogg",
+"duration": 0.12,
+"description": "A small piece of wood is set down: a chess piece, a block, a peg.",
+"tags": [
+"recorded",
+"wood",
+"tick"
+],
+"sync": {
+"at": 0.0047
+},
+"level": {
+"lev": -28.0
+}
+},
+{
+"id": "cup-tick-4",
+"name": "cup tick 4",
+"category": "recorded",
+"file": "more/cup-tick-4.ogg",
+"duration": 0.13,
+"description": "Porcelain or glass: a small, hard, dry tick. Cup against cup, a shard, a piece that finds its place.",
+"tags": [
+"recorded",
+"cup",
+"tick"
+],
+"sync": {
+"at": 0.0043
+},
+"level": {
+"lev": -28.0
+}
+},
+{
+"id": "cup-touch-4",
+"name": "cup touch 4",
+"category": "recorded",
+"file": "more/cup-touch-4.ogg",
+"duration": 0.55,
+"description": "Porcelain: a cup or a vessel is set down and rings shortly.",
+"tags": [
+"recorded",
+"cup",
+"touch"
+],
+"sync": {
+"at": 0.0046
+},
+"level": {
+"lev": -28.0
+}
+},
+{
+"id": "cup-knock-4",
+"name": "cup knock 4",
+"category": "recorded",
+"file": "more/cup-knock-4.ogg",
+"duration": 0.18,
+"description": "Porcelain: a thick vessel is knocked, short and dull.",
+"tags": [
+"recorded",
+"cup",
+"knock"
+],
+"sync": {
+"at": 0.0039
+},
+"level": {
+"lev": -28.0
+}
+},
+{
+"id": "step-wood-4",
+"name": "step wood 4",
+"category": "recorded",
+"file": "more/step-wood-4.ogg",
+"duration": 0.06,
+"description": "A step on a wooden floor.",
+"tags": [
+"recorded",
+"step",
+"wood"
+],
+"sync": {
+"at": 0.0057
+},
+"level": {
+"lev": -29.0
+}
+},
+{
+"id": "step-stone-4",
+"name": "step stone 4",
+"category": "recorded",
+"file": "more/step-stone-4.ogg",
+"duration": 0.06,
+"description": "A step on stone.",
+"tags": [
+"recorded",
+"step",
+"stone"
+],
+"sync": {
+"at": 0.0048
+},
+"level": {
+"lev": -29.0
+}
+},
+{
+"id": "step-carpet-4",
+"name": "step carpet 4",
+"category": "recorded",
+"file": "more/step-carpet-4.ogg",
+"duration": 0.08,
+"description": "A step on a carpet, very soft.",
+"tags": [
+"recorded",
+"step",
+"carpet"
+],
+"sync": {
+"at": 0.0089
+},
+"level": {
+"lev": -29.0
+}
+},
+{
+"id": "step-grass-4",
+"name": "step grass 4",
+"category": "recorded",
+"file": "more/step-grass-4.ogg",
+"duration": 0.14,
+"description": "A step in grass or sand.",
+"tags": [
+"recorded",
+"step",
+"grass"
+],
+"sync": {
+"at": 0.0047
+},
+"level": {
+"lev": -29.0
+}
+},
+{
+"id": "step-snow-4",
+"name": "step snow 4",
+"category": "recorded",
+"file": "more/step-snow-4.ogg",
+"duration": 0.18,
+"description": "A step in snow.",
+"tags": [
+"recorded",
+"step",
+"snow"
+],
+"sync": {
+"at": 0.0073
+},
+"level": {
+"lev": -29.0
+}
+},
+{
+"id": "wood-tick-4",
+"name": "wood tick 4",
+"category": "recorded",
+"file": "more/wood-tick-4.ogg",
+"duration": 0.11,
+"description": "A small piece of wood is set down: a chess piece, a block, a peg.",
+"tags": [
+"recorded",
+"wood",
+"tick"
+],
+"sync": {
+"at": 0.0046
+},
+"level": {
+"lev": -28.0
+}
+},
+{
+"id": "cup-tick-5",
+"name": "cup tick 5",
+"category": "recorded",
+"file": "more/cup-tick-5.ogg",
+"duration": 0.14,
+"description": "Porcelain or glass: a small, hard, dry tick. Cup against cup, a shard, a piece that finds its place.",
+"tags": [
+"recorded",
+"cup",
+"tick"
+],
+"sync": {
+"at": 0.0043
+},
+"level": {
+"lev": -28.0
+}
+},
+{
+"id": "cup-touch-5",
+"name": "cup touch 5",
+"category": "recorded",
+"file": "more/cup-touch-5.ogg",
+"duration": 0.34,
+"description": "Porcelain: a cup or a vessel is set down and rings shortly.",
+"tags": [
+"recorded",
+"cup",
+"touch"
+],
+"sync": {
+"at": 0.0045
+},
+"level": {
+"lev": -28.0
+}
+},
+{
+"id": "cup-knock-5",
+"name": "cup knock 5",
+"category": "recorded",
+"file": "more/cup-knock-5.ogg",
+"duration": 0.26,
+"description": "Porcelain: a thick vessel is knocked, short and dull.",
+"tags": [
+"recorded",
+"cup",
+"knock"
+],
+"sync": {
+"at": 0.0039
+},
+"level": {
+"lev": -28.0
+}
+},
+{
+"id": "step-wood-5",
+"name": "step wood 5",
+"category": "recorded",
+"file": "more/step-wood-5.ogg",
+"duration": 0.07,
+"description": "A step on a wooden floor.",
+"tags": [
+"recorded",
+"step",
+"wood"
+],
+"sync": {
+"at": 0.0063
+},
+"level": {
+"lev": -29.0
+}
+},
+{
+"id": "step-stone-5",
+"name": "step stone 5",
+"category": "recorded",
+"file": "more/step-stone-5.ogg",
+"duration": 0.06,
+"description": "A step on stone.",
+"tags": [
+"recorded",
+"step",
+"stone"
+],
+"sync": {
+"at": 0.0049
+},
+"level": {
+"lev": -29.0
+}
+},
+{
+"id": "step-carpet-5",
+"name": "step carpet 5",
+"category": "recorded",
+"file": "more/step-carpet-5.ogg",
+"duration": 0.08,
+"description": "A step on a carpet, very soft.",
+"tags": [
+"recorded",
+"step",
+"carpet"
+],
+"sync": {
+"at": 0.0089
+},
+"level": {
+"lev": -29.0
+}
+},
+{
+"id": "step-grass-5",
+"name": "step grass 5",
+"category": "recorded",
+"file": "more/step-grass-5.ogg",
+"duration": 0.12,
+"description": "A step in grass or sand.",
+"tags": [
+"recorded",
+"step",
+"grass"
+],
+"sync": {
+"at": 0.0048
+},
+"level": {
+"lev": -29.0
+}
+},
+{
+"id": "step-snow-5",
+"name": "step snow 5",
+"category": "recorded",
+"file": "more/step-snow-5.ogg",
+"duration": 0.19,
+"description": "A step in snow.",
+"tags": [
+"recorded",
+"step",
+"snow"
+],
+"sync": {
+"at": 0.0248
+},
+"level": {
+"lev": -29.0
+}
+},
+{
+"id": "wood-tick-5",
+"name": "wood tick 5",
+"category": "recorded",
+"file": "more/wood-tick-5.ogg",
+"duration": 0.11,
+"description": "A small piece of wood is set down: a chess piece, a block, a peg.",
+"tags": [
+"recorded",
+"wood",
+"tick"
+],
+"sync": {
+"at": 0.0045
+},
+"level": {
+"lev": -28.0
+}
+},
+{
+"id": "creak-1",
+"name": "creak 1",
+"category": "recorded",
+"file": "more/creak-1.ogg",
+"duration": 0.59,
+"description": "Old wood gives way under weight: a boat, a door, a stair.",
+"tags": [
+"recorded",
+"creak"
+],
+"sync": {
+"at": 0.1368
+},
+"level": {
+"lev": -29.0
+}
+},
+{
+"id": "page-1",
+"name": "page 1",
+"category": "recorded",
+"file": "more/page-1.ogg",
+"duration": 0.64,
+"description": "A page is turned.",
+"tags": [
+"recorded",
+"page"
+],
+"sync": {
+"at": 0.5199
+},
+"level": {
+"lev": -29.0
+}
+},
+{
+"id": "book-place-1",
+"name": "book place 1",
+"category": "recorded",
+"file": "more/book-place-1.ogg",
+"duration": 0.2,
+"description": "A book is laid on a table.",
+"tags": [
+"recorded",
+"book",
+"place"
+],
+"sync": {
+"at": 0.0493
+},
+"level": {
+"lev": -27.0
+}
+},
+{
+"id": "creak-2",
+"name": "creak 2",
+"category": "recorded",
+"file": "more/creak-2.ogg",
+"duration": 0.76,
+"description": "Old wood gives way under weight: a boat, a door, a stair.",
+"tags": [
+"recorded",
+"creak"
+],
+"sync": {
+"at": 0.0607
+},
+"level": {
+"lev": -29.0
+}
+},
+{
+"id": "page-2",
+"name": "page 2",
+"category": "recorded",
+"file": "more/page-2.ogg",
+"duration": 0.4,
+"description": "A page is turned.",
+"tags": [
+"recorded",
+"page"
+],
+"sync": {
+"at": 0.0418
+},
+"level": {
+"lev": -29.0
+}
+},
+{
+"id": "book-place-2",
+"name": "book place 2",
+"category": "recorded",
+"file": "more/book-place-2.ogg",
+"duration": 0.24,
+"description": "A book is laid on a table.",
+"tags": [
+"recorded",
+"book",
+"place"
+],
+"sync": {
+"at": 0.0832
+},
+"level": {
+"lev": -27.0
+}
+},
+{
+"id": "creak-3",
+"name": "creak 3",
+"category": "recorded",
+"file": "more/creak-3.ogg",
+"duration": 0.28,
+"description": "Old wood gives way under weight: a boat, a door, a stair.",
+"tags": [
+"recorded",
+"creak"
+],
+"sync": {
+"at": 0.0664
+},
+"level": {
+"lev": -29.0
+}
+},
+{
+"id": "page-3",
+"name": "page 3",
+"category": "recorded",
+"file": "more/page-3.ogg",
+"duration": 0.23,
+"description": "A page is turned.",
+"tags": [
+"recorded",
+"page"
+],
+"sync": {
+"at": 0.0325
+},
+"level": {
+"lev": -29.0
+}
+},
+{
+"id": "book-place-3",
+"name": "book place 3",
+"category": "recorded",
+"file": "more/book-place-3.ogg",
+"duration": 0.22,
+"description": "A book is laid on a table.",
+"tags": [
+"recorded",
+"book",
+"place"
+],
+"sync": {
+"at": 0.0321
+},
+"level": {
+"lev": -27.0
+}
+},
+{
+"id": "cloth-1",
+"name": "cloth 1",
+"category": "recorded",
+"file": "more/cloth-1.ogg",
+"duration": 0.59,
+"description": "Cloth moves: a sail, a curtain, a coat.",
+"tags": [
+"recorded",
+"cloth"
+],
+"sync": {
+"at": 0.0832
+},
+"level": {
+"lev": -30.0
+}
+},
+{
+"id": "cloth-2",
+"name": "cloth 2",
+"category": "recorded",
+"file": "more/cloth-2.ogg",
+"duration": 0.34,
+"description": "Cloth moves: a sail, a curtain, a coat.",
+"tags": [
+"recorded",
+"cloth"
+],
+"sync": {
+"at": 0.0758
+},
+"level": {
+"lev": -30.0
+}
+},
+{
+"id": "cloth-3",
+"name": "cloth 3",
+"category": "recorded",
+"file": "more/cloth-3.ogg",
+"duration": 0.45,
+"description": "Cloth moves: a sail, a curtain, a coat.",
+"tags": [
+"recorded",
+"cloth"
+],
+"sync": {
+"at": 0.0599
+},
+"level": {
+"lev": -30.0
+}
+},
+{
+"id": "cloth-4",
+"name": "cloth 4",
+"category": "recorded",
+"file": "more/cloth-4.ogg",
+"duration": 0.39,
+"description": "Cloth moves: a sail, a curtain, a coat.",
+"tags": [
+"recorded",
+"cloth"
+],
+"sync": {
+"at": 0.034
+},
+"level": {
+"lev": -30.0
+}
+},
+{
+"id": "coins-hand-1",
+"name": "coins hand 1",
+"category": "recorded",
+"file": "more/coins-hand-1.ogg",
+"duration": 0.7,
+"description": "Coins in a hand or a bowl.",
+"tags": [
+"recorded",
+"coins",
+"hand"
+],
+"sync": {
+"at": 0.1041
+},
+"level": {
+"lev": -29.0
+}
+},
+{
+"id": "coins-hand-2",
+"name": "coins hand 2",
+"category": "recorded",
+"file": "more/coins-hand-2.ogg",
+"duration": 0.33,
+"description": "Coins in a hand or a bowl.",
+"tags": [
+"recorded",
+"coins",
+"hand"
+],
+"sync": {
+"at": 0.0768
+},
+"level": {
+"lev": -29.0
+}
+},
+{
+"id": "book-open-1",
+"name": "book open 1",
+"category": "recorded",
+"file": "more/book-open-1.ogg",
+"duration": 0.16,
+"description": "A book is opened.",
+"tags": [
+"recorded",
+"book",
+"open"
+],
+"sync": {
+"at": 0.0608
+},
+"level": {
+"lev": -28.0
+}
+},
+{
+"id": "playing-card-slide-1",
+"name": "playing card slide 1",
+"category": "recorded",
+"file": "more/playing-card-slide-1.ogg",
+"duration": 0.17,
+"description": "A card slides over the table.",
+"tags": [
+"recorded",
+"playing",
+"card",
+"slide"
+],
+"sync": {
+"at": 0.0655
+},
+"level": {
+"lev": -29.0
+}
+},
+{
+"id": "playing-card-slide-2",
+"name": "playing card slide 2",
+"category": "recorded",
+"file": "more/playing-card-slide-2.ogg",
+"duration": 0.59,
+"description": "A card slides over the table.",
+"tags": [
+"recorded",
+"playing",
+"card",
+"slide"
+],
+"sync": {
+"at": 0.0691
+},
+"level": {
+"lev": -29.0
+}
+},
+{
+"id": "playing-card-slide-3",
+"name": "playing card slide 3",
+"category": "recorded",
+"file": "more/playing-card-slide-3.ogg",
+"duration": 0.59,
+"description": "A card slides over the table.",
+"tags": [
+"recorded",
+"playing",
+"card",
+"slide"
+],
+"sync": {
+"at": 0.0836
+},
+"level": {
+"lev": -29.0
+}
+},
+{
+"id": "playing-card-slide-4",
+"name": "playing card slide 4",
+"category": "recorded",
+"file": "more/playing-card-slide-4.ogg",
+"duration": 0.46,
+"description": "A card slides over the table.",
+"tags": [
+"recorded",
+"playing",
+"card",
+"slide"
+],
+"sync": {
+"at": 0.1082
+},
+"level": {
+"lev": -29.0
+}
+},
+{
+"id": "dice-throw-1",
+"name": "dice throw 1",
+"category": "recorded",
+"file": "more/dice-throw-1.ogg",
+"duration": 0.52,
+"description": "Dice roll out over the table.",
+"tags": [
+"recorded",
+"dice",
+"throw"
+],
+"sync": {
+"at": 0.0063
+},
+"level": {
+"lev": -28.0
+}
+},
+{
+"id": "dice-throw-2",
+"name": "dice throw 2",
+"category": "recorded",
+"file": "more/dice-throw-2.ogg",
+"duration": 0.38,
+"description": "Dice roll out over the table.",
+"tags": [
+"recorded",
+"dice",
+"throw"
+],
+"sync": {
+"at": 0.0278
+},
+"level": {
+"lev": -28.0
+}
+},
+{
+"id": "dice-throw-3",
+"name": "dice throw 3",
+"category": "recorded",
+"file": "more/dice-throw-3.ogg",
+"duration": 0.53,
+"description": "Dice roll out over the table.",
+"tags": [
+"recorded",
+"dice",
+"throw"
+],
+"sync": {
+"at": 0.0074
+},
+"level": {
+"lev": -28.0
+}
+}
+]
+}

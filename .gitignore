@@ -1,0 +1,9 @@
+films/*
+!films/.keep
+!films/start.py
+*.work
+__pycache__
+*.so
+!studio/pre/*.so
+assets/earth/maps*.npz
+cache/
