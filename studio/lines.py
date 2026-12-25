@@ -22,9 +22,21 @@ def _breath(words):
 def lines(words,tall):
     """the subtitles: 2 to 4 words upright, up to 38 letters across"""
     f=_breath(words); L=lambda i,j:sum(len(w['w']) for w in words[i:j])+j-i-1; return _cuts(words,5.,20.,13.,lambda i:f(i)*.9,L,24) if tall else _cuts(words,12.,40.,27.,lambda i:f(i)*.9,L,46)
+def calm(W,q,tall):
+    """a line whose last word would be gone at once is joined with the next one (or the one before), as long as it still fits"""
+    L=lambda i,j:sum(len(w['w']) for w in W[i:j])+j-i-1; hard=27 if tall else 48; q=list(q); n=0
+    end=lambda w:w['w'].rstrip('"”)')[-1:] in '.?!…'
+    stand=lambda k:(W[q[k+1][0]]['a']-.06 if k+1<len(q) else W[-1]['b']+.4)-W[q[k][1]-1]['a']-.20
+    while n<len(q):
+        i,j=q[n]
+        if stand(n)<.30:
+            if n+1<len(q) and L(i,q[n+1][1])<=hard and not end(W[j-1]) and W[j-1]['w'][-1:] not in ',;:': q[n:n+2]=[(i,q[n+1][1])]; continue
+            if n and L(q[n-1][0],j)<=hard and not end(W[i-1]): q[n-1:n+1]=[(q[n-1][0],j)]; n=max(0,n-1); continue
+        n+=1
+    return q
 def auto(F):
     C=[]; since=9; W=F.words
-    for i,j in lines(W,F.tall):
+    for i,j in calm(W,lines(W,F.tall),F.tall):
         ks=[]; c=[n for n in range(i,j) if norm(W[n]['w']) not in STOP and len(norm(W[n]['w']))>=6]; since+=1
         if c and since>1: ks=[max(c,key=lambda n:len(norm(W[n]['w'])))]; since=0
         C.append([(W[n]['w'],W[n]['a'],W[n]['b'],n in ks) for n in range(i,j)])

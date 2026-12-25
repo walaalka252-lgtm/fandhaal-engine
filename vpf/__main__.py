@@ -3,7 +3,7 @@ import argparse, json, math, os, subprocess, sys, time
 VERSION='1.0.0'
 def sh(*a): return subprocess.run(a,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
 def doctor():
-    need=[('numpy','numpy'),('cv2','opencv-python-headless'),('scipy','scipy'),('skia','skia-python'),('uharfbuzz','uharfbuzz'),('pocketsphinx','pocketsphinx')]; bad=[]
+    need=[('numpy','numpy'),('cv2','opencv-python-headless'),('scipy','scipy'),('skia','skia-python'),('uharfbuzz','uharfbuzz'),('pocketsphinx','pocketsphinx'),('soundfile','soundfile')]; bad=[]
     for m,p in need:
         try: __import__(m)
         except Exception:

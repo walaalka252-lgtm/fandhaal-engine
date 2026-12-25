@@ -70,7 +70,7 @@ def _defocus(A,r):
     if r<5: return cv2.GaussianBlur(A,(0,0),r)
     d=2 if r<11 else 4; return cv2.resize(cv2.GaussianBlur(cv2.resize(A,(w//d,h//d),interpolation=cv2.INTER_AREA),(0,0),r/d),(w,h),interpolation=cv2.INTER_CUBIC)
 def soft(r=20.):
-    """the calm way: the old picture loses its focus, the new one finds it. Never two sharp pictures on top of each other. Give it .9 to 1.3 seconds"""
+    """only between two places, never from or to the speaker, at most twice in a film with a speaker: the old picture loses its focus, the new one finds it. Never two sharp pictures on top of each other. Give it .9 to 1.3 seconds"""
     e=bez(.40,.0,.45,1.)
     def f(A,B,k): a=e(clamp(k/.62)); b=1-e(clamp((k-.38)/.62)); return mix8(_defocus(A,r*a),_defocus(B,r*b),smooth((k-.22)/.56))
     return f
@@ -82,5 +82,11 @@ def lens(r=24.,boost=5.):
         h,w=A.shape[:2]; d=1 if q<2.4 else 2 if q<7 else 4; a=cv2.resize(A,(w//d,h//d),interpolation=cv2.INTER_AREA) if d>1 else A; x=L8.astype(np.float32)[a]; m=x.max(-1,keepdims=True); x=x*(1+boost*min(1.,q/9.)*m*m); R_=q/d; n=int(math.ceil(R_)); y_,x_=np.mgrid[-n:n+1,-n:n+1]; K=np.clip(R_+.5-np.hypot(x_,y_),0,1).astype(np.float32); y=cv2.filter2D(x,-1,K/K.sum(),borderType=cv2.BORDER_REPLICATE); y/=np.maximum(1.,y.max(-1,keepdims=True)); o=np.power(np.clip(y,0,1),1/2.3)*255; o=cv2.resize(o,(w,h),interpolation=cv2.INTER_CUBIC) if d>1 else o; return np.clip(o+.5,0,255).astype(np.uint8)
     def f(A,B,k): a=e(clamp(k/.64)); b=1-e(clamp((k-.36)/.64)); return mix8(disc(A,r*a),disc(B,r*b),smooth((k-.20)/.60))
     return f
-TURNS=dict(soft=soft,lens=lens,light=light,dark=dark,blinds=blinds,iris=iris,burn=burn,panels=panels,through=through)
+def circle(at=(540,960),col='#FFF2E4',edge=11.):
+    """the next picture opens as a circle out of a round thing in this one (a cup, a coin, a lamp, a wheel): at = its middle in pixels. Give it 1.2 to 1.5 seconds. Good for a face too: nothing is blurred"""
+    e=bez(.50,.02,.40,1.)
+    def f(A,B,k):
+        A,B=np.asarray(A),np.asarray(B); H,W=A.shape[:2]; X,Y=at; R=max(math.hypot(a-X,b-Y) for a in (0,W) for b in (0,H))+90; r=R*e(clamp(k)); y,x=_yx(A); d=np.hypot(x-X,y-Y); m=np.clip(r-d+.5,0,1)[...,None]; g=np.clip(edge-np.abs(d-r-edge*.5)+.5,0,1)*np.clip(r/40.,0,1); s=np.exp(-np.maximum(d-r,0)/60.)*(d>r)*.30*np.clip(r/80.,0,1); o=A.astype(np.float32)*(1-s[...,None])*(1-m)+B.astype(np.float32)*m; g=g[...,None]; return cv2.convertScaleAbs(o*(1-g)+bgr(col)*g)
+    return f
+TURNS=dict(circle=circle,soft=soft,lens=lens,light=light,dark=dark,blinds=blinds,iris=iris,burn=burn,panels=panels,through=through)
 __all__=list(TURNS)+['TURNS']

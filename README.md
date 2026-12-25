@@ -5,9 +5,20 @@ A voice, or a video in which a person talks, goes in. A film comes out in which 
 You are the director, and you draw. You write one file, the film. The engine gives you light, matter, bodies, letters and a camera, and takes care of the voice, the words, the colours and the file. There are no ready scenes.
 This is patient work: a kept film is 20 to 60 kB of code, one of its pictures 2 to 6 kB, and none of them was good in its first version (one finished picture took Claude Opus about 20 minutes).
 
+## 0. What the person chooses
+Four short questions, in the person's language (Somali given here), **ONE AT A TIME: one card with one question, wait for the answer, only then the next card. Never two questions together, never a list of all four.** (With a question tool: one call for each question, with exactly one question in it.) If the prompt that brought you here gives the words of the questions, use those words. Skip a question that the person has answered already. After the fourth answer ask nothing more: go to work. The second one decides how the film LOOKS; ask it in these words, never "2D or 3D":
+1. *Cabbirka*: 9:16 | 16:9
+2. *Muuqaalku sidee ha u ekaado?* **Laydh iyo qoraal** (sawirro habeen ah, ereyo waaweyn, hal shay) | **Shay kor laga eego** (warqado, qalin, miis, bad) | **Goob ama dhismo** (guri, dukaan, markab, dad) | **Claude ha doorto** (laba qaab oo kala duwan)
+3. *Midabada*: muuqaalka ka qaado | storyboard kasta midabkiisa | kuwo aan ku siiyo
+4. *Codad yaryar* (sound effects): haa, kuwo fudud | maya
+
+**Then, in this order:** the words (section 2) -> `listen` -> `card` -> two storyboards, sent as two pictures (`board.py`) -> the person chooses 1 or 2 -> the whole film -> `motion` until it says MOTION OK, look at it while it moves -> send the MP4 with one or two sentences. Do not send the film before that. While you work, no reports about code.
+
+Then `run.py card films/my.json --look laydh|kor|goob|claude` (two looks: `laydh+kor`). It draws **two design cards out of this person's own recording**: ground, light, how the words live, how the speaker lives, the ways, the events, the letters, and a door by which you come to the idea. Two people who say the same words get other cards. Storyboard 1 follows card 1, storyboard 2 follows card 2; one line of a card may be changed, with the reason in NOTES.md. The card is the look, never the idea.
+
 ## 1. The level
 
-**Before you have any idea, open the sheets in `refs/` at full size** (`refs/level.jpg` shows the best of all of them, `01-…` to `11-…` one film each, the name says the kind). These are pictures from eleven films that the owner of Fandhaal kept. (Where a grey figure stands, the film shows the speaker.) **Then open `refs/no.jpg`**: what he refused, with the reason under each. Your pictures must lie on the first pile. He looks at them on a phone and decides in a second.
+**Before you have any idea, open the sheets in `refs/` at full size** (`refs/level.jpg` shows the best of all of them, `01-…` to `11-…` one film each, the name says the kind). These are pictures from eleven films that the owner of Fandhaal kept. (Where a grey figure stands, the film shows the speaker.) **Then `refs/look-laydh.jpg`, `look-kor.jpg` or `look-goob.jpg`: the look that your card names; your picture must be at home on that sheet, and must not be one of its pictures again.** **Then open `refs/no.jpg`**: what he refused, with the reason under each. Your pictures must lie on the first pile. He looks at them on a phone and decides in a second.
 
 ### What the kept films are
 
@@ -28,6 +39,15 @@ Each of them can be told in one sentence, and this sentence holds a **world**, a
 | 11 | Painted porcelain: a jar falls and breaks, its pieces are joined with gold; everything that broke in a life stands on the same table with gold in its cracks, and at last it goes out to sea. |
 
 None of these ideas is a style, a material or a time of day. "Ships at night", "everything in copper", "a clean studio with podiums" are not ideas; films made that way were refused although they were well made.
+
+### Three looks, not one
+Films were sent back because every one of them was built like a house: floors, fronts, machines, a shelf full of things. Only 08, 09, 10, 11 live that way.
+| look | films | what carries it |
+|---|---|---|
+| **laydh** light and lettering (2D) | 01 02 03 | deep colour and ONE large thing with its own light; much quiet dark round it; a word that IS the picture (written by a point of light, as tall as a third of the film, mirrored, cut); people as outlines with light in them. No room with furniture, no house front, no cut-open floors |
+| **kor** things from above (2.5D) | 04 05 06 07 | one ground from edge to edge, real things on it with true shadows; the hand is there (ink, stamp, knots, folds); he lies among them as a picture. No standing walls |
+| **goob** a place (3D) | 08 09 10 11 | we go in; one front, one machine, one shelf, one sea |
+For laydh the points 2 and 4 below count differently: a word may stand free when it does what the sentence says, up to once in five seconds; rich means light, edge, grain and depth, not many parts.
 
 ### What makes their pictures
 
@@ -61,19 +81,21 @@ None of these ideas is a style, a material or a time of day. "Ships at night", "
 **8. The speaker lives in the things**: in a round window of the ship's side, in the middle window of the house, on the card, on the phone that lies on the table, behind the machine on her own wall. His face is never covered, cut, bent or smaller than a sixth of the width.
 
 ### Never
-A headline or a word where a picture should be · signs or icons in circles · posters, stickers, rays, halftone, coarse dots · bodies or grounds made of thin lines of light · a craft material as a trick (mosaic, embossed copper, embroidery, smoke) · the same sign for every sentence (always a bulb) · an empty beautiful place · podiums with words on boards · rows of black dolls · a dark violet room · a real person as a portrait.
+A headline or a word where a picture should be · signs or icons in circles · posters, stickers, rays, halftone, coarse dots · a whole film or ground made of nothing but thin lines of light (lines are kept where they mean something: what is inside a person, a pulse, handwriting, 03 and 02) · a craft material as a trick (mosaic, embossed copper, embroidery, smoke) · the same sign for every sentence (always a bulb) · an empty beautiful place · podiums with words on boards · rows of black dolls · a dark violet room · a real person as a portrait.
 God, prophets, companions, worship: never pictured; stay on the speaker, or on a quiet land and sky. In a story people look like their origin and time; in everything else they look Somali and women are covered. Only what is said: no invented facts, numbers, names. Words on things are in the language of the voice, spelled as in the SRT.
 
 ## 2. From the words to the pictures
 
+**Are the words right?** One transcription is not enough: a film was once drawn about "cagsi meesid", and she had said "lacag sameysid". Ask Fandhaal's `transcribe_to_srt` twice for the same voice (free), then `run.py words a.srt b.srt -o voice.srt`; where they part in a word that carries the meaning, a third time. Then read every sentence aloud in your mind: would a person say this? If one word is still not sure, never ask the person about it: take the most likely reading and build no picture on that word. (Without the Fandhaal tools read the SRT you were given in the same way.) No idea before the words are read.
+
 `run.py brief` prints the sentences with their seconds. Write `films/NOTES.md` before any code:
 
 1. **What changes** between the beginning and the end of this talk? What did people hold in their hands, where did it happen, what can be counted, in which one place could all of it be seen? What in the speaker's room can take part?
-2. **Three ideas**, one sentence each: a world, a law, a turn. Cross out every idea that would fit another talk, that is only a material, a look or a time of day, or that has no turn. If nothing is left, think again: this is the most important quarter of an hour of the film.
+2. **Five ideas for each card**, one sentence each: a world, a law, a turn. Cross out the first two: they are the ones that everybody gets. Cross out what stands on the list of worn-out pictures that `card` prints. Cross out every idea that would fit another talk, that is only a material, a look or a time of day, or that has no turn. If nothing is left, think again: this is the most important quarter of an hour of the film.
 3. **The table**: seconds | what is meant (the verb) | the picture | what happens, on which word | which word or number stands on which thing | what is left from the picture before | where is the speaker. Read down the column of pictures: is each another thing in the same world? Does the last answer the first? A line that says "shows a …" instead of "… does …" is not finished.
 4. **Two moments** for each storyboard: the richest picture, and the turn (or the end). For each choose the second **in which it is happening**: the stamp two centimetres above the paper, the door half open, the counter rolling. Never the moment before, never the finished state.
 
-Two storyboards are two ideas: another world, another law, another turn, other colours, letters and light. Not one idea in two colours.
+Two storyboards are two cards and two ideas: another world, another law, another turn, other colours, letters and light. Not one idea in two colours.
 
 ## 3. How a picture gets there
 
@@ -111,20 +133,24 @@ Read **one** of the kept films in `models/` from beginning to end before you wri
 ```bash
 python3 run.py doctor                                                                         # once: installs what is missing
 python3 run.py clean VIDEO SRT -o clean.mp4                                                   # only if there are eem, repeats, long pauses -> clean.mp4, clean.srt
-python3 run.py listen VOICE SRT -o films/my.json --format 9:16 --colours footage --kind 2D+3D # words, pauses, colours, face. Only a voice: faceless by itself
+python3 run.py words a.srt b.srt [c.srt] -o voice.srt                                         # FIRST: two transcriptions of the same voice against each other, a third where they part
+python3 run.py listen VOICE SRT -o films/my.json --format 9:16 --colours footage             # words, pauses, colours, face. Only a voice: faceless by itself
 python3 run.py brief films/my.json                                                            # the sentences with their seconds, the colours, the kind
+python3 run.py card films/my.json --look claude                                               # two design cards out of this voice (section 0)
 python3 run.py things door                                                                    # what the studio can draw: search with one word
 python3 run.py still films/a.py out.jpg 3.4 6.7 8.1                                           # draws these seconds small: LOOK at out.jpg
 python3 run.py full films/a.py out.jpg 6.7                                                    # one moment at full size: LOOK
 python3 beside.py films/a.py out.jpg 3.4 6.7 --ref 08-titanic-3D 10-morla-3D                  # yours beside the kept films: LOOK
-python3 board.py films/a.py board-1.jpg --number 1 --name "…" --kind "3D" --line "…" --at 8.1 21             # a storyboard: two moments
+python3 board.py films/a.py board-1.jpg --number 1 --name "…" --kind "Laydh iyo qoraal" --line "…" --at 8.1 21             # a storyboard: two moments
 python3 run.py strip films/a.py out.jpg 6 11 0.2                                              # how it moves
+python3 run.py motion films/a.py                                                              # BEFORE EVERY ROLL: the whole film as a small draft, measured and looked at while it moves
 python3 run.py check films/a.py                                                               # subtitles too short, empty seconds, things before the face, headlines
 python3 run.py roll films/a.py final.mp4 --quick --budget 240                                 # draws the film; run it again while it prints RESUME
 python3 sound.py mix films/a.py final.mp4 final-sound.mp4                                     # only if sounds were asked for (section 8)
 python3 srt.py films/a.py final.srt                                                           # the subtitles as a file
 ```
 `--format` 9:16 or 16:9. `--colours` footage, `own` (each film file brings its own colours), or two or three colours "#0B2A4A, #F2B25C", or a picture the person sent. `--kind` 2D, 2.5D, 3D, 2D+3D, 2.5D+3D.
+The kind comes from the look: laydh = 2D, kor = 2.5D, goob = 3D. If the two storyboards have two looks, write `F.kind='2D'` or `F.kind='2.5D'` under `F=Film(…)` in each film file.
 **2D** = drawn pictures, the camera slides and never goes in. **2.5D** = things on a surface seen from above with a real lamp and shadows. **3D** = places in space, the camera goes in. Mixed = one design made in two ways: 3D for sentences with a place or a body, the other way for what is measured, compared, laid out, travelled.
 For the storyboard only the two moments must be drawn; other seconds may stay empty until the film is chosen. **Never two drawings at the same time**: one picture can need 2 to 4 GB of memory.
 
@@ -138,11 +164,12 @@ from studio.draw import Drawn,Sheet,glaze                 # 2D
 F=Film(os.path.join(os.path.dirname(os.path.abspath(__file__)),'my.json'),font=('hanken-grotesk-700','young-serif-400'),style='gold',accent='#F2B25C')
 w=F.w; frame,N,W,H,SRC=F.frame,F.N,F.W,F.H,F.SRC
 …
-F.shoot(place1,0.,7.6,1690,into=1.,soak=soft(16)); F.shoot(place2,7.6,15.2,1690,into=1.,soak=soft(16)); F.shoot(place3,15.2,F.dur+.1,1690)
+# with a speaker: S.screen(3.2,at=(0,4,0)) in the place, S.go((1.1,2.3,Eye…),…,(9.6,3.0,None),(13.4,2.2,Eye…)); one place can carry the whole film
+F.shoot(place1,0.,11.2,1690,into=1.2,soak=circle((540,900))); F.shoot(place2,11.2,F.dur+.1,1690)
 if __name__=='__main__': F.main()
 ```
 - `w('word',near)` = the second in which the word is said (near: the one nearest to that second). `P(t,t0,d,SOFT)` runs 0→1. `mix(a,b,k) clamp cmix(col,col,k) bez(…)`. Units in 2D and 2.5D: pixels of the film, y down; in 3D: metres, x right, y up, z towards us.
-- `F.shoot(f,t0,t1,y,into=…,soak=…)`: f is a function that returns a World, a Place or `Drawn(F,paint)`; y = height of the subtitles (9:16: 1640 to 1700, 16:9: about 1000). `into` = the last seconds of this picture flow into the next. **Faceless: the pictures must cover every second.** With a speaker: where no picture stands, he is full on the film; leaving and coming back: `wet=soft(16),turn=1.1`.
+- `F.shoot(f,t0,t1,y,into=…,soak=…)`: f is a function that returns a World, a Place or `Drawn(F,paint)`; y = height of the subtitles (9:16: 1640 to 1700, 16:9: about 1000). `into` = the last seconds of this picture flow into the next. **Faceless: the pictures must cover every second.** With a speaker: he hangs in the place as `S.screen(…)` and the camera draws back from him and returns to him. Never `soft` over him. Only a 2D picture that has no screen may open with `wet=circle(at),turn=1.3`.
 - The subtitles make themselves (short lines, parted at the breaths). Only if you want other lines, write `F.say([...])`: every spoken word one token, in order, all of them; a line is 2 to 4 words in 9:16, up to 40 letters in 16:9. `[x]` stands out, `_x` is hidden because the picture shows it, `x*3` = three spoken words, `a~b` = shown as two.
 - `style` gold, box, line, loud, plain, typed, neon. Fonts are in `assets/fonts` (file name without .ttf): gloock-400, young-serif-400, instrument-serif-400i, playfair-display-700, bricolage-grotesque-800, sofia-sans-condensed-900, big-shoulders-display-800, unbounded-600, syne-800, onest-700, urbanist-800, hanken-grotesk-700 …
 - Colours: `F.col.main[0..3]` dark to light (or your own '#rrggbb' in the film file: a faceless storyboard has its own colour world), `F.col.other[0..3]`, `.warm .cold .accent .metal .light` (True: a bright room). Large surfaces main, one or two things other, ONE thing the accent, the rest keeps the colour of its matter.
@@ -168,13 +195,21 @@ S.add(thing,…); S.ticks.append(lambda t:setattr(thing,'rot',…)); S.gobo=Palm
 Things: `watch compass magnifier calendar cup spectacles chain letters passport idcard letter photo picture nameplate parcel tag cord leafy pot Plant bottle earring Maze Shop Bar DoorSign Chart Thread pin coin toss`, sea `liner Wake berg lifeboat Rings`, sand `carved Shades bury`, shore `Shore Chart`, strand `amphora coin cowrie pressed basket Sail`, above `View Casts`. Your own: `t=Thing(w,h,q); t.solid(path,top,edge,'bevel',col=,rough=,metal=,coat=)`, `t.draw(lambda cv:…,t.A)`. Not in every film: a desk, a pen that writes, paper, a phone lying there, a camera that glides like a drone.
 
 ### 2D: `Drawn`
-`Drawn(F,paint)`, `paint(t)` gives the whole picture: `S=Sheet(W,H)`: `S.cv` = paint, `S.lt` = what shines, `S.done(background,glow,wide)`; `glaze(W,H,stops,at,r,seed)` = a deep soft ground. Paths: `poly spline ribbon tpath`, `fill stroke lin`, people as outlines `studio/people.py` `tall('nin',430)`. `studio/cutaway.py`: the world cut open from the side: `Deep(W,H,line,hour)` sky and sea from night to day, `Ground2` layers of the ground, `dhow_section box_section white_house tower_house palm acacia lamp`. Bodies with light side, shade side and depth, never bare outlines.
+`Drawn(F,paint)`, `paint(t)` gives the whole picture: `S=Sheet(W,H)`: `S.cv` = paint, `S.lt` = what shines, `S.done(background,glow,wide)`; `glaze(W,H,stops,at,r,seed)` = a deep soft ground. Paths: `poly spline ribbon tpath`, `fill stroke lin`, people as outlines `studio/people.py` `tall('nin',430)`. `studio/cutaway.py`: the world cut open from the side: `Deep(W,H,line,hour)` sky and sea from night to day, `Ground2` layers of the ground, `dhow_section box_section white_house tower_house palm acacia lamp`. Bodies with light side, shade side and depth, never bare outlines. `from studio.pen import *`: brushes for this: `slab` a board with edges, `cast` a soft shadow, `grain` matter, `foot(cv,F.foot(int(t*F.fps)),x,y,w,h,r)` his living picture in any window or card, `man` head and shoulders, `person`, `turn3` a flat thing that turns in space and has a back.
 
 ## 6. The film
 
-**Slow and smooth.** One movement at a time. A move of the camera takes 2 to 5 s with a soft beginning and end; things come in over .8 to 1.2 s; a change of picture takes about 1 s (`soft(16)`). Between two events the picture breathes. No whip, no shake, no jump, no flash.
+**The way from one picture to the next decides whether the film is calm.** This was sent back: five or six changes in 20 seconds, every one the same blur of half a second over the speaker's face. This was kept (09): two changes in 20 seconds, everything else is the camera that travels in ONE place.
+Measured in the eleven kept films: **goob** the camera never runs faster than about one film width a second; **kor** it slides from thing to thing, two to three widths at the fastest moment, 1.0 to 1.4 s with very soft ends, seven times in 20 s (07), and only between two things; **laydh** the camera nearly stands (0.02 widths a second), what changes is the light: a line opens the picture, a round thing grows, the old thing passes us out of focus. `run.py motion` knows these numbers.
+- **Think of one place for the film**, two at most in 20 seconds, one more for every 7 seconds after that. The next sentence happens in the same place, further to the right, below, behind a door; the camera goes there. What changes is the thing.
+- **From the speaker and to him only by the camera**: he hangs in the place, the camera draws back from him in 2.0 to 2.6 s and shows what stands there. A long way to him and back takes 3 s.
+- **In a long film he goes along**: `S.screen(h,at,move=his)` with `his(t)->(at,rot,sc)` starts and ends at the place where the camera leaves and reaches him, and in between hangs, about a third of the film wide, on the free side of every view, travelling with the same seconds and ease as the camera (`films/jaran.py` way: a list `GOES` beside `S.go`). So he is never away. `real(S,im,e,t)` of `models/dukaan_full.py` in `S.over` keeps his face sharp while the camera moves.
+- Between two places: the camera goes through something, a thing covers the film, or `circle(at)` opens the next one out of a round thing. `soft` at most twice, never over a face, never shorter than 1.1 s.
+- A move of the camera begins and ends softly; things come in over .8 to 1.2 s; a large door takes 1.8 s. While the camera travels only one other thing moves. No whip, no shake, no jump, no flash.
+
+**Pictures that stand still prove nothing about a film.** `run.py motion` draws all of it small, measures speed, blur, jumps and dead moments, and lays every way out as a row of pictures. While it prints NOT READY the film is not sent. After it prints MOTION OK, look at the rows yourself: does a thing pass through another one, does something pop in, is a hand or a face cut, does the event happen before or after its word?
 **On the word.** Something begins .05 to .15 s before the word that means it (`w('word')`).
-**The speaker** is full on the film for the first 2 to 3 s and about half of the time, coming back every 8 s at the latest; best is a way that belongs to the place (the camera draws back and he is in a round window).
+**The speaker** is full on the film for the first 2 to 3 s and about half of the time, coming back every 8 s at the latest; best he stays in the picture while the thing works under or beside him.
 Look at every event, every way in and out, and at three moments at full size. Is the sentence still there without the subtitle? Does a text touch a text, an edge, a face? Does a body float or cut through another?
 
 ## 7. Small steps, and the short way
