@@ -155,7 +155,7 @@ def film(plan,out,budget=0,jobs=0,scale=1.,sound=False,a=0.,b=None,log=print):
     try: f,c=s.needs(); info=s.info
     finally: s.close()
     N0=int(round(a*30)); N1=D['nf'] if b is None else min(D['nf'],int(round(b*30)))
-    if a or b is not None: lo,hi=N0-25,N1+25; I={int(round(t*30))+1 for t in D.get('stills',[])}; f={n for n in f if lo<=n<=hi or n in I}; c={n for n in c if lo<=n<=hi or n in I}
+    if a or b is not None: lo,hi=N0-25,N1+25; I={min(D['nf'],max(1,int(round(t*30))+1)) for t in D.get('stills',[])}; f={n for n in f if lo<=n<=hi or n in I}; c={n for n in c if lo<=n<=hi or n in I}
     if not take(D,s.d,f,c,budget*.9 if budget else 0,log): log('RESUME: run the same command again'); return False
     tmp=os.path.join(s.d,'.%s-%s-%g'%(s.tag,key(s),scale)); [shutil.rmtree(os.path.join(s.d,x),ignore_errors=True) for x in os.listdir(s.d) if x.startswith('.%s-'%s.tag) and os.path.isdir(os.path.join(s.d,x)) and os.path.join(s.d,x)!=tmp]; os.makedirs(tmp,exist_ok=True)
     P=[(k,k*CH,min((k+1)*CH,D['nf'])) for k in range(math.ceil(D['nf']/CH))]; P=[p for p in P if p[2]>N0 and p[1]<N1]; todo=[p for p in P if not os.path.exists(os.path.join(tmp,'%04d.mp4'%p[0]))]
