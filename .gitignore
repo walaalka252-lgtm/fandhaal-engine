@@ -1,0 +1,6 @@
+films/*
+!films/.keep
+.chrome
+.bin
+__pycache__
+*.pyc

@@ -1,0 +1,6 @@
+*{box-sizing:border-box;margin:0;padding:0}html,body{background:#000;overflow:hidden}
+body{font-family:Inter;font-optical-sizing:auto;-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision;letter-spacing:-.022em;--fi:'Instrument Serif';--fz:1.17em}
+#stage{position:relative;overflow:hidden;background:#000}#stage div,#stage svg,#stage canvas,#stage img{position:absolute}
+.sc{inset:0;overflow:hidden;transform-origin:50% 50%}
+.w{display:inline-block;white-space:pre;transform-origin:50% 70%}.it{font-family:var(--fi);font-style:italic;font-weight:400;font-size:var(--fz);letter-spacing:-.012em;line-height:.86}.bo{font-weight:800;letter-spacing:-.04em}
+.c{text-align:center}.tx .w+.w{margin-left:0}
