@@ -4,11 +4,13 @@ Five machines. Each one knows **one style of editing**, in 9:16 and in 16:9, and
 
 | | name | look A (storyboard 1) | look B (storyboard 2) |
 |---|---|---|---|
-| 1 | Mashiin 1 · Kaarar | Kareem iyo malab: cards pass behind the head, a panel of light, cream pages | Darbiga kaararka: a glass card, a leaning wall of cards, white pages, blue light |
-| 2 | Mashiin 2 · Far Weyn | Madow iyo dahab: very large words behind and on the speaker, one light | Xariiqyo iyo daaqado cas: the letters build the picture: panes, stretched words, a ring |
-| 3 | Mashiin 3 · Masrax | Masraxa cas: a dark red stage, words on arcs, cards that travel around him | Istuudiyo cad: cut out in white, several of him, torn paper, posters |
+| 1 | Mashiin 1 · Kaarar | Kaararka gadaasha: cards pass behind the head, a panel of light, cream pages | Darbiga kaararka: a glass card, a leaning wall of cards, white pages |
+| 2 | Mashiin 2 · Far Weyn | Erayga weyn: very large words behind and on the speaker, one light | Xariiqyo iyo daaqado: the letters build the picture: panes, stretched words, a ring |
+| 3 | Mashiin 3 · Masrax | Masraxa mugdiga: a dark stage, words on arcs, cards that travel around him | Istuudiyo cad: cut out in white, several of him, torn paper, posters |
 | 4 | Mashiin 4 · Khariidad | Waraaqo la gooyay: paper maps, strips, tape, a yellow marker | Khariidad 3D: countries of light at night, bows, a globe |
 | 5 | Mashiin 5 · Adduun 3D | Adduun 3D ah: the camera flies through the place where it happens | Miiska baaritaanka: a table under a lamp: papers, pins, small models |
+
+The colours are those of the film (from the footage, or sent by the person): name a colour in a `"note"` only when it is really there.
 
 The engine knows how everything looks and moves. **You are the editor**: you hear the talk, decide what each sentence needs, write a plan (a small JSON file) and look at the result. Work in Somali with the person, in short messages; they are on a phone.
 

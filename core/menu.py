@@ -2,9 +2,9 @@
 COMMON='do w at in again note board own'.split()
 # name of the machine, then the two looks: (name, line for the storyboard, paper, ink, accent)
 MACHINES={
-1:('Mashiin 1 · Kaarar',{'A':('Kareem iyo malab','Qofka dhexda, kaararku gadaashiisa ayay maraan','#f3ead9','#2a1a0c','#b5661c'),'B':('Darbiga kaararka','Wax walba waxay ku dhacaan kaarar iyo bog cad','#e6eef8','#0c2a5c','#1f66cf')}),
-2:('Mashiin 2 · Far Weyn',{'A':('Madow iyo dahab','Eray weyn oo qofka gadaashiisa ku jira','#15100a','#f5ead9','#dcab63'),'B':('Xariiqyo iyo daaqado cas','Qoraalku waa qaab-dhismeedka shaashadda','#1c0608','#ffffff','#f0323a')}),
-3:('Mashiin 3 · Masrax',{'A':('Masraxa cas','Eray qofka ku wareegaya, mugdi iyo casaan','#1a0507','#ffffff','#f0323a'),'B':('Istuudiyo cad','Sawir la gooyay, hal qof oo dhowr jeer muuqda','#ecebe8','#1a1414','#c8141d')}),
+1:('Mashiin 1 · Kaarar',{'A':('Kaararka gadaasha','Qofka dhexda, kaararku gadaashiisa ayay maraan','#f3ead9','#2a1a0c','#b5661c'),'B':('Darbiga kaararka','Wax walba waxay ku dhacaan kaarar iyo bog cad','#e6eef8','#0c2a5c','#1f66cf')}),
+2:('Mashiin 2 · Far Weyn',{'A':('Erayga weyn','Eray aad u weyn oo qofka gadaashiisa ku jira','#15100a','#f5ead9','#dcab63'),'B':('Xariiqyo iyo daaqado','Qoraalku waa qaab-dhismeedka shaashadda','#1c0608','#ffffff','#f0323a')}),
+3:('Mashiin 3 · Masrax',{'A':('Masraxa mugdiga','Erayo iyo kaarar qofka ku wareegaya','#1a0507','#ffffff','#f0323a'),'B':('Istuudiyo cad','Sawir la gooyay, hal qof oo dhowr jeer muuqda','#ecebe8','#1a1414','#c8141d')}),
 4:('Mashiin 4 · Khariidad',{'A':('Waraaqo la gooyay','Khariidad, koollo iyo calaamadee jaale ah','#e9dcc0','#22160c','#a32018'),'B':('Khariidad 3D oo ifaysa','Habeen, dalal kor u soo kaca iyo khadad iftiin ah','#071c28','#ffffff','#36f0c0')}),
 5:('Mashiin 5 · Adduun 3D',{'A':('Adduun 3D ah','Kaamiradu dhacdada dhexdeeda ayay duushaa','#2a1a10','#ffffff','#ffb347'),'B':('Miiska baaritaanka','Isla qisada, miis, khariidad iyo waxyaabo yaryar','#1a100a','#ffffff','#ffcf7d')})}
 CARDS='''a CARD is one item. Its kind follows from what it holds:
@@ -24,7 +24,7 @@ S={
 'path':(0,'title items here','t s y here w','a road that falls and rises, 3 to 6 stops; "y":0..1 = how high, "here":1 = the stop that counts','Jidku wuu dhacayaa, kaddibna wuu kacayaa'),
 'say':(0,'title art icon size','','one sentence alone on the page, a drawing beside it','Hal weedh oo keligeed bogga taagan'),
 'versus':(0,'title items','t s art icon w','exactly 2 things: the first is struck out, the second stays','Labo shay ayaa la is barbar dhigayaa'),
-'around':(1,'title items','t art icon w','he, cut out on honey light, up to 5 things come up around him','Waxyaabaha uu sheegayo ayaa hareerihiisa ka soo baxaya')},
+'around':(1,'title items','t art icon w','he, cut out on a warm light, up to 5 things come up around him','Waxyaabaha uu sheegayo ayaa hareerihiisa ka soo baxaya')},
 '1B':{
 'talk':(1,'','','the speaker, his words as lettering','Qofka oo hadlaya, ereyadiisuna way soo baxayaan'),
 'glass':(1,'title sub big small bars','t v w','a card of glass rises before his chest and counts; "bars": 2 parts of one whole','Kaarka ayaa hoos ka soo kaca, tiraduna way tirisaa'),
@@ -34,36 +34,36 @@ S={
 'light':(0,'title big small art icon','','the whole picture is light: one word or number, one thing','Hal eray oo iftiin dhexdiisa taagan'),
 'quote':(0,'who sub title me art icon','','what somebody says or writes: a message card','Fariin ayaa soo dhacaysa')},
 '2A':{
-'talk':(1,'','','the speaker, words in three letters: script, heavy, gold','Qofka oo hadlaya, saddex far oo isku jira'),
+'talk':(1,'','','the speaker, words in three letters: script, heavy, coloured','Qofka oo hadlaya, saddex far oo isku jira'),
 'behind':(1,'title big small','','"big" = ONE word of at most 9 letters, very large BEHIND his head','Erayga ayaa gadaashiisa ka soo ifaya'),
 'crop':(1,'title','','close, black and white, a thin line, stacked letters beside him ("title" with | for new lines; without it the voice is followed)','Weji dhow oo madow iyo caddaan ah'),
 'outline':(1,'title big small','','the outline of a number or a word is drawn in the dark behind him','Tirada khadkeedu si tartiib ah ayuu u sawirmaa'),
 'chest':(1,'title big small','','a number lands on his chest','Tiradu waxay ku soo degtaa laabta hore'),
-'type':(0,'title','','only letters in the dark, 3 to 5 lines (|), every line as wide as the picture. Marks: _script ~outline~ *gold*','Qoraal keliya, saf walba shaashadda oo dhan'),
+'type':(0,'title','','only letters in the dark, 3 to 5 lines (|), every line as wide as the picture. Marks: _script ~outline~ *coloured*','Qoraal keliya, saf walba shaashadda oo dhan'),
 'between':(1,'items','t s art icon n k w','he stands between exactly 2 things, left and right','Isagu laba shay ayuu u dhexeeyaa')},
 '2B':{
-'talk':(1,'','','the speaker, white and red letters','Qofka oo hadlaya, far cad iyo casaan'),
-'panes':(1,'title small','','panes of red light open around him, the letters (2 to 4 lines, |) stand in them','Daaqado iftiin cas ah ayaa furmaya'),
+'talk':(1,'','','the speaker, white and coloured letters','Qofka oo hadlaya, far cad iyo far midab leh'),
+'panes':(1,'title small','','panes of coloured light open around him, the letters (2 to 4 lines, |) stand in them','Daaqado iftiin ah ayaa furmaya'),
 'stretch':(0,'title lead items big small','t w','a word is pulled apart until its line spans the picture; "items": 1 to 3 words, "lead" and "small" = the little words before and after','Erayga ayaa laba u kala fidaya'),
 'halo':(1,'title big','','a ring of light closes behind his head, "big" = a word of at most 7 letters stands upright beside him','Giraan iftiin ah iyo qoraal taagan'),
-'bone':(1,'title big small','','the picture turns into a bone page: newspaper dots, a red band, black letters','Shaashaddu caddaan ayay isu beddeshaa'),
+'bone':(1,'title big small','','the picture turns into a bone page: newspaper dots, a coloured band, black letters','Shaashaddu caddaan ayay isu beddeshaa'),
 'grid':(1,'items','t s art icon w','a window of six panes: parts of his face and 2 or 3 words','Lix daaqadood: wejigiisa iyo ereyadiisa')},
 '3A':{
-'talk':(1,'','','the speaker on a dark red stage','Qofka oo masraxa taagan'),
+'talk':(1,'','','the speaker on a dark stage','Qofka oo masraxa taagan'),
 'stage':(1,'title big small','','"big" = ONE word of at most 9 letters as high as the stage comes up behind him','Erayga weyn ayaa gadaashiisa ka soo kaca'),
 'ring':(1,'title items small','t s days from to list done big bars art icon me kind w n bw','3 to 6 cards travel around him: in front, and away behind his back; the title on an arc','Sawirro hortiisa ku wareegaya'),
-'crowd':(0,'title big small stay','','a red field with shadows of people: they leave one by one, one stays white ("stay":1 = nobody leaves)','Hooska dadka, mid keliya ayaa cad'),
-'fan':(0,'title big small items','t art icon n w','a hand of cards opens, one is drawn (his photograph, or the first item)','Turubka ayaa furmaya, mid baa soo baxa'),
+'crowd':(0,'title big small stay','','a field of colour with shadows of people: they leave one by one, one stays white ("stay":1 = nobody leaves)','Hooska dadka, mid keliya ayaa cad'),
+'fan':(0,'title big small items','t art icon n w','a hand of cards opens and one is drawn: his photograph, or an item; 2 to 4 items: card after card, each on its word','Turubka ayaa furmaya, mid baa soo baxa'),
 'orbit':(1,'title big','','a ring of words turns around his head','Qoraal madaxiisa ku wareegaya'),
-'beat':(1,'items','','hard cuts: every phrase its own page, red, black, white, his face between them. For one fast passage only','Weedh kasta bog u gaar ah')},
+'beat':(1,'items','','hard cuts: every phrase its own page, coloured, black, white, his face between them. For one fast passage only','Weedh kasta bog u gaar ah')},
 '3B':{
 'talk':(1,'','','the speaker cut out in a white studio','Qofka oo istuudiyo cad taagan'),
 'clones':(1,'title big small','','three of him before one giant word (at most 9 letters)','Saddex nuqul oo isla qofka ah'),
 'face':(1,'title small','','his face large at the side, the sentence runs along it','Qoraalku wejiga ayuu raacayaa'),
 'grow':(1,'title items','t s w','he grows from stage to stage: 2 or 3 items','Heer ilaa heer ayuu ku weynaanayaa'),
 'eyes':(1,'title big small','','three strips of torn paper with looking eyes','Indho warqad laga jeexay'),
-'poster':(1,'title big small','','a red poster: he in newspaper dots, "big" = ONE word in white','Shaashaddu casaan ayay noqotaa'),
-'thing':(0,'title big small art icon','','one thing on white, a red disc behind it','Hal shay oo caddaan ku taagan')},
+'poster':(1,'title big small','','a poster of one colour: he in newspaper dots, "big" = ONE word in white','Bog hal midab ah: isaga iyo hal eray'),
+'thing':(0,'title big small art icon','','one thing on white, a disc of colour behind it','Hal shay oo caddaan ku taagan')},
 '4A':{
 'talk':(1,'items','t art icon w','the speaker; what he says is stuck on in strips of paper; "items" = up to 3 drawings, stuck on when he names them','Warqado jeexan ayaa qofka hoostiisa ku dhegaya'),
 'map':(0,'title items small art me','t s place at country w','a map is taped on the table, the country (1 to 3 places) is laid on it; "art" = a drawing that is stuck on','Khariidadda ayaa miiska lagu dhejinayaa'),
