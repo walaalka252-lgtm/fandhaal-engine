@@ -76,7 +76,7 @@ def check(plan,page=True):
     dur=D['dur']; T.sort(key=lambda q:q[0]); kinds=[s.get('do') for _,s in T]
     for i,(a,s) in enumerate(T):
         b=T[i+1][0] if i+1<len(T) else dur; z='scene %d (%s) %.1f-%.1f s'%(i+1,s.get('do'),a,b)
-        if b-a<1.15 and s.get('do')!='beat': o.append('TOO SHORT %s: nobody can read it. Join it with its neighbour'%z)
+        if b-a<(.9 if s.get('do')=='talk' else 1.8) and s.get('do')!='beat': o.append('TOO SHORT %s: %.1f s, a picture needs at least 1.8. Let it begin earlier or stay longer, or leave it out'%(z,b-a))
         if b-a>(11 if s.get('do') in('talk','path','list','desk','route','fly','dates','days') else 8.5): o.append('TOO LONG  %s: %.0f seconds with one picture. Give a sentence in it its own scene'%(z,b-a))
         if i and kinds[i]==kinds[i-1] and kinds[i]!='talk': o.append('TWICE     %s: the same kind as the one before'%z)
     if face and T:
@@ -113,7 +113,7 @@ def board(plan,out,no=0,n=6):
             for i in range(len(src)):
                 if len(pick)<min(n,len(src)) and i not in pick and src[i]['do']!='talk': pick.append(i)
         pick=sorted(pick)[:n+2]; T=[best[i] for i in pick]; a,b=f.frames_at(T); q=json.loads(f.P.eval('JSON.stringify(needs())')); I=lambda t:min(D['nf'],max(1,int(round(t*30))+1)); a|={I(t) for t in q['z']}; b|={I(t) for t in q['y']}; render.take(D,d,a,b,log=lambda *x:0)
-        P=[f.at(t) for t in T]; own=json.loads(f.P.eval('JSON.stringify((()=>{const g=c=>{const q=lch(c);return hex(q.L,Math.min(q.c,.05),P0.h??q.h)};return{bg:g(%s),acc:(P0.acc||"")}})())'%json.dumps(bg)))
+        P=[f.at(t) for t in T]; own=json.loads(f.P.eval('JSON.stringify((()=>{const g=c=>{const q=lch(c),k=Math.min(q.c,.05);return P0.n?P0.n(q.L,k):hex(q.L,k,P0.h??q.h)};return{bg:g(%s),acc:(P0.acc||"")}})())'%json.dumps(bg)))
     finally: f.close()
     if re.match(r'#[0-9a-f]{6}$',str(own.get('acc',''))): bg,acc=own['bg'],own['acc']
     k=len(P); col=(k if k<5 else 3 if k<7 else 4) if tall else (2 if k>1 else 1); W=1800 if tall else 1800; line=lambda i:src[i]['note'] or (C.get(src[i]['do']) or (0,0,0,0,''))[4]

@@ -31,7 +31,7 @@ S={
 'wall':(0,'title items','t s days from to list done big bars art icon me kind w n bw','the camera glides along a leaning wall of cards (2 to 5 items are enough, the engine fills it), the sentence stands in the middle','Kaamiradu waxay ka dhex baxdaa darbi kaarar ah'),
 'strike':(0,'title big small no pen','','a white page: "big" = ONE word, struck out in red. "no":false = underlined instead','Eray weyn oo khad la dul mariyo'),
 'steps':(0,'title items','t s art icon n w','2 to 5 steps on a line, one after the other','Tallaabooyinku mid mid ayay u shidmaan'),
-'light':(0,'title big small art icon','','the whole picture is light: one word or number, one thing','Hal tiro oo iftiin dhexdeeda taagan'),
+'light':(0,'title big small art icon','','the whole picture is light: one word or number, one thing','Hal eray oo iftiin dhexdiisa taagan'),
 'quote':(0,'who sub title me art icon','','what somebody says or writes: a message card','Fariin ayaa soo dhacaysa')},
 '2A':{
 'talk':(1,'','','the speaker, words in three letters: script, heavy, gold','Qofka oo hadlaya, saddex far oo isku jira'),

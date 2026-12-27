@@ -38,10 +38,14 @@ const isIcon=s=>{s=String(s||'');return s.startsWith('icon:')||(s&&s[0]!=='<'&&!
 /* ---------------------------------------------------------------- when a word is said */
 const nz=w=>String(w).toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}]/gu,'').replace(/(.)\1+/g,'$1');
 const same=(a,b)=>{a=nz(a);b=nz(b);if(!a||!b)return false;if(a===b)return true;if(/^\d+$/.test(a)||/^\d+$/.test(b))return false;const n=M.min(a.length,b.length);let k=0;while(k<n&&a[k]===b[k])k++;return n>=4&&k>=M.max(4,M.max(a.length,b.length)*.64)};
+/* a move that must be over before the scene is: at most d seconds from a on */
+const fit=(sc,a,d,rest=.45)=>cl(sc.t1-a-rest,.3,d);
 const wa=i=>WD.length?WD[cl(i|0,0,WD.length-1)][1]:0,wb=i=>WD.length?WD[cl(i|0,0,WD.length-1)][2]:0;
 /* seconds for the words of a text on the picture: each comes when it is said; words that are not said follow their neighbour */
 function when(sc,words,from=null,o={}){const n=words.length,a=Array(n).fill(null),t0=from??sc.t0+.15;let j=sc.w0;if(o.free!==true)for(let i=0;i<n;i++){for(let k=j;k<=M.min(sc.w1,j+(o.reach||14));k++)if(same(words[i],WD[k][0])){a[i]=WD[k][1]-.10;j=k+1;break}}
- const step=o.step||.085,hit=a.filter(x=>x!==null).length;if(!hit||(n>2&&hit/n<.6))return a.map((_,i)=>t0+i*step);let f=a.findIndex(x=>x!==null);for(let i=f-1;i>=0;i--)a[i]=M.max(sc.t0+.05,a[i+1]-step);for(let i=f+1;i<n;i++)if(a[i]===null)a[i]=a[i-1]+step;for(let i=1;i<n;i++)a[i]=M.max(a[i],a[i-1]+.03);
+ const step=o.step||.085,hit=a.filter(x=>x!==null).length,quick=()=>a.map((_,i)=>t0+i*step);if(!hit||(n>2&&hit/n<.6))return quick();
+ /* the headline over a row of things stands before the things come, also when its words are said at the end */
+ if(sc.items&&sc.items.length>1&&sc.title&&words.length===plain(sc.title).split(/\s+/).filter(Boolean).length&&nz(words.join(''))===nz(plain(sc.title).split(/\s+/).join(''))&&M.max(...a.filter(x=>x!==null))>sc.t0+M.max(1.6,sc.d*.45))return quick();let f=a.findIndex(x=>x!==null);for(let i=f-1;i>=0;i--)a[i]=M.max(sc.t0+.05,a[i+1]-step);for(let i=f+1;i<n;i++)if(a[i]===null)a[i]=a[i-1]+step;for(let i=1;i<n;i++)a[i]=M.max(a[i],a[i-1]+.03);
  const last=M.max(sc.t0+.5,sc.t1-(o.rest||.8));if(a[n-1]>last){const f0=a[0],s=M.max(sc.t0+.05,M.min(f0,last-(n-1)*.07)),k=cl((last-s)/M.max(.01,a[n-1]-f0));for(let i=0;i<n;i++)a[i]=s+(a[i]-f0)*k}return a}
 /* seconds for a row of things (cards, steps, names) */
 function whenItems(sc,L,o={}){const n=L.length;if(!n)return[];const a=L.map(it=>it.w!=null?wa(it.w)-.12:null);let j=sc.w0;L.forEach((it,i)=>{if(a[i]===null&&it.t){const w=String(it.t).replace(/\*/g,'').split(/\s+/).filter(x=>nz(x).length>2);find:for(const x of w)for(let k=j;k<=sc.w1;k++)if(same(x,WD[k][0])){a[i]=WD[k][1]-.12;j=k+1;break find}}else if(a[i]!==null)j=M.max(j,it.w+1)});
@@ -67,7 +71,7 @@ const scaleNow=()=>1;
 function num(sc,p,x,y,w,size,s,o={}){const m=String(s).match(/^(\D*?)(\d[\d\s.,]*\d|\d)(.*)$/);if(!m)return tx(sc,p,x,y,w,size,s,o);const raw=m[2],dec=(raw.match(/[.,](\d{1,2})$/)||[])[1],v=parseFloat(raw.replace(/[\s]/g,'').replace(/[.,](?=\d{3}(\D|$))/g,'').replace(',','.')),sep=(raw.match(/\d([\s.,])\d{3}/)||[])[1]||'';
  const f=n=>{let q=dec?n.toFixed(dec.length):String(M.round(n));if(sep){let[a,b]=q.split('.');a=a.replace(/\B(?=(\d{3})+$)/g,sep);q=b?a+(raw.includes(',')&&sep!==','?',':'.')+b:a}else if(dec&&raw.includes(','))q=q.replace('.',',');return m[1]+q+m[3]};
  const e=box(p,x,y,w,0,`height:auto;font-size:${px(size)};line-height:${o.lh||1};text-align:${o.al||'left'};white-space:nowrap;font-variant-numeric:tabular-nums;${o.css||''}`,'','tx nu '+(o.c||'')),i=mk('span',e,'display:inline-block');i.textContent=f(v);let z=size;for(let k=0;k<6&&i.offsetWidth>w;k++){z*=w/i.offsetWidth*.985;e.style.fontSize=px(z)}
- const a=typeof o.at==='number'?o.at:when(sc,[plain(s)],o.from)[0],d=cl(o.d||1.1,.3,2),v0=o.v0??(v>=1900&&v<=2100&&!dec&&!m[1]&&!m[3]?v-12:0);let last='';
+ const a=typeof o.at==='number'?o.at:when(sc,[plain(s)],o.from)[0],d=cl(M.min(o.d||1.1,fit(sc,a,9,.35)),.3,2),v0=o.v0??(v>=1900&&v<=2100&&!dec&&!m[1]&&!m[3]?v-12:0);let last='';
  return{el:e,at:[a],size:z,x,y,w,get h(){return e.offsetHeight},end:a+d,wd:i.offsetWidth,u(t){const k=cl((t-a+.12)/d),q=f(mix(v0,v,1-(1-k)**3.2));if(q!==last){i.textContent=q;last=q}const g=so((t-a+.12)/.5);i.style.opacity=g.toFixed(3);i.style.transform=g<1?`translateY(${((1-g)*.25).toFixed(3)}em)`:'none';const b=(1-g)*size*.08;i.style.filter=b>.3?`blur(${b.toFixed(1)}px)`:'none'}}}
 /* ---------------------------------------------------------------- the speaker */
 const fps=30,FN=t=>cl(M.round(t*fps)+1,1,D.nf||1),IM=new Map(),PIN=new Set(),pad=n=>String(n).padStart(5,'0');

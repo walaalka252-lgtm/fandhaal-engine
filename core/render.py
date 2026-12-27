@@ -65,7 +65,7 @@ class Film:
     def at(s,t): s.P.eval('seek(%f)'%t); return s.P.shot(95)
     def best(s):
         """for every scene the second at which everything stands"""
-        return json.loads(s.P.eval('JSON.stringify(SC.map(s=>Math.max(s.t0+.2,(s.next?s.next.t0-s.next.td*.6:DUR)-.14)))'))
+        return json.loads(s.P.eval('JSON.stringify(SC.map(s=>{const e=Math.max(s.t0+.2,(s.next?s.next.t0-s.next.td*.6:DUR)-.14);return s.good?Math.max(s.t0+.2,Math.min(e,s.good)):e}))'))
     def frames_at(s,T):
         """the footage frames that only these seconds need"""
         q=json.loads(s.P.eval('''JSON.stringify((L=>{const f=[],c=[];for(const t of L)for(const[s]of on(t))for(const m of s.mes)(m.cut?c:f).push(FN(m.at(t)));return[f,c]})(%s))'''%json.dumps(list(T)))); return set(q[0]),set(q[1])
@@ -91,7 +91,7 @@ def take(D,d,f,c,budget=0,log=print):
             if not len(a): a=pull(max(0,(n-1)/30.-.5),30)[-1:]
             if len(a): put(n,a[0])
         return True
-    p=subprocess.Popen(['ffmpeg','-v','error','-i',D.get('src') or D['video'],'-an','-vf',listen.vf(I,w,h,30),'-pix_fmt','rgb24','-f','rawvideo','-'],stdout=subprocess.PIPE,bufsize=w*h*3*2); S=set(al); n=0; k=0; last=None; end=max(al); done=True
+    p=subprocess.Popen(['ffmpeg','-v','error','-i',D.get('src') or D['video'],'-an','-vf',listen.vf(I,w,h,30),'-pix_fmt','rgb24','-f','rawvideo','-'],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,bufsize=w*h*3*2); S=set(al); n=0; k=0; last=None; end=max(al); done=True
     while n<end:
         b=p.stdout.read(w*h*3); n+=1
         if len(b)<w*h*3:
