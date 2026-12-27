@@ -134,4 +134,7 @@ def main():
             open(t,'w').write(k)
         if render.film(o.plan,o.out,o.budget,o.jobs,sound=s): q=os.path.splitext(o.out)[0]+'-look.jpg'; print('%s\nLOOK AT: %s'%(tools.look(o.out,q),q))
         return 0
-if __name__=='__main__': sys.exit(main() or 0)
+if __name__=='__main__':
+    try: import signal; signal.signal(signal.SIGPIPE,signal.SIG_DFL)      # `| head` may close the pipe early
+    except Exception: pass
+    sys.exit(main() or 0)
