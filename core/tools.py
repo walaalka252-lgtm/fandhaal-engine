@@ -12,7 +12,8 @@ def lead(D,again=0):
         o.append('  look %s (storyboard %d): build it on  %s%s'%(k,'AB'.index(k)+1,', '.join(L[:n]),('   ·   not in this film, unless a sentence truly needs it:  '+', '.join(out)) if out else ''))
     return '\n'.join(o)
 def minutes(D):
-    g=D['machine']==5 or D['machine']==4; a=D['nf']*(.45 if D['machine']==5 else .30 if g else .11)+D['nf']*.05; return a/60
+    # measured on two processors: seconds a frame, with cutting the person out
+    n=os.cpu_count() or 2; return D['nf']*({1:.12,2:.29,3:.30,4:.22,5:.32}.get(D['machine'],.3)*(1. if n>1 else 1.6)+.03)/60
 # ---------------------------------------------------------------- the plan against the talk
 nz=lambda w:re.sub(r'(.)\1+',r'\1',re.sub(r'[^\w]','',str(w).lower()))
 NUM=dict(eber=0,hal=1,kow=1,laba=2,labo=2,sadex=3,sadax=3,sadexda=3,afar=4,shan=5,lix=6,todoba=7,todobo=7,sided=8,sideed=8,sagaal=9,sagal=9,toban=10,labaatan=20,labatan=20,sodon=30,afartan=40,konton=50,lixdan=60,todobaatan=70,todobatan=70,sideetan=80,sidetan=80,sagaashan=90,sagashan=90,boqol=100,kun=1000,milyan=10**6,malyan=10**6,bilyan=10**9,one=1,two=2,three=3,four=4,five=5,six=6,seven=7,eight=8,nine=9,ten=10,hundred=100,thousand=1000,million=10**6)
@@ -88,7 +89,9 @@ def check(plan,page=True):
     if len(V)>=6 and len(set(V))<max(4,len(V)*.5): o.append('VARIETY   %d pictures, only %d kinds: %s'%(len(V),len(set(V)),' '.join(V)))
     if dur>25 and len(V)<dur/11: o.append('FEW       %d pictures in %.0f seconds'%(len(V),dur))
     if page and not any(x.startswith(('NO ','WORLD','EMPTY')) for x in o):
-        f=render.Film(plan).open()
+        f=render.Film(plan,quiet=True)
+        if f.miss: o.append(f.miss)
+        f.open()
         try:
             hit={}
             for i,(k,a,b,tr) in enumerate(f.info['scenes']):

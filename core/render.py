@@ -10,6 +10,13 @@ def lib(n):
     except NameError: _L={}
     if n not in _L: _L[n]=json.load(gzip.open(os.path.join(ROOT,'assets',n),'rt',encoding='utf8'))
     return _L[n]
+def ready():
+    """names that need no drawing: the 3D objects of machine 5 and the vehicles of machine 4"""
+    global _R
+    try: return _R
+    except NameError: pass
+    k=open(os.path.join(WEB,'kit.js'),encoding='utf8').read(); m=open(os.path.join(WEB,'m4.js'),encoding='utf8').read(); g=lambda t,n: re.findall(r"['\"]?([\w-]+)['\"]?:'",(re.search(n+r'=\{([^}]*)\}',t) or [0,''])[1])
+    _R=set(g(k,'NAMES3')+g(m,'ride')); return _R
 def walk(v,f,k=''):
     if isinstance(v,dict): [walk(x,f,q) for q,x in v.items()]
     elif isinstance(v,list): [walk(x,f,k) for x in v]
@@ -31,7 +38,7 @@ def data(D,L,d,tag):
         if k!='icon' and not v.startswith('icon:') and n in ar: A[n]=ar[n][1]
         elif n in ic: I[n]=ic[n][1:]
         elif n in ar: A[n]=ar[n][1]
-        elif k not in('thing','by'): miss.append(v)
+        elif n not in ready(): miss.append(v)
     if D['machine']==4: [A.setdefault(n,ar[n][1]) for n in ('sailboat','passenger-ship','airplane','automobile','delivery-truck','locomotive','camel','horse','person-walking','bicycle','package') if n in ar]
     if D['machine']==5: [A.setdefault(n,ar[n][1]) for n in ('hot-beverage','star','chequered-flag') if n in ar]
     walk(L,one); [I.setdefault(n,ic[n][1:]) for n in ALWAYS if n in ic]
@@ -52,8 +59,8 @@ def find_art(words,n=14):
 def gl(D,L): return D['machine']==5 or (D['machine']==4 and L.get('world','A')=='B')
 class Film:
     def __init__(s,plan,quiet=False):
-        s.D,s.L,s.d=read(plan); s.plan=plan; s.tag=re.sub(r'\W','_',os.path.splitext(os.path.basename(plan))[0]); s.js,miss=data(s.D,s.L,s.d,s.tag)
-        if miss and not quiet: print('NO DRAWING of this name: '+', '.join(sorted(set(miss)))+'  (python3 run.py art WORD finds names; or draw it yourself as <svg>…</svg>)')
+        s.D,s.L,s.d=read(plan); s.plan=plan; s.tag=re.sub(r'\W','_',os.path.splitext(os.path.basename(plan))[0]); s.js,miss=data(s.D,s.L,s.d,s.tag); s.miss='NO DRAWING of this name: '+', '.join(sorted(set(miss)))+'  (python3 run.py art WORD finds names; or draw it yourself as <svg>…</svg>)' if miss else ''
+        if miss and not quiet: print(s.miss)
         s.P=None
     def open(s):
         s.P=chrome.Page('file://'+os.path.join(WEB,'film.html')+'?d='+s.js,s.D['W'],s.D['H'],gl=gl(s.D,s.L)); s.info=json.loads(s.P.eval('ready.then(r=>JSON.stringify(r))')); return s
@@ -132,16 +139,29 @@ def strip(plan,a,b,step,out,w=None):
 # ---------------------------------------------------------------- the film
 CH=90      # frames in a piece
 def key(s): return hashlib.sha1((open(s.js,encoding='utf8').read()+''.join(str(os.path.getmtime(os.path.join(WEB,f))) for f in sorted(os.listdir(WEB)) if f.endswith(('.js','.css','.html')))).encode()).hexdigest()[:10]
+PARENT=None
+def gone(): return PARENT is not None and os.getppid()!=PARENT
 def piece(s,k,n0,n1,tmp,scale=1.,crf=17):
-    p=os.path.join(tmp,'%04d.mp4'%k); vf='scale=in_range=full:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p'
-    e=subprocess.Popen(['ffmpeg','-v','error','-y','-f','image2pipe','-framerate','30','-c:v','mjpeg','-i','-','-vf',vf,'-c:v','libx264','-preset','veryfast','-crf',str(crf),'-profile:v','high','-g','60','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-video_track_timescale','30000',p+'.part.mp4'],stdin=subprocess.PIPE,stderr=subprocess.PIPE)
+    p=os.path.join(tmp,'%04d.mp4'%k); part=p+'.%d.part.mp4'%os.getpid(); vf='scale=in_range=full:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p'
+    e=subprocess.Popen(['ffmpeg','-v','error','-y','-f','image2pipe','-framerate','30','-c:v','mjpeg','-i','-','-vf',vf,'-c:v','libx264','-preset','veryfast','-crf',str(crf),'-profile:v','high','-g','60','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-video_track_timescale','30000',part],stdin=subprocess.PIPE,stderr=subprocess.PIPE)
     clip=None if scale==1 else (0,0,s.D['W'],s.D['H'],scale)
-    for n in range(n0,n1): s.P.eval('seek(%.5f)'%(n/30.)); e.stdin.write(s.P.shot(95 if scale==1 else 85,clip=clip))
+    for n in range(n0,n1):
+        s.P.eval('seek(%.5f)'%(n/30.)); e.stdin.write(s.P.shot(95 if scale==1 else 85,clip=clip))
+        if n%10==0 and gone():      # the command that wanted this film was stopped: do not go on behind its back
+            e.kill(); e.wait(); os.path.exists(part) and os.remove(part); raise SystemExit(3)
     e.stdin.close(); r=e.stderr.read().decode()
     if e.wait(): raise RuntimeError('ffmpeg: '+r[-400:])
-    os.replace(p+'.part.mp4',p)
+    os.replace(part,p)
+def room_for(g):
+    """how many browsers draw at the same time: as many as there are processors (one more for flat pictures), and never more than the memory holds"""
+    n=os.cpu_count() or 2
+    try: n=len(os.sched_getaffinity(0))
+    except Exception: pass
+    try: m=int(re.search(r'MemAvailable:\s+(\d+)',open('/proc/meminfo').read())[1])/1e6
+    except Exception: m=4.
+    return max(1,min(4,n if g else n+1,int(m/(1.1 if g else .7))))
 def worker(plan,tmp,todo,t_end,scale,who,jobs):
-    s=Film(plan,quiet=True).open()
+    global PARENT; PARENT=os.getppid(); s=Film(plan,quiet=True).open()
     try:
         for i,(k,a,b) in enumerate(todo):
             if i%jobs!=who: continue
@@ -160,7 +180,7 @@ def film(plan,out,budget=0,jobs=0,scale=1.,sound=False,a=0.,b=None,log=print):
     tmp=os.path.join(s.d,'.%s-%s-%g'%(s.tag,key(s),scale)); [shutil.rmtree(os.path.join(s.d,x),ignore_errors=True) for x in os.listdir(s.d) if x.startswith('.%s-'%s.tag) and os.path.isdir(os.path.join(s.d,x)) and os.path.join(s.d,x)!=tmp]; os.makedirs(tmp,exist_ok=True)
     P=[(k,k*CH,min((k+1)*CH,D['nf'])) for k in range(math.ceil(D['nf']/CH))]; P=[p for p in P if p[2]>N0 and p[1]<N1]; todo=[p for p in P if not os.path.exists(os.path.join(tmp,'%04d.mp4'%p[0]))]
     if todo:
-        g=gl(D,s.L); jobs=jobs or (1 if g else max(1,min(4,(os.cpu_count() or 2)))); jobs=min(jobs,len(todo)); t_end=t0+budget if budget else 1e18; code='import sys;sys.path.insert(0,%r);import render,json;render.worker(*json.loads(sys.argv[1]))'%HERE
+        g=gl(D,s.L); jobs=jobs or room_for(g); jobs=min(jobs,len(todo)); t_end=t0+budget if budget else 1e18; code='import sys;sys.path.insert(0,%r);import render,json;render.worker(*json.loads(sys.argv[1]))'%HERE
         R=[subprocess.Popen([sys.executable,'-c',code,json.dumps([plan,tmp,todo,t_end,scale,i,jobs])],stderr=subprocess.PIPE,text=True) for i in range(jobs)]; err=[r.communicate()[1] for r in R]
         if any(r.returncode for r in R): raise SystemExit('drawing failed: '+'\n'.join(e[-1500:] for e in err if e))
     left=[p for p in P if not os.path.exists(os.path.join(tmp,'%04d.mp4'%p[0]))]; done=len(P)-len(left)

@@ -72,7 +72,7 @@ S[world()].hourglass=(sc,r)=>{                       // then in the plan: {"do":
  return t=>{ti.u(t);const k=P(t,t1,1.4,sio);          // 0 → 1 from t1 on, for 1.4 s, soft at both ends
   p.setAttribute('d',`…${mix(18,44,k)}…`);v.style.transform=`rotate(${wob(t,1,.07)*1.6}deg)`}};
 ```
-  `num(sc,r,x,y,w,size,'40')` counts up; `him(sc,r,{x,y,w,h,r:60,k:.4,ax:.5,ay:.42})` = the speaker in a frame (`k` = height of his face as a share of h), `.u(t)`; `me(sc,r,{cut:true})` = cut out; `box full svg art icon stroke`. In machine 5 and look 4B also `R=room(sc,r,{fov:40})`, `thing('car',4)`, `solid('trophy',2)`, `landscape(R,'sea',sc,{})`, `R.S.add(…)`, `R.look(V3(x,y,z),V3(…))`, `R.draw()` (three.js is `THREE`). Look into `web/m1.js` for more.
+  `num(sc,r,x,y,w,size,'40')` counts up; `him(sc,r,{x,y,w,h,r:60,k:.4,ax:.5,ay:.42})` = the speaker in a frame (`k` = height of his face as a share of h), `.u(t)`; `me(sc,r,{cut:true})` = cut out; `box full svg art icon stroke`. In machine 5 and look 4B also `R=room(sc,r,{fov:40})`, `thing('car',4)`, `solid('trophy',2)`, `landscape(R,'sea',sc,{})`, `R.S.add(…)`, `R.look(V3(x,y,z),V3(…))`, `R.draw()` (three.js is `THREE`), and `frameOn(R,cloud(thing),{x,y,w,h},d=>R.look(V3(0,2,d),V3()))` = the distance at which a thing fills exactly that place of the picture. `besides([{x,y,w,h,r}])` finds places for names that lie close together. Look into `web/m1.js` for more.
 
 **Only what is said.** No invented numbers, names, dates, quotes or claims; `check` finds numbers that nobody says. Texts in the language of the voice, spelled as in the SRT, short: a title has at most 6 words, `"big"` is one word or one number.
 
@@ -96,6 +96,6 @@ A good picture can move badly. Before every film: `python3 run.py motion films/m
 ```
 python3 run.py film films/my/a.json film.mp4 --budget 200
 ```
-While it prints RESUME, run the same command again (a minute of film needs about 4 to 8 minutes in machines 1 to 4, up to 14 in machine 5; tell the person once). It puts the untouched voice under it and, if the person said yes, light sounds, each on a thing that is seen. No music. Then look at the sheet it names, and send the MP4 with one line: `Ma ka heshay? Maxaan ka beddelaa?`
+While it prints RESUME, run the same command again (a minute of film needs about 5 to 10 minutes; `listen` said how long this one takes; tell the person once). It puts the untouched voice under it and, if the person said yes, light sounds, each on a thing that is seen. No music. Then look at the sheet it names, and send the MP4 with one line: `Ma ka heshay? Maxaan ka beddelaa?`
 
 **Changes**: change the plan, `motion`, `film` again (only for the scenes that changed `still` is enough while you search). Another format or other colours: `listen` again with `-o films/my2` and copy the plans there.

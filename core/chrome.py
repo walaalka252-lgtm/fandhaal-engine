@@ -1,5 +1,5 @@
 """A small driver for headless Chrome (DevTools protocol) with the Python standard library only."""
-import os, sys, json, glob, time, base64, socket, struct, shutil, tempfile, subprocess, urllib.request
+import os, sys, json, glob, time, base64, socket, struct, shutil, signal, atexit, tempfile, subprocess, urllib.request
 
 def find():
     """the browser that is already here"""
@@ -45,6 +45,13 @@ class WS:
             if h[0]&128: return b''.join(out)
 
 FLAGS=['--headless=new','--no-sandbox','--disable-gpu-sandbox','--hide-scrollbars','--mute-audio','--no-first-run','--no-default-browser-check','--disable-background-networking','--disable-extensions','--disable-sync','--disable-translate','--disable-component-update','--allow-file-access-from-files','--force-color-profile=srgb','--font-render-hinting=none','--disable-lcd-text','--disable-dev-shm-usage','--disable-renderer-backgrounding','--disable-background-timer-throttling','--disable-backgrounding-occluded-windows','--force-device-scale-factor=1','--remote-allow-origins=*']
+OPEN=[]
+def shut():
+    """nothing stays open when a page or the whole program fails"""
+    for q in list(OPEN): q.close()
+atexit.register(shut)
+try: signal.signal(signal.SIGTERM,lambda *_: sys.exit(143))
+except ValueError: pass
 class Page:
     """a page of a given size. P.eval(js) waits for promises; P.shot() gives JPEG or PNG bytes"""
     def __init__(s,url,w,h,gl=False,extra=()):
@@ -53,10 +60,11 @@ class Page:
         s.dir=tempfile.mkdtemp(prefix='mashiin-'); s.w,s.h=w,h
         head=[f for f in FLAGS if not(f=='--headless=new' and ('headless' in os.path.basename(exe) or os.environ.get('MASHIIN_OLD')))]
         if '--headless=new' not in head: head=['--headless']+head
-        fl=head+(['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'] if gl else ['--disable-gpu'])+list(extra)
+        fl=head+(['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-gpu-compositing','--disable-gpu-rasterization','--disable-accelerated-2d-canvas'] if gl else ['--disable-gpu'])+list(extra)
         env=dict(os.environ); lb=os.path.join(os.path.dirname(exe),'al2023','lib')
         if os.path.exists(os.path.join(os.path.dirname(exe),'uselibs')): env['LD_LIBRARY_PATH']=os.pathsep.join(x for x in (env.get('LD_LIBRARY_PATH',''),lb) if x)      # a small computer without these libraries
         s.p=subprocess.Popen([exe]+fl+['--user-data-dir='+s.dir,'--remote-debugging-port=0','--window-size=%d,%d'%(w,h),'about:blank'],stdout=subprocess.DEVNULL,stderr=open(os.path.join(s.dir,'err'),'w'),env=env)
+        OPEN.append(s)
         f=os.path.join(s.dir,'DevToolsActivePort'); t=time.time()
         while not (os.path.exists(f) and os.path.getsize(f)>5):
             if s.p.poll() is not None or time.time()-t>60: raise SystemExit('the browser did not start: '+open(os.path.join(s.dir,'err')).read()[-600:])
@@ -90,6 +98,7 @@ class Page:
         if clip: k['clip']=dict(x=clip[0],y=clip[1],width=clip[2],height=clip[3],scale=clip[4] if len(clip)>4 else 1)
         return base64.b64decode(s.call('Page.captureScreenshot',**k)['data'])
     def close(s):
+        if s in OPEN: OPEN.remove(s)
         try: s.ws.s.close()
         except Exception: pass
         s.p.kill(); s.p.wait(); shutil.rmtree(s.dir,ignore_errors=True)
