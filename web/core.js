@@ -132,7 +132,7 @@ const TR={cut:[0],morph:[0],
  slit:[.85,(k,a,b)=>{const e=sio(k),v=sm((k-.45)/.55);b.clipPath=T?`inset(${((1-e)*50).toFixed(2)}% ${((1-v)*9).toFixed(2)}% round ${px((1-v)*60)})`:`inset(${((1-v)*9).toFixed(2)}% ${((1-e)*50).toFixed(2)}% round ${px((1-v)*60)})`;if(a)a.filter=`blur(${(e*14).toFixed(1)}px) brightness(${mix(1,.6,e).toFixed(2)})`}]};
 /* ---------------------------------------------------------------- the film */
 let SC=[],STAGE;
-const world=()=>`${D.machine}${PLAN.world||'A'}`;
+const world=()=>`${D.machine}${D.wide?'w':''}${PLAN.world||'A'}`;
 async function build(){STAGE=document.getElementById('stage');STAGE.style.width=px(W);STAGE.style.height=px(H);document.body.style.width=px(W);document.body.style.height=px(H);await Promise.all([...document.fonts].map(f=>f.load().catch(()=>0)));
  const wd=S[world()];if(!wd)throw Error('there is no world '+world());window.P0=wd.skin?wd.skin():{};if(!D.face&&typeof bare==='function'){wd.talk=bare;wd.talk.in='blur'}
  const L=(PLAN.scenes||[]).map((s,i)=>({...s,i}));if(!L.length)throw Error('the plan has no scenes');
@@ -140,18 +140,19 @@ async function build(){STAGE=document.getElementById('stage');STAGE.style.width=
  L.forEach((s,i)=>{s.i=i;s.N=L.length;s.t1=i+1<L.length?L[i+1].t0:DUR;s.w1=i+1<L.length?M.max(s.w0,L[i+1].w0-1):WD.length-1;s.prev=L[i-1];s.next=L[i+1];s.r=rng(D.seed+i*977+(PLAN.again||0)*31);s.v=M.floor(s.r()*1000);s.mes=[];s.d=s.t1-s.t0;
   const f=wd[s.do];if(!f)throw Error(`scene ${i+1}: there is no "${s.do}" in this look. There are: ${Object.keys(wd).filter(k=>k!=='skin'&&k!=='tr').join(', ')}`);
   let k=s.in||(i===0?'cut':(f.in&&(typeof f.in==='function'?f.in(s):f.in))||(wd.tr?wd.tr[(D.seed+i*3)%wd.tr.length]:'blur'));if(!TR[k])k='blur';s.tr=k;s.td=TR[k][0]?M.min(TR[k][0],(s.prev?s.prev.d*.45:9),s.d*.5):0;
+  if(wd.base){s.tr='morph';s.td=0;if(['side','screen','row','list','count','pair'].includes(s.do)){const v=s.side||(build.n===undefined?(D.seed+(PLAN.again||0))%2?'right':'left':build.n==='left'?'right':'left');if(s.prev&&s.prev.pose&&!s.side&&s.prev.sd&&(D.seed+i)%3)window.SIDE[i]=s.prev.sd;else window.SIDE[i]=v;build.n=s.sd=window.SIDE[i]}}
   s.root=mk('div',STAGE,`z-index:${i+1}`,'','sc');try{s.u=f(s,s.root)||(()=>{})}catch(e){throw Error(`scene ${i+1} (${s.do}): ${e.message}\n${(e.stack||'').split('\n').slice(1,3).join('\n')}`)}});
- SC=L;if(wd.over)window.OVER=wd.over(mk('div',STAGE,'z-index:5000;inset:0;pointer-events:none'));
+ SC=L;if(wd.base)window.BASE=wd.base(mk('div',STAGE,'z-index:0;inset:0'),L);if(wd.over)window.OVER=wd.over(mk('div',STAGE,'z-index:5000;inset:0;pointer-events:none'));
  L.forEach(s=>{if(s.i&&TR[s.tr][0]&&!['blur','fade'].includes(s.tr))snd(s.t0-s.td*.1,'air',{db:-4,rate:s.td})});return{scenes:L.map(s=>[s.do,+s.t0.toFixed(2),+s.t1.toFixed(2),s.tr]),sounds:EV}}
 /* which scenes stand on the picture at t: [scene, how far its entrance is (1 = there)] */
-function on(t){const o=[];for(const s of SC){const a=s.t0-s.td*.6;if(t<a||(s.next&&t>=s.next.t0+(s.next.tr==='morph'&&s.geo?1.05:s.next.td*.4)))continue;o.push([s,s.td?cl((t-a)/s.td):1])}return o.length?o:[[SC[SC.length-1],1]]}
+function on(t){const o=[];for(const s of SC){const a=s.t0-s.td*.6-(s.lead||0);if(t<a||(s.next&&t>=s.next.t0+(s.next.tr==='morph'&&(s.geo||s.hold)?s.hold||1.05:s.next.td*.4)))continue;o.push([s,s.td?cl((t-a)/s.td):1])}return o.length?o:[[SC[SC.length-1],1]]}
 async function draw(t){const L=on(t),w=[];for(const[s]of L)for(const m of s.mes)if(!m.off||!m.off(t))w.push(load(m.url(t),m.o.fz!=null));await Promise.all(w);
  for(const s of SC){const v=L.some(q=>q[0]===s);if((s.root.style.display!=='none')!==v)s.root.style.display=v?'block':'none'}
  for(const[s,k]of L){const y=s.root.style;y.transform='none';y.opacity=1;y.filter='none';y.clipPath='none';y.borderRadius='0';y.boxShadow='none';y.zIndex=s.i+1}
  for(const[s,k]of L){if(k<1){const p=L.find(q=>q[0]===s.prev);TR[s.tr][1](k,p?p[0].root.style:null,s.root.style)}s.u(t)}
- if(window.OVER)window.OVER(t);return L.length}
+ if(window.BASE)window.BASE(t);if(window.OVER)window.OVER(t);return L.length}
 /* the frames of the footage this film needs, so that only those are taken out and cut */
-function needs(){const f=[],c=[],z=[],y=[];for(const s of SC)for(const m of s.mes){const a=M.max(0,s.t0-s.td-.1),b=M.min(DUR,(s.next?s.next.t0+s.next.td*.5:DUR)+.1);if(m.o.fz!=null)(m.cut?y:z).push(m.o.fz);else(m.cut?c:f).push([a,b])}return{f,c,z,y}}
+function needs(){const f=[],c=[],z=[],y=[];for(const s of SC)for(const m of s.mes){if(m.clip)continue;const a=M.max(0,s.t0-s.td-.1-(s.lead||0)),b=M.min(DUR,(s.next?s.next.t0+M.max(s.next.td*.5,s.hold||0):DUR)+.1);if(m.o.fz!=null)(m.cut?y:z).push(m.o.fz);else(m.cut?c:f).push([a,b])}return{f,c,z,y}}
 /* what does not fit: letters outside the picture, letters on letters, letters on the face */
 function audit(){const o=[],m=T?[40,70,40,150]:[56,40,56,40];for(const[s]of on(NOW)){const L=[...s.root.querySelectorAll('.tx')].filter(e=>{let q=e,op=1;while(q&&q!==s.root){const c=getComputedStyle(q);if(c.visibility==='hidden'||c.display==='none')return false;op*=+c.opacity;q=q.parentElement}const ch=[...e.querySelectorAll('span')].filter(q=>q.style.opacity!=='');if(ch.length&&ch.every(q=>+q.style.opacity<.5))return false;return op>.5&&e.textContent.trim()&&!e.closest('[data-free]')}).map(e=>{const r=document.createRange();r.selectNodeContents(e);let b=r.getBoundingClientRect();const er=e.getBoundingClientRect();if(er.height>8&&b.height>er.height*1.08&&b.width>=b.height*.5&&er.width>er.height*.5){const t_=M.max(b.top,er.top),u_=M.min(b.bottom,er.bottom);if(u_-t_>8)b={left:b.left,right:b.right,top:t_,bottom:u_,width:b.width,height:u_-t_}}const c=b.height*(e.classList.contains('nu')?.16:.11);if(b.height>b.width*1.2&&e.offsetWidth>e.offsetHeight*1.2){const v=b.width*.2;return[e,{left:b.left+v,right:b.right-v,top:b.top,bottom:b.bottom,width:b.width-2*v,height:b.height}]}return[e,{left:b.left,right:b.right,top:b.top+c,bottom:b.bottom-c,width:b.width,height:b.height-2*c}]}).filter(q=>q[1].width>4);
   for(const[e,b]of L){if(b.left<m[0]-10||b.right>W-m[2]+10||b.top<m[1]-30||b.bottom>H-m[3]*.4)o.push([s.i+1,s.do,'OUT',e.textContent.trim().slice(0,40),[b.left,b.top,b.right,b.bottom].map(M.round)])}

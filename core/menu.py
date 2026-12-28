@@ -1,5 +1,5 @@
 """What every machine can do: its two looks, their scenes, the slots of each scene. The page (web/) draws them; run.py menu prints them; check compares a plan with them."""
-COMMON='do w at in again note board own'.split()
+COMMON='do w at in again note board own side'.split()
 # name of the machine, then the two looks: (name, line for the storyboard, paper, ink, accent)
 MACHINES={
 1:('Mashiin 1 · Kaarar',{'A':('Kaararka gadaasha','Qofka dhexda, kaararku gadaashiisa ayay maraan','#f3ead9','#2a1a0c','#b5661c'),'B':('Darbiga kaararka','Wax walba waxay ku dhacaan kaarar iyo bog cad','#e6eef8','#0c2a5c','#1f66cf')}),
@@ -96,14 +96,42 @@ S={
 'calendar':(0,'month year days start from to hot key title','','a sheet of the calendar: days "from" to "to" are crossed out, "hot" is circled; "start" = empty places before the 1st (0 to 6), "key" = the word on which it begins','Maalmaha ayaa qalin cas lagu calaamadinayaa'),
 'row':(0,'title big small thing art place','','small models in a row over the map, the camera goes along them','Shaxanka yaryar ayaa safka galaya'),
 'file':(0,'title small big art','','the case file opens, the sentence "big" (without it: what is said) is marked','Faylka ayaa furmaya, weedhana waa la calaamadinayaa')}}
-def show(m,look=''):
-    n,L=MACHINES[m]; o=['MACHINE %d  "%s"'%(m,n)]
+# ---- machine 1 in 16:9 with a speaker: another way of building, one camera on him that never cuts
+WIDE_NAMES={'A':('Kaarar sabbaynaya','Qofku shaashadda oo dhan, waxyaabuhu hareerihiisa ayay ka soo baxaan','#0b0f18','#ffffff','#2f6bff'),'B':('Daaqad iyo bog iftiin ah','Qofku daaqad ayuu ku jiraa, bogga iftiinka lehna wuu sharxayaa','#2f7dd2','#ffffff','#2f6bff')}
+ITW='t s kind list no big bars art icon me n bw img clip from days to good dark w'
+WIDE={
+'A':{
+'talk':(1,'','','the speaker full screen, what he says small below him','Qofka oo hadlaya, qoraal yar ayaa hoostiisa ka soo baxaya'),
+'float':(1,'items',ITW,'1 to 4 cards come out of the depth around him, each on its word, and float','Kaararka ayaa hareerihiisa ka soo sabbaynaya'),
+'side':(1,'title big small','','he moves to one side, the sentence stands on the other; "*word*" (one, the word that counts) gets a field of colour; "big" = a number that counts up','Isagu dhinac ayuu u dhaqaaqayaa, weedhuna dhinaca kale ayay ka soo baxaysaa'),
+'screen':(1,'title items small full',ITW,'he moves to one side, ONE item on a screen of glass beside him; "full":1 = the screen grows until it fills the picture and leaves again (best with kind map, img, clip; needs 5 s)','Shaashad galaas ah ayaa dhinaciisa ka soo baxaysa'),
+'tiles':(1,'title items','t n icon art no w','2 to 5 small tiles in a row before him, a word or a number on each','Labo ama ka badan oo sanduuqyo yaryar ah ayaa hortiisa ku soo baxaya'),
+'link':(1,'items',ITW,'exactly 2 cards left and right, a dotted way runs over his head from the first to the second','Labo kaar oo khad dhibco ahi isku xirayo')},
+'B':{
+'talk':(1,'','','the speaker full screen, what he says small below him','Qofka oo shaashadda oo dhan ku jira'),
+'row':(1,'title items',ITW,'he goes into a window, 2 to 6 cards glide by, each in the middle on its word','Kaararka ayaa hal saf si deggan u socda'),
+'list':(1,'title items n','t s icon art no w','he in a window, 2 to 5 lines come on their words; "n":1 = numbered; "no":1 gets a cross','Liis mid mid u soo baxaya'),
+'count':(1,'title big small','','he in a window, a very large number or ONE word on the page','Tiro weyn oo tirinaysa'),
+'pair':(1,'title items keep',ITW,'he in a window, exactly 2 cards; "keep":1 or 2 = in the end this one stays and grows, the other flies away','Labo shay: mid baa baxaya, kan kalena wuu weynaanayaa'),
+'whole':(1,'title items',ITW,'the page is the picture, ONE large item on it (map, chart, img, clip, list), he in a small round window','Bogga oo dhan hal shay ayaa buuxiya'),
+'side':(1,'title big small','','he moves to one side in his room, the sentence on the other; "*word*" gets a field of colour','Weedha ayaa dhinaciisa ka soo baxaysa')}}
+CARDSW='''an ITEM is a card that looks like a real screen. "t" = its name. "kind" chooses what is on it (without it: what fits the fields):
+  goal (reached: a ring closes) · wallet (money) · lesson (learning: a player with him in it) · profile (work, experience) · map (a way; "good":1 = the right one, without it the wrong one, dead end)
+  list + "list":["…"] (ticks; "no":1 crosses) · chat + "list":["…","…"] (messages, left, right) · note + "list":["…"] (typed lines) · search + "s":"…" (typed) · chart + "bars":[2,4,9] or [{"t":"2024","v":3}]
+  number + "big":"40" · calendar + "days":30,"from":3,"to":12 · art + "art":"name" or "icon":"name" · me (he himself; "n":2 = a photograph)
+  "img":"/path/picture.jpg" or "clip":"/path/film.mp4" ("from": second) = what the person sent. ALWAYS better than a drawn card: use every one that fits a sentence
+  Do not use goal, wallet, lesson, profile in every film; a card must fit what is said there.'''
+def look(D,k): return (WIDE if D.get('wide') else {q:S.get('%d%s'%(D['machine'],q)) for q in 'AB'}).get(k)
+def names(D): return (MACHINES[1][0],WIDE_NAMES) if D.get('wide') else MACHINES[D['machine']]
+def show(m,look='',wide=False):
+    n,L=MACHINES[m]; o=['MACHINE %d  "%s"%s'%(m,n,'  in 16:9' if wide else '')]; L=WIDE_NAMES if wide else L; Q=(lambda k:WIDE[k]) if wide else (lambda k:S['%d%s'%(m,k)])
     for k in 'AB':
         if look and look.upper()!=k: continue
         o.append('\nLOOK %s  "%s" (storyboard %d)'%(k,L[k][0],'AB'.index(k)+1))
-        for q,(p,s,i,d,_) in S['%d%s'%(m,k)].items(): o.append('  %-9s%s %s\n%s'%(q,'☺' if p else ' ',d,('            slots: '+s+(('   ·  item: '+i) if i else '')) if s else '            no slots: it follows the voice'))
-    t=' '.join(x[2] for k in 'AB' for x in S['%d%s'%(m,k)].values()); o.append('\n☺ = needs a person in the footage (not for a film with only a voice)')
-    if 'days' in t and m in(1,3): o.append(CARDS)
+        for q,(p,s,i,d,_) in Q(k).items(): o.append('  %-9s%s %s\n%s'%(q,'☺' if p else ' ',d,('            slots: '+s+(('   ·  item: '+i) if i else '')) if s else '            no slots: it follows the voice'))
+    t=' '.join(x[2] for k in 'AB' for x in Q(k).values()); o.append('\n☺ = needs a person in the footage (not for a film with only a voice)')
+    if wide: o.append(CARDSW)
+    elif 'days' in t and m in(1,3): o.append(CARDS)
     if 'place' in t: o.append(PLACES)
     if m==5: o.append(THINGS)
-    o.append('Every scene also takes: "w" (number of the spoken word on which it begins), "note" (a short Somali line for the storyboard), "in" (the way it comes: cut blur fade rise fall push pull lift into iris slit; leave it out: every scene has its own), "board":1 (this scene goes on the storyboard).'); return '\n'.join(o)
+    o.append('Every scene also takes: "w" (number of the spoken word on which it begins), "note" (a short Somali line for the storyboard), '+('"side":"left"|"right" (where HE stands; leave it out)' if wide else '"in" (the way it comes: cut blur fade rise fall push pull lift into iris slit; leave it out: every scene has its own)')+', "board":1 (this scene goes on the storyboard).'); return '\n'.join(o)

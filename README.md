@@ -5,6 +5,7 @@ Five machines. Each one knows **one style of editing**, in 9:16 and in 16:9, and
 | | name | look A (storyboard 1) | look B (storyboard 2) |
 |---|---|---|---|
 | 1 | Mashiin 1 · Kaarar | Kaararka gadaasha: cards pass behind the head, a panel of light, cream pages | Darbiga kaararka: a glass card, a leaning wall of cards, white pages |
+| 1, **16:9** with a speaker | Mashiin 1 · Kaarar | Kaarar sabbaynaya: he fills the picture in his darkened room, cards that look like real screens float round him, a glass screen or a sentence stands beside him | Daaqad iyo bog iftiin ah: he goes into a window on a page of light, cards glide by, lists, one large word |
 | 2 | Mashiin 2 · Far Weyn | Erayga weyn: very large words behind and on the speaker, one light | Xariiqyo iyo daaqado: the letters build the picture: panes, stretched words, a ring |
 | 3 | Mashiin 3 · Masrax | Masraxa mugdiga: a dark stage, words on arcs, cards that travel around him | Istuudiyo cad: cut out in white, several of him, torn paper, posters |
 | 4 | Mashiin 4 · Khariidad | Waraaqo la gooyay: paper maps, strips, tape, a yellow marker | Khariidad 3D: countries of light at night, bows, a globe |
@@ -17,10 +18,11 @@ The engine knows how everything looks and moves. **You are the editor**: you hea
 ## 0. The order
 
 1. The person attached a video in which somebody talks. Nothing attached: ask for it and stop. Only a voice: machines 1, 4 and 5 can make a film without a face; for 2 and 3 say in one line that they need a video in which the speaker is seen.
-2. **Three questions, one at a time**, each after the answer to the one before, in these words:
+2. **Four questions, one at a time**, each after the answer to the one before, in these words:
    1. `Qaabkee rabtaa? Aspect ratio-ga ma 9:16 mise 16:9?`
    2. `Kalarka ma muuqaalka ayaan ka qaataa, mise waad ii soo diraysaa?` (they send some: wait for names, codes or a picture; only a voice: `Kalarka ma midabka mashiinka ayaan isticmaalaa, mise waad ii soo diraysaa?`)
    3. `Sound effects ma ku daraa?` → `Haa, kuwo fudud` / `Maya`
+   4. `Ma haysaa muuqaallo ama sawirro ku saabsan hadalka? Ii soo dir, ama ka gudub.` → `Waan soo dirayaa` / `Ka gudub` (they send some: wait for them, look at every one, use each that fits a sentence; section 3b)
    An answer that is already there (in their first message, in the prompt) is not asked again.
 3. `listen` → the words. Write **two plans**, `a.json` (look A) and `b.json` (look B), for the **whole** talk. `check` both, look at stills of both, then `board` both. Send the two sheets and ask only: `Storyboard-kee ayaad ka heshay: 1 mise 2?`
 4. The chosen plan: `motion`, look, repair, again; then `film`. Send the MP4. One line, no list of what you did.
@@ -48,13 +50,27 @@ python3 run.py listen VIDEO voice.srt -o films/my --machine 3 --format 9:16 --co
  {"do":"chest","w":27,"title":"Sannad kadib","big":"37×","small":"ayaad ka|*fiicnaanaysaa*"}
 ]}
 ```
-- `python3 run.py menu 3` prints every scene of machine 3 with its slots. Nothing else exists; a wrong name is found by `check`.
+- `python3 run.py menu 3` prints every scene of machine 3 with its slots (machine 1 in 16:9: `menu 1 --format 16:9`, other scenes than in 9:16). Nothing else exists; a wrong name is found by `check`.
 - `"w"` = the number of the word on which a scene begins; it stands until the next one. The first is 0. (`"at"`: seconds instead, rarely needed.)
 - **Texts on the picture come when they are said**, word by word, if they use the spoken words. So write them with the words of the talk. An item can have its own `"w"`.
 - In a text: `|` new line, `*word*` the second letter or colour, `**word**` heavy. Machine 2 also `_script_` and `~outline~`.
 - `"key"`: words that must stand out in the captions (names, numbers, the word the sentence turns on). `"note"`: one short Somali line under the picture on the storyboard, about **this** film.
 - `"again":1` (2, 3 …) shuffles sides, cards and ways without changing the plan. `"font":0..2` another letter.
 - Captions run by themselves; where the picture already says the sentence they stay away.
+
+## 3b. Pictures and films the person sends
+
+They are worth more than anything that is drawn. Look at each one, decide which sentence it belongs to.
+- Machine 1 in 16:9: an item takes `"img":"/full/path.jpg"` or `"clip":"/full/path.mp4"` (`"from":3.5` = the second where it begins; 9 seconds at most are taken). Best in `screen` with `"full":1`, `whole`, `float`, `row`.
+- Every other machine: where `"art"` stands write `"<image href='file:///full/path.jpg' width='100' height='100' preserveAspectRatio='xMidYMid slice'/>"` (a film: take one good picture out of it with ffmpeg).
+
+## 3c. Machine 1 in 16:9
+
+There is **one camera on him and it never cuts**: between the scenes he moves to the side, into a window and back, slowly, while the things come and go beside him. So nothing jumps, and you must not hurry it:
+- A scene stays **3 to 7 seconds**. Two pictures never follow each other without need: after one or two of them he is alone again (`talk`), about half of the film.
+- Name in `float`, `row` and `link` only things that he names one after the other, each with its `"w"`. A single thought is `side`. A way, a mistake, a direction is a `map` on a `screen`.
+- Every card is a **real screen**, never a symbol, when there is a kind for it. Do not take the same kinds in every film; `chat`, `note`, `search`, `chart`, `calendar`, `list` with the words of this talk make it a film of its own. An own scene (`own.js`) finds `WIDE.card`, `WIDE.go(t,start,seconds)` (the movement of this machine), `WIDE.words`, `WIDE.pose`; it says where he stands: `sc.pose=WIDE.pose.left()` (mid, left, right, winL, winR, dot), and `sc.hold=1.2` = it may leave for so long.
+- The film has 60 pictures a second: drawing takes longer (`listen` says how long). `film … --budget 200` again and again.
 
 ## 4. How to think
 

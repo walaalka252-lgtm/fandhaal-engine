@@ -42,9 +42,31 @@ def data(D,L,d,tag):
     if D['machine']==4: [A.setdefault(n,ar[n][1]) for n in ('sailboat','passenger-ship','airplane','automobile','delivery-truck','locomotive','camel','horse','person-walking','bicycle','package') if n in ar]
     if D['machine']==5: [A.setdefault(n,ar[n][1]) for n in ('hot-beverage','star','chequered-flag') if n in ar]
     walk(L,one); [I.setdefault(n,ic[n][1:]) for n in ALWAYS if n in ic]
-    F=dict(D,dir='file://'+d,icons=I,art=A); L=dict(L)
+    L=clips(D,json.loads(json.dumps(L)),d); F=dict(D,dir='file://'+d,icons=I,art=A)
     if L.get('own') and not os.path.isabs(L['own']): L['own']=os.path.join(d,L['own'])
     p=os.path.join(d,'.%s.js'%tag); open(p,'w',encoding='utf8').write('window.FILM=%s;window.PLAN=%s;'%(json.dumps(F,ensure_ascii=False).replace('</','<\\/'),json.dumps(L,ensure_ascii=False).replace('</','<\\/'))); return p,miss
+def clips(D,L,d):
+    """pictures and films that the person gave: a name beside the plan or a full path. A film is taken apart once"""
+    for s in L.get('scenes') or []:
+        for it in (s.get('items') or []) if isinstance(s.get('items'),list) else []:
+            if not isinstance(it,dict): continue
+            for k in ('img','clip'):
+                v=it.get(k)
+                if not v: continue
+                p=v if os.path.isabs(v) else os.path.join(d,v)
+                if not os.path.exists(p): raise SystemExit('There is no file %s (the "%s" of an item: a full path, or a file beside the plan)'%(p,k))
+                if k=='img':
+                    h=hashlib.sha1((p+str(os.path.getmtime(p))).encode()).hexdigest()[:10]; q=os.path.join(d,'g',h+'.jpg'); os.makedirs(os.path.dirname(q),exist_ok=True)
+                    if not os.path.exists(q):
+                        from PIL import Image,ImageOps; im=ImageOps.exif_transpose(Image.open(p)); bg=Image.new('RGB',im.size,'#fff'); r=im.convert('RGBA'); bg.paste(r,mask=r.split()[3]); bg.thumbnail((1920,1920)); bg.save(q,quality=92)
+                    it['img']='g/%s.jpg'%h; it['ar']=1
+                else:
+                    h=hashlib.sha1((p+str(os.path.getmtime(p))+str(it.get('from',0))).encode()).hexdigest()[:10]; q=os.path.join(d,'g',h)
+                    if not os.path.exists(os.path.join(q,'00001.jpg')):
+                        os.makedirs(q,exist_ok=True); r=subprocess.run(['ffmpeg','-v','error','-y','-ss',str(float(it.get('from',0) or 0)),'-t','9','-i',p,'-an','-vf',"fps=30,scale='min(1280,iw)':-2",'-q:v','3',os.path.join(q,'%05d.jpg')],stderr=subprocess.PIPE,text=True)
+                        if not os.path.exists(os.path.join(q,'00001.jpg')): raise SystemExit('The film %s cannot be read: %s'%(p,r.stderr[-200:]))
+                    it['clip']='g/'+h; it['nf']=len(os.listdir(q))
+    return L
 def find_art(words,n=14):
     """names of drawings for a word"""
     o=[]
@@ -72,10 +94,10 @@ class Film:
     def at(s,t): s.P.eval('seek(%f)'%t); return s.P.shot(95)
     def best(s):
         """for every scene the second at which everything stands"""
-        return json.loads(s.P.eval('JSON.stringify(SC.map(s=>{const e=Math.max(s.t0+.2,(s.next?s.next.t0-s.next.td*.6:DUR)-.14);return s.good?Math.max(s.t0+.2,Math.min(e,s.good)):e}))'))
+        return json.loads(s.P.eval('JSON.stringify(SC.map(s=>{const e=Math.max(s.t0+.2,(s.next?s.next.t0-s.next.td*.6-(window.BASE?.5:0):DUR)-.14);return s.good?Math.max(s.t0+.2,Math.min(e,s.good)):e}))'))
     def frames_at(s,T):
         """the footage frames that only these seconds need"""
-        q=json.loads(s.P.eval('''JSON.stringify((L=>{const f=[],c=[];for(const t of L)for(const[s]of on(t))for(const m of s.mes)(m.cut?c:f).push(FN(m.at(t)));return[f,c]})(%s))'''%json.dumps(list(T)))); return set(q[0]),set(q[1])
+        q=json.loads(s.P.eval('''JSON.stringify((L=>{const f=[],c=[];for(const t of L)for(const[s]of on(t))for(const m of s.mes)if(!m.clip)(m.cut?c:f).push(FN(m.at(t)));return[f,c]})(%s))'''%json.dumps(list(T)))); return set(q[0]),set(q[1])
     def close(s):
         if s.P: s.P.close(); s.P=None
 def take(D,d,f,c,budget=0,log=print):
@@ -86,9 +108,11 @@ def take(D,d,f,c,budget=0,log=print):
     F=lambda n:os.path.join(d,'f','%05d.jpg'%n); C=lambda n:os.path.join(d,'c','%05d.webp'%n); f={n for n in f if not os.path.exists(F(n))}; c={n for n in c if not os.path.exists(C(n))}; al=sorted(f|c)
     if not al: return True
     t0=time.time(); w,h=D['sw'],D['sh']; I=dict(hdr=D.get('hdr')); M=None
-    if c: import matte; M=matte.Matte(D)
+    if c or D.get('wide'): import matte
+    if c: M=matte.Matte(D)
+    lit=matte.Light(D) if D.get('wide') and f else None
     def put(n,a):
-        if n in f: cv2.imwrite(F(n),cv2.cvtColor(a,cv2.COLOR_RGB2BGR),[1,92 if D['nf']<4500 else 86])
+        if n in f: cv2.imwrite(F(n),cv2.cvtColor(lit(a,n) if lit else a,cv2.COLOR_RGB2BGR),[1,92 if D['nf']<4500 else 86])
         if n in c: q=M.cut(a,n); Image.fromarray(q).save(C(n)+'.tmp','WEBP',quality=88,method=0); os.replace(C(n)+'.tmp',C(n))
     def pull(ss,n):
         r=subprocess.run(['ffmpeg','-v','error','-ss','%.4f'%max(0,ss),'-i',D.get('src') or D['video'],'-an','-vf',listen.vf(I,w,h,30),'-frames:v',str(n),'-pix_fmt','rgb24','-f','rawvideo','-'],stdout=subprocess.PIPE).stdout; return np.frombuffer(r,np.uint8)[:len(r)//(w*h*3)*(w*h*3)].reshape(-1,h,w,3)
@@ -138,15 +162,16 @@ def strip(plan,a,b,step,out,w=None):
     return out
 # ---------------------------------------------------------------- the film
 CH=90      # frames in a piece
+def rate(D): return int(D.get('rate') or 30)
 def key(s): return hashlib.sha1((open(s.js,encoding='utf8').read()+''.join(str(os.path.getmtime(os.path.join(WEB,f))) for f in sorted(os.listdir(WEB)) if f.endswith(('.js','.css','.html')))).encode()).hexdigest()[:10]
 PARENT=None
 def gone(): return PARENT is not None and os.getppid()!=PARENT
 def piece(s,k,n0,n1,tmp,scale=1.,crf=17):
     p=os.path.join(tmp,'%04d.mp4'%k); part=p+'.%d.part.mp4'%os.getpid(); vf='scale=in_range=full:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p'
-    e=subprocess.Popen(['ffmpeg','-v','error','-y','-f','image2pipe','-framerate','30','-c:v','mjpeg','-i','-','-vf',vf,'-c:v','libx264','-preset','veryfast','-crf',str(crf),'-profile:v','high','-g','60','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-video_track_timescale','30000',part],stdin=subprocess.PIPE,stderr=subprocess.PIPE)
+    e=subprocess.Popen(['ffmpeg','-v','error','-y','-f','image2pipe','-framerate',str(rate(s.D)),'-c:v','mjpeg','-i','-','-vf',vf,'-c:v','libx264','-preset','veryfast','-crf',str(crf),'-profile:v','high','-g',str(2*rate(s.D)),'-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-video_track_timescale','30000',part],stdin=subprocess.PIPE,stderr=subprocess.PIPE)
     clip=None if scale==1 else (0,0,s.D['W'],s.D['H'],scale)
     for n in range(n0,n1):
-        s.P.eval('seek(%.5f)'%(n/30.)); e.stdin.write(s.P.shot(95 if scale==1 else 85,clip=clip))
+        s.P.eval('seek(%.5f)'%(n/float(rate(s.D)))); e.stdin.write(s.P.shot(95 if scale==1 else 85,clip=clip))
         if n%10==0 and gone():      # the command that wanted this film was stopped: do not go on behind its back
             e.kill(); e.wait(); os.path.exists(part) and os.remove(part); raise SystemExit(3)
     e.stdin.close(); r=e.stderr.read().decode()
@@ -178,14 +203,14 @@ def film(plan,out,budget=0,jobs=0,scale=1.,sound=False,a=0.,b=None,log=print):
     if a or b is not None: lo,hi=N0-25,N1+25; I={min(D['nf'],max(1,int(round(t*30))+1)) for t in D.get('stills',[])}; f={n for n in f if lo<=n<=hi or n in I}; c={n for n in c if lo<=n<=hi or n in I}
     if not take(D,s.d,f,c,budget*.9 if budget else 0,log): log('RESUME: run the same command again'); return False
     tmp=os.path.join(s.d,'.%s-%s-%g'%(s.tag,key(s),scale)); [shutil.rmtree(os.path.join(s.d,x),ignore_errors=True) for x in os.listdir(s.d) if x.startswith('.%s-'%s.tag) and os.path.isdir(os.path.join(s.d,x)) and os.path.join(s.d,x)!=tmp]; os.makedirs(tmp,exist_ok=True)
-    P=[(k,k*CH,min((k+1)*CH,D['nf'])) for k in range(math.ceil(D['nf']/CH))]; P=[p for p in P if p[2]>N0 and p[1]<N1]; todo=[p for p in P if not os.path.exists(os.path.join(tmp,'%04d.mp4'%p[0]))]
+    q=rate(D)//30; nq=D['nf']*q; P=[(k,k*CH,min((k+1)*CH,nq)) for k in range(math.ceil(nq/CH))]; P=[p for p in P if p[2]>N0*q and p[1]<N1*q]; todo=[p for p in P if not os.path.exists(os.path.join(tmp,'%04d.mp4'%p[0]))]
     if todo:
         g=gl(D,s.L); jobs=jobs or room_for(g); jobs=min(jobs,len(todo)); t_end=t0+budget if budget else 1e18; code='import sys;sys.path.insert(0,%r);import render,json;render.worker(*json.loads(sys.argv[1]))'%HERE
         R=[subprocess.Popen([sys.executable,'-c',code,json.dumps([plan,tmp,todo,t_end,scale,i,jobs])],stderr=subprocess.PIPE,text=True) for i in range(jobs)]; err=[r.communicate()[1] for r in R]
         if any(r.returncode for r in R): raise SystemExit('drawing failed: '+'\n'.join(e[-1500:] for e in err if e))
     left=[p for p in P if not os.path.exists(os.path.join(tmp,'%04d.mp4'%p[0]))]; done=len(P)-len(left)
     if left: log('RESUME: %d of %d pieces are drawn (%.0f s). Run the same command again'%(done,len(P),time.time()-t0)); return False
-    l=os.path.join(tmp,'l.txt'); open(l,'w').write(''.join("file '%04d.mp4'\n"%p[0] for p in P)); off=P[0][1]/30.; L=(P[-1][2]-P[0][1])/30.
+    l=os.path.join(tmp,'l.txt'); open(l,'w').write(''.join("file '%04d.mp4'\n"%p[0] for p in P)); off=P[0][1]/(30.*q); L=(P[-1][2]-P[0][1])/(30.*q)
     wav=None
     if sound: import sound as Sn; wav=Sn.mix(D,info['sounds'],os.path.join(tmp,'mix.wav'),log)
     A=['-i',wav] if wav else ['-i',D['video']]; r=subprocess.run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i',l]+(['-ss','%.4f'%off] if off else [])+A+['-map','0:v:0','-map','1:a:0','-c:v','copy','-c:a','aac','-b:a','192k','-ar','48000','-t','%.4f'%L,'-movflags','+faststart',out],stderr=subprocess.PIPE,text=True)

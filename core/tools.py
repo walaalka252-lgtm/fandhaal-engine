@@ -8,12 +8,12 @@ def lead(D,again=0):
     """another talk gets other scenes: which ones carry this film. Drawn from its words"""
     o=[]
     for k in 'AB':
-        C=menu.S['%d%s'%(D['machine'],k)]; L=[q for q,v in C.items() if q!='talk' and not(D.get('faceless') and v[0])]; r=np.random.RandomState((D['seed']+again*101+(7 if k=='B' else 0))%2**31); r.shuffle(L); n=max(2,int(round(len(L)*.6))); out=L[n:] if len(L)>4 else []
+        C=menu.look(D,k); L=[q for q,v in C.items() if q!='talk' and not(D.get('faceless') and v[0])]; r=np.random.RandomState((D['seed']+again*101+(7 if k=='B' else 0))%2**31); r.shuffle(L); n=len(L) if D.get('wide') else max(2,int(round(len(L)*.6))); out=L[n:] if len(L)>4 else []
         o.append('  look %s (storyboard %d): build it on  %s%s'%(k,'AB'.index(k)+1,', '.join(L[:n]),('   ·   not in this film, unless a sentence truly needs it:  '+', '.join(out)) if out else ''))
     return '\n'.join(o)
 def minutes(D):
     # measured on two processors: seconds a frame, with cutting the person out
-    n=os.cpu_count() or 2; return D['nf']*({1:.12,2:.29,3:.30,4:.22,5:.32}.get(D['machine'],.3)*(1. if n>1 else 1.6)+.03)/60
+    n=os.cpu_count() or 2; return D['nf']*(.50*(1. if n>1 else 1.7)+.06)/60 if D.get('wide') else D['nf']*({1:.12,2:.29,3:.30,4:.22,5:.32}.get(D['machine'],.3)*(1. if n>1 else 1.6)+.03)/60
 # ---------------------------------------------------------------- the plan against the talk
 nz=lambda w:re.sub(r'(.)\1+',r'\1',re.sub(r'[^\w]','',str(w).lower()))
 NUM=dict(eber=0,hal=1,kow=1,laba=2,labo=2,sadex=3,sadax=3,sadexda=3,afar=4,shan=5,lix=6,todoba=7,todobo=7,sided=8,sideed=8,sagaal=9,sagal=9,toban=10,labaatan=20,labatan=20,sodon=30,afartan=40,konton=50,lixdan=60,todobaatan=70,todobatan=70,sideetan=80,sidetan=80,sagaashan=90,sagashan=90,boqol=100,kun=1000,milyan=10**6,malyan=10**6,bilyan=10**9,one=1,two=2,three=3,four=4,five=5,six=6,seven=7,eight=8,nine=9,ten=10,hundred=100,thousand=1000,million=10**6)
@@ -38,7 +38,7 @@ def numbers(D):
     return o
 def check(plan,page=True):
     """what is wrong with a plan. An empty list: nothing"""
-    D,L,d=render.read(plan); m=D['machine']; w=str(L.get('world','A')).upper(); o=[]; C=menu.S.get('%d%s'%(m,w))
+    D,L,d=render.read(plan); m=D['machine']; w=str(L.get('world','A')).upper(); o=[]; C=menu.look(D,w)
     if not C: return ['WORLD     "world" is "A" or "B"']
     Q=L.get('scenes') or []
     if not Q: return ['EMPTY     the plan has no "scenes"']
@@ -68,10 +68,10 @@ def check(plan,page=True):
         if p and not face: o.append('NO PERSON %s needs a person in the footage'%z)
         tx=' '.join(str(s.get(q,'')) for q in ('title','big','small','sub','count','stamp','lead')) if k!='page' else str(s.get('big',''))
         tx+=' '+' '.join('%s %s %s'%(x.get('t',''),x.get('s',''),x.get('big','')) for x in s.get('items') or [] if isinstance(x,dict))
-        for v in re.findall(r'\d[\d.,]*',re.sub(r'\D(\d)\D','  ',tx) if k in('steps','list') else tx):
+        for v in re.findall(r'\d[\d.,]*',re.sub(r'\D(\d)\D','  ',tx) if k in('steps','list') and not D.get('wide') else tx):
             q=re.sub(r'\D','',v)
             if len(q)>1 and q not in say and not(k in('calendar','days','behind','ring','wall','fan') and int(q)<32): o.append('NOT SAID  %s shows %s: is it said? Nothing is invented'%(z,v))
-        lim={'behind':9,'stage':9,'clones':9,'halo':7}.get(k); lw=max((len(re.sub(r'\W','',x)) for x in str(s.get('big','')).split()),default=0)
+        lim={} if D.get('wide') else {'behind':9,'stage':9,'clones':9,'halo':7}.get(k); lw=max((len(re.sub(r'\W','',x)) for x in str(s.get('big','')).split()),default=0)
         if lim and m in(2,3) and lw>lim: o.append('TOO LONG  %s: "%s" has %d letters, at most %d: his head would cover its middle. Another word of the sentence, or another scene'%(z,s['big'],lw,lim))
         if len(str(s.get('big','')).split())>4 and k not in('page','file'): o.append('TOO MUCH  %s: "big" is one word or one number'%z)
     dur=D['dur']; T.sort(key=lambda q:q[0]); kinds=[s.get('do') for _,s in T]
@@ -86,6 +86,9 @@ def check(plan,page=True):
         sh=sum(b-a for a,b,s in P if see(s))/dur; lo=.30 if m in(4,5) else .42
         if sh<lo: o.append('SPEAKER   he is seen %d %% of the time; at least %d %%'%(sh*100,lo*100))
     V=[k for k in kinds if k!='talk']
+    if D.get('wide'):
+        y=[x.get('t','') for z in L['scenes'] if z.get('do') in ('float','row','pair','link','screen','whole') for x in z.get('items') or [] if isinstance(x,dict) and not x.get('kind') and (x.get('icon') or str(x.get('art','')).startswith('icon:'))]
+        if len(y)>1: o.append('SYMBOLS   %s: a card with only a symbol looks poor. Give it a "kind" (menu 1 --format 16:9), what the person sent, or "me"'%', '.join(y))
     if len(V)>=6 and len(set(V))<max(4,len(V)*.5): o.append('VARIETY   %d pictures, only %d kinds: %s'%(len(V),len(set(V)),' '.join(V)))
     if dur>25 and len(V)<dur/11: o.append('FEW       %d pictures in %.0f seconds'%(len(V),dur))
     if page and not any(x.startswith(('NO ','WORLD','EMPTY')) for x in o):
@@ -95,7 +98,7 @@ def check(plan,page=True):
         try:
             hit={}
             for i,(k,a,b,tr) in enumerate(f.info['scenes']):
-                for t in (a+(b-a)*.5,a+(b-a)*.72,max(a+.2,b-.45)):
+                for t in (a+(b-a)*.5,a+(b-a)*.72,max(a+.2,b-(.85 if D.get('wide') else .45))):
                     f.P.eval('seek(%f)'%t)
                     for x in json.loads(f.P.eval('JSON.stringify(audit())')):
                         if x[0]==i+1: q=(x[0],x[1],x[2],x[3]); hit[q]=hit.get(q,0)+1
@@ -106,7 +109,7 @@ def check(plan,page=True):
     return o
 # ---------------------------------------------------------------- the storyboard, as the person sees it
 def board(plan,out,no=0,n=6):
-    D,L,d=render.read(plan); m=D['machine']; w=str(L.get('world','A')).upper(); name,LK=menu.MACHINES[m]; ti,sub,bg,ink,acc=LK[w]; C=menu.S['%d%s'%(m,w)]; no=no or 'AB'.index(w)+1; tall=D['H']>D['W']; f=render.Film(plan).open()
+    D,L,d=render.read(plan); m=D['machine']; w=str(L.get('world','A')).upper(); name,LK=menu.names(D); ti,sub,bg,ink,acc=LK[w]; C=menu.look(D,w); no=no or 'AB'.index(w)+1; tall=D['H']>D['W']; f=render.Film(plan).open()
     try:
         sc=f.info['scenes']; best=f.best(); src=json.loads(f.P.eval('JSON.stringify(SC.map(s=>({do:s.do,note:s.note||"",board:s.board||0})))')); pick=[i for i,s in enumerate(src) if s['board']]
         if not pick:

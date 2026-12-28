@@ -119,6 +119,7 @@ def listen(video,srt,out,fmt,cols,name=None,machine=1,log=print):
             I=dict(I,w=D['sw'],h=D['sh'],hdr=False); D['hdr']=False; D['src']=os.path.abspath(see)
         log('looking at the face and the colours …'); q=person(see,I); D.update(face=q['face'],stills=q.get('stills',[]),col=q['colours'],body=q.get('body',0))
     if not I['video'] or not D.get('face'): D['faceless']=True; D.setdefault('col',dict(hues=[],dark=.2,chroma=0)); D['face']=None; D['stills']=[]
+    if machine==1 and fmt=='16:9' and D.get('face'): D['wide']=1; D['rate']=60 if dur<=150 else 30
     D['user']=sent(cols) if cols and cols not in('video','muuqaal','footage') else []; D['seed']=int(hashlib.sha1((' '.join(w['w'] for w in ws)+'%d'%machine).encode()).hexdigest()[:7],16)
     json.dump(D,open(os.path.join(out,'film.json'),'w',encoding='utf8'),ensure_ascii=False,separators=(',',':')); return D
 def show(D):

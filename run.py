@@ -97,11 +97,11 @@ def listen(o):
 def words(d,again=0):
     import listen as L,tools; D=json.load(open(os.path.join(d,'film.json'),encoding='utf8')); print(L.show(D)); c=D.get('col',{}).get('hues',[]); print('\nCOLOURS  '+(' '.join(D['user'])+' (sent by the person)' if D.get('user') else 'from the video: '+', '.join('hue %d°'%q['h'] for q in c) if c else 'the look has its own (the footage has no clear colour)')+'   ·   SOUNDS '+('light' if D.get('sounds') else 'none'))
     print('\nONLY FOR THIS TALK (another talk gets other scenes, so no two films look alike):\n'+tools.lead(D,again)+'\n  and at least two drawings or one scene that exist in this film only (README, section 4)')
-    print('\nDrawing the film takes about %d minutes.\nNOW: python3 run.py menu %d, then write %s/a.json (look A) and %s/b.json (look B)'%(max(1,round(tools.minutes(D)+.4)),D['machine'],d,d)); return 0
+    print('\nDrawing the film takes about %d minutes.\nNOW: python3 run.py menu %d%s, then write %s/a.json (look A) and %s/b.json (look B)'%(max(1,round(tools.minutes(D)+.4)),D['machine'],' --format 16:9' if D.get('wide') else '',d,d)); return 0
 def main():
     A=argparse.ArgumentParser(prog='run.py',description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter); S=A.add_subparsers(dest='c',required=True); S.add_parser('doctor')
     q=S.add_parser('listen'); q.add_argument('video'); q.add_argument('srt'); q.add_argument('-o','--out',default='films/my'); q.add_argument('--machine',type=int,default=0); q.add_argument('--format',default=''); q.add_argument('--colours','--colors',default=''); q.add_argument('--sounds',default='')
-    q=S.add_parser('words'); q.add_argument('dir'); q.add_argument('--again',type=int,default=0); q=S.add_parser('menu'); q.add_argument('machine',type=int); q.add_argument('look',nargs='?',default=''); q=S.add_parser('art'); q.add_argument('word',nargs='+')
+    q=S.add_parser('words'); q.add_argument('dir'); q.add_argument('--again',type=int,default=0); q=S.add_parser('menu'); q.add_argument('machine',type=int); q.add_argument('look',nargs='?',default=''); q.add_argument('--format',default=''); q=S.add_parser('art'); q.add_argument('word',nargs='+')
     q=S.add_parser('check'); q.add_argument('plan',nargs='+'); q=S.add_parser('board'); q.add_argument('plan'); q.add_argument('out'); q.add_argument('--no',type=int,default=0)
     q=S.add_parser('still'); q.add_argument('plan'); q.add_argument('out'); q.add_argument('at',nargs='*',type=float); q=S.add_parser('full'); q.add_argument('plan'); q.add_argument('out'); q.add_argument('at',type=float)
     q=S.add_parser('strip'); q.add_argument('plan'); q.add_argument('out'); q.add_argument('a',type=float); q.add_argument('b',type=float); q.add_argument('step',type=float,nargs='?',default=.15)
@@ -111,7 +111,7 @@ def main():
     if c=='doctor': return doctor()
     if c=='listen': return listen(o)
     if c=='words': return words(o.dir,o.again)
-    if c=='menu': import menu; print(menu.show(o.machine,o.look)); return 0
+    if c=='menu': import menu; print(menu.show(o.machine,o.look,o.format.replace('x',':')=='16:9' and o.machine==1)); return 0
     import render,tools
     if c=='art':
         for w in o.word: print('%s: %s'%(w,'  '.join(render.find_art([w])) or 'nothing. Try another English word, or draw it yourself'))
