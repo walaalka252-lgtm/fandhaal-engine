@@ -8,10 +8,10 @@ class Skill:
         """fam: 2D, 2.5D or 3D. run = how many neighbouring pictures may share one place. turn = the turn between two places: (function, seconds).
         into = (function, seconds): the turn between the speaker and a place. colours = what the person's own colours change."""
         s.id,s.name,s.fam,s.font,s.style,s.accent,s.look,s.good,s.run,s.rs,s.first,s.place,s.turn,s.into,s.back,s.colours=id,name,fam,font if isinstance(font,tuple) else (font,font),style,accent,look,good,run,rs,first,place,turn,into,back,colours; s.PICS={}; s.__dict__.update(k)
-    def pic(s,use,like='',least=2.5,snd=(),him=False,alone=False,group='',half=None,wide=None,place=None,wet=None,fam=None,**slots):
+    def pic(s,use,like='',least=2.5,snd=(),him=False,alone=False,group='',half=None,wide=None,place=None,wet=None,fam=None,live=False,**slots):
         """a kind of picture. use = for which sentences; like = what is seen; least = seconds it needs; snd = its sounds: (slot, sound, delay, dB) or a function (S,p,e,F);
         him = the speaker is in it; half, wide = half its breadth and height on a table (upright, across). slots: name=(default, letters) or name=([defaults],(letters,least,most))"""
-        def f(fn): s.PICS[fn.__name__.rstrip('_')]=dict(fn=fn,fam=fam or s.fam,use=use,like=like,least=least,snd=snd,him=him,alone=alone,slots=slots,half=half,wide=wide,group=group,place=place,wet=wet); return fn
+        def f(fn): s.PICS[fn.__name__.rstrip('_')]=dict(fn=fn,fam=fam or s.fam,use=use,like=like,least=least,snd=snd,him=him,alone=alone,slots=slots,half=half,wide=wide,group=group,place=place,wet=wet,live=live); return fn
         return f
 _L={}
 def names(): return [q for q in ORDER if os.path.exists(os.path.join(ROOT,q,'skill.py'))]

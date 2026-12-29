@@ -43,7 +43,9 @@ class Blad:
         """he goes on speaking in a round picture"""
         from .room import _roundfoot
         a=_roundfoot(s.F,s.F.foot(int(round(t*s.F.fps))),z,int(min(900,max(240,2*r*s.q*1.05)))); im=skia.Image.fromarray(np.ascontiguousarray(a),colorType=skia.kBGRA_8888_ColorType,alphaType=skia.kUnpremul_AlphaType); S.cv.drawImageRect(im,skia.Rect.MakeLTRB(cx-r,cy-r,cx+r,cy+r),skia.SamplingOptions(skia.CubicResampler.Mitchell()),skia.Paint(AntiAlias=True,Alphaf=al))
-    def lab(s,S,txt,x,y,t,t0,size=34,align='c',col=None,maxw=900): z=size*min(1.,maxw/max(1.,tw(txt.upper(),s.T.f[1],size,.24))); lab_(S.cv,txt,x,y,t,t0,col or (s.T.acc if s.T.dark else s.T.body),z,s.T.f[1],align)
+    def lab(s,S,txt,x,y,t,t0,size=34,align='c',col=None,maxw=900):
+        if getattr(s.T,'caps',True) is False: f=s.T.f[1]; big_(S.cv,txt,f,fit(txt,f,size*1.34,maxw),x,y,t,t0,col or s.T.warm,align,shade=.35 if s.T.dark else 0.); return
+        z=size*min(1.,maxw/max(1.,tw(txt.upper(),s.T.f[1],size,.24))); lab_(S.cv,txt,x,y,t,t0,col or (s.T.acc if s.T.dark else s.T.body),z,s.T.f[1],align)
     def script(s,S,txt,x,y,size,t,t0,d,maxw,align='c',w=None,col=None):
         """handwriting that is written and shines"""
         St,wd=hand(txt,size); k=min(1.,maxw/max(1.,wd)); size*=k; St=[q*k for q in St]; wd*=k; x0=x-(wd/2 if align=='c' else wd if align=='r' else 0); u=clamp((t-t0)/d)
@@ -96,3 +98,19 @@ def cold_(F,own,i=0,keep=.6):
     """the same for a cold light"""
     if not F.two: return own
     q=[c for c in F.two if lch(c)[1]>.03 and 150<lch(c)[2]<315]; return F.tint(own,F.two.index(q[0]),keep) if q else own
+def talk(F,t):
+    """0..1: is something being said at second t"""
+    v=0.
+    for w in F.words:
+        if w['b']<t-.4: continue
+        if w['a']>t+.4: break
+        v=max(v,min(1.,1-max(w['a']-t,t-w['b'],0.)/.18) if max(w['a']-t,t-w['b'],0.)<.18 else 0.)
+    return v
+def wave(F,t,u):
+    """the line of a voice over u (0..1): quiet when nobody speaks"""
+    e=.18+.82*talk(F,t); return e*(np.sin(u*13.5+t*2.3)*.55+np.sin(u*33.5-t*3.7)*.30+np.sin(u*76.+t*5.9)*.15)
+def mirror(S,hor,al=.35,fade=.34,blur=5):
+    """what shines above the line `hor` (pixels of the sheet) lies in the dark floor below it"""
+    S.sa.flushAndSubmit(); S.sb.flushAndSubmit(); h=S.H; n=min(hor,h-hor)
+    if n<8: return
+    for a in (S.b,): L=a[hor-n:hor,:,:3][::-1].astype(np.float32); L=cv2.GaussianBlur(cv2.resize(L,(S.W//3,max(2,n//3)),interpolation=cv2.INTER_AREA),(0,0),blur/3+.4,sigmaY=blur*1.6/3+.4); L=cv2.resize(L,(S.W,n),interpolation=cv2.INTER_LINEAR); m=(np.clip(1-np.arange(n)/(fade*h),0,1)*al)[:,None,None]; a[hor:hor+n,:,:3]=np.clip(a[hor:hor+n,:,:3]+L*m,0,255).astype(np.uint8)
