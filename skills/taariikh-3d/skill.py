@@ -226,7 +226,7 @@ def safar(D,p):
             for v in np.linspace(0,2*np.pi,32): o.append(np.r_[c+_sph(lo[i]-fr(t)+g*math.cos(v)/max(.3,math.cos(math.radians(b))),b+g*math.sin(v),R*1.014),1-k if k<1 else .8])
             return np.array(o)
         S.draw(ring_,'#FFD08A',.0055,2.0)
-        w=(.41 if len(Q)<3 else .30) if D.tall else (.50 if len(Q)<4 else .40); q=D_.nest(move=lambda t,i=i:(((-.12 if D.tall else -.35)+(i-(len(Q)-1)/2)*(w+.045),-.26*(1-P(t,T[i]-.45,.9,EASY)) if i else 0,.46),(-16,0,0),1.)); q.put(box(w,.17,.022,.006),gold('#C99A48')); brass(S,nm,(0,.085,.0135),w-.03,.14,n=q)
+        w=(.385 if len(Q)<3 else .28) if D.tall else (.50 if len(Q)<4 else .40); q=D_.nest(move=lambda t,i=i:(((-.01 if D.tall else -.35)+(i-(len(Q)-1)/2)*(w+.045),-.26*(1-P(t,T[i]-.45,.9,EASY)) if i else 0,.46),(-16,0,0),1.)); q.put(box(w,.17,.022,.006),gold('#C99A48')); brass(S,nm,(0,.085,.0135),w-.03,.14,n=q)
     q=p.o['who']; q=q if q in _folk.WHO else 'gent'; Sfolk(S,q,move=lambda t:((-.40,0,-.86),(0,20+12*math.sin(t*.35),.5*math.sin(t*.8)),1.74),arm='hold'); L=p.end-p.t0+1.2; S.path=Trip(Eye((-.40,1.78,3.05),(-.08,1.18,.0),36,0,3.,.010),(-.2,L,Eye((.16,1.58,2.72),(.02,1.20,.0),36,0,2.7,.010),dict(ease=GO))); return S
 
 
