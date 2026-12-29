@@ -142,9 +142,9 @@ def calendar(n,w=900,h=1120,top='ka haray sanadka',word_='maalmood',col='#0B3D2E
     t=sheet(w,h,'#F6F0E2',q=q,seed=seed,age=.25,wave=2.4,thick=1.2,**k)
     def f(cv):
         cv.drawRect(skia.Rect.MakeXYWH(54,150,w-108,h-206),stroke(col,3.2,.9)); cv.drawRect(skia.Rect.MakeXYWH(66,162,w-132,h-230),stroke(col,1.2,.8))
-        text(cv,top.upper(),'hanken-grotesk-700',35,w/2,232,fill(col,.95),'c',.20); cv.drawLine(w/2-150,262,w/2+150,262,stroke(col,1.6,.8))
+        text(cv,top.upper(),'hanken-grotesk-700',fit(top.upper(),'hanken-grotesk-700',35,w-250,.20),w/2,232,fill(col,.95),'c',.20); cv.drawLine(w/2-150,262,w/2+150,262,stroke(col,1.6,.8))
         z=fit(str(n),num,640,w-210,-.02); text(cv,str(n),num,z,w/2,262+(h-262-250)/2+capheight(num,z)/2+18,fill(col,.97),'c',-.02)
-        text(cv,word_,'playfair-display-500i',112,w/2,h-128,fill(col,.95),'c')
+        text(cv,word_,'playfair-display-500i',fit(word_,'playfair-display-500i',112,w-230),w/2,h-128,fill(col,.95),'c')
         for sx in (-1,1): x=w/2+sx*(w/2-104); [cv.drawCircle(x,h-104,r_,stroke(col,1.4,.8)) for r_ in (9,15)]
     t.draw(f,t.A); return t
 def calendar_base(t,body='#0D3B2F'):

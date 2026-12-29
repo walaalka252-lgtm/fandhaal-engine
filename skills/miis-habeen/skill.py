@@ -135,7 +135,7 @@ def raadi(D,p):
 @pic('a direction, a goal, which way to take, a decision, leadership','a brass compass turns to a word on paper',word=('hadaf',12),others=([],(12,0,3)),half=(700, 860),wide=(1250, 700),group='raadin',snd=(('word','click-latch-soft',.55,-6.),))
 def jiheeye(D,p):
     L=D.L; X,Y=D.loc(0,-120 if D.tall else 0); t1=max(p.t0+1.5,p.T('word',.5)); C=compass(900,x=X,y=Y,col=L.metal); n=C.needle; D.add(C); W_=[p.o['word']]+list(p.o['others']); al=[-62,118,28,208] if D.tall else [-24,156,24,204]; R=(760,690) if D.tall else (1010,500); I=[]; ts_=[]
-    for i,q in enumerate(W_): a=math.radians(al[i]); w_=max(420,min(660,200+58*len(q))); T=tag(w_,230,L.paper if i else cmix(L.paper,L.a,.0),x=X+R[0]*math.cos(a)*(.62 if D.tall else 1.),y=Y+R[1]*math.sin(a),rot=(D.r.rand()-.5)*10); D.add(T); A=D.write(T,q,150,152,124,min(t1-.25,p.t0+1.5) if i==0 else p.t0+.8+.35*i,w_-205,col=L.ink); Page(T,A); ts_.append((T,A))
+    for i,q in enumerate(W_): a=math.radians(al[i]); w_=max(420,min(560 if D.tall and i>1 else 660,200+58*len(q))); T=tag(w_,230,L.paper if i else cmix(L.paper,L.a,.0),x=X+R[0]*math.cos(a)*((.54 if i>1 else .62) if D.tall else 1.),y=Y+R[1]*math.sin(a),rot=(D.r.rand()-.5)*10); D.add(T); A=D.write(T,q,150,152,124,min(t1-.25,p.t0+1.5) if i==0 else p.t0+.8+.35*i,w_-205,col=L.ink); Page(T,A); ts_.append((T,A))
     [D.pen(T,[A],away=((215,300,150),(900,380,330))) for T,A in ts_[:1]]; up0=n.up
     def turn(t): tg=math.degrees(math.atan2(ts_[0][0].y-Y,ts_[0][0].x-X)); k=t-t1; g=tg+(-250 if k<0 else 0); s_=1-math.exp(-max(0,k)*2.6)*math.cos(max(0,k)*7.5); n.x,n.y=X,Y; n.rot=(tg-235+14*math.sin(t*2.1)) if k<=0 else tg-235*(1-s_)*1.0
     n.up=turn; D.add(n); D.view(0,0,-120 if D.tall else 0,1230 if D.tall else 2350,1500 if D.tall else 1250,tilt=14); D.decor(*(((560,980),) if D.tall else ((-1300,-560),(1290,570))))
@@ -163,7 +163,7 @@ def khariidad(D,p):
             for up in (-46,-190,155,275,20): bx=(u+60 if sd>0 else u-60-w_,v+up-z*.62,w_,z*.85); hit=sum(max(0,min(bx[0]+bx[2],q[0]+q[2])-max(bx[0],q[0]))*max(0,min(bx[1]+bx[3],q[1]+q[3])-max(bx[1],q[1])) for q in boxes+[(C.xy(q[1],q[2])[0]-60,C.xy(q[1],q[2])[1]-60,120,120) for q in Q]); out=max(0,60-bx[0])+max(0,bx[0]+bx[2]-w+60); c.append((hit+out*900+abs(up+46)*8+(300 if sd<0 else 0),sd,up,bx))
         _,sd,up,bx=min(c); boxes.append(bx); LB=(LB if i else [])+[bx]; I.append(D.write(t_,n,bx[0],v+up,z,t+.10,640,wd=13.,col='#2A1F14'))
     for i in range(len(pt)-1): a,b=np.array(pt[i]),np.array(pt[i+1]); d=b-a; n_=np.array([-d[1],d[0]])*.13; th=Thread([a,(a+b)/2+n_*(1 if d[0]>0 else -1),b],T[i]+.35,max(.7,min(1.6,T[i+1]-T[i]-.25)),r=8.,col='#A62A1C'); D.add(th.t)
-    if p.o['label']: I.append(D.write(t_,p.o['label'],w/2,h*.115,150,max(p.t0+1.,T[0]-.2),w-420,align='c',col=ink))
+    if p.o['label']: I.append(D.write(t_,p.o['label'],w/2,h*.115,150,max(p.t0+1.,T[0]-.2),1060 if D.tall else w-420,align='c',col=ink))
     Page(t_,*I); D.pen(t_,I); D.view(0,0,-60,1430 if D.tall else 2050,1560 if D.tall else 1240,tilt=12)
     if len(Q)>1 and T[-1]-T[0]>1.6: q=[(u-50,v-50,100,100) for u,v in uv[-2:]]+LB[-2:]; a0,a1=min(z[0] for z in q),max(z[0]+z[2] for z in q); b0,b1=min(z[1] for z in q),max(z[1]+z[3] for z in q); e=t_.at((a0+a1)/2,(b0+b1)/2); D.view(T[-1]-.9,e[0]-D.X,e[1]-D.Y-40,max(1120 if D.tall else 1650,a1-a0+190),max(1150 if D.tall else 950,b1-b0+240),tilt=15)
     D.decor(*(((-880,1150),(900,-1250)) if D.tall else ((-1500,760),(1500,-820))))
@@ -257,7 +257,7 @@ def naqshad(D,p):
     else:
         ww,hh=(1130,1050) if D.tall else (1500,820); x0,y0=cx-ww/2,cy-hh/2; T_=22
         S_=[[bx(x0,y0,ww,hh),bx(x0+T_,y0+T_,ww-2*T_,hh-2*T_)],[sg((x0+ww*.42,y0),(x0+ww*.42,y0+hh*.58)),sg((x0,y0+hh*.58),(x0+ww*.30,y0+hh*.58)),sg((x0+ww*.42,y0+hh*.58),(x0+ww,y0+hh*.58)),sg((x0+ww*.70,y0+hh*.58),(x0+ww*.70,y0+hh))],[np.c_[x0+ww*.30+ww*.12*np.sin(np.linspace(0,1.57,18)),y0+hh*.58+ww*.12*(1-np.cos(np.linspace(0,1.57,18)))-0],np.c_[x0+ww*.52+ww*.11*np.cos(np.linspace(0,1.57,18)),y0+hh-ww*.11*np.sin(np.linspace(0,1.57,18))]],[bx(x0+ww*.06,y0+hh*.08,ww*.16,hh*.20),bx(x0+ww*.50,y0+hh*.10,ww*.30,hh*.14),bx(x0+ww*.86,y0+hh*.70,ww*.08,hh*.18)]+[sg((x0+ww*(.45+.03*i),y0+hh*.62),(x0+ww*(.45+.03*i),y0+hh*.78)) for i in range(8)],[sg((x0,y0-70),(x0+ww,y0-70)),sg((x0,y0-90),(x0,y0-50)),sg((x0+ww,y0-90),(x0+ww,y0-50)),sg((x0-70,y0),(x0-70,y0+hh))]]; at=[(x0+ww*.04,y0+hh*.47),(x0+ww*.47,y0+hh*.45),(x0+ww*.04,y0+hh*.84),(x0+ww*.73,y0+hh*.95)]
-    J=[Ink(B,q,t0+du*(.0,.28,.5,.62,.8)[i],du*(.5,.4,.35,.4,.25)[i],w=(8.,7.,5.5,4.6,4.)[i],col=wh,nib=.85,wet=0,gap=.03) for i,q in enumerate(S_)]; V=p.o['parts']; T=p.Ts('parts',.30,.80) if V else []; W_=[D.write(B,q,*at[i],150,max(t,t0+.5),w*.36,col=wh,wd=13.) for i,(q,t) in enumerate(zip(V,T))]; Page(B,*J,*W_); W_ and D.pen(B,W_); D.add(B)
+    J=[Ink(B,q,t0+du*(.0,.28,.5,.62,.8)[i],du*(.5,.4,.35,.4,.25)[i],w=(8.,7.,5.5,4.6,4.)[i],col=wh,nib=.85,wet=0,gap=.03) for i,q in enumerate(S_)]; V=p.o['parts']; T=p.Ts('parts',.30,.80) if V else []; mw=[w*.30]*4 if p.o['kind']=='markab' else [ww*.345,ww*.47,ww*.37,ww*(.24 if D.tall else .31)]; W_=[D.write(B,q,*at[i],150,max(t,t0+.5),mw[i],col=wh,wd=13.) for i,(q,t) in enumerate(zip(V,T))]; Page(B,*J,*W_); W_ and D.pen(B,W_); D.add(B)
     for u,v in ((60,70),(w-60,60),(70,h-60),(w-65,h-65)): q=turned(150,[(0,46),(30,46),(44,40),(66,34),(72,20)],1.8,GOLD,.2,1.); q.x,q.y=B.at(u,v); D.add(q)
     D.view(0,0,-90 if D.tall else -30,1420 if D.tall else 2100,1560 if D.tall else 1230,tilt=12); D.decor(*(((-1050,1180),(1050,-1180)) if D.tall else ((-1430,640),(1430,-640))))
 def F_blue(D): return '#1D4A86' if not D.F.two else cmix(tint_('#1D4A86',D.F.two[0],.85),'#1D4A86',.25)
@@ -302,7 +302,7 @@ def isaga(D,p):
     D.tick(f)
     plate_light(D,p,0,y0,900)
     if p.o['role']: N=sheet(860,220,L.paper,x=40,y=y0+290,rot=2.,q=1.6,seed=91,age=.5,wave=2.6); N.z=2.; D.add(N); A=D.write(N,p.o['role'],430,142,122,max(p.T('role',.55),t0+.5),780,align='c'); Page(N,A); D.pen(N,[A],away=PENAWAY)
-    c=Cam(0,560,.72,10,-1.5) if D.tall else Cam(0,300,.64,9,-1.); S.zoom=lambda t:smooth((t-p.t0-.3)/.8)*(1-smooth((t-p.end+.3)/.8)); S.near_=(1.10,.40); D.legs.append((D.leave,2.0,c)); D.first=False; D.ys['isaga']=1215. if D.tall else 650.
+    c=Cam(0,560,.72,10,-1.5) if D.tall else Cam(0,352,.572,9,-1.) if p.o['role'] else Cam(0,300,.64,9,-1.); S.zoom=lambda t:smooth((t-p.t0-.3)/.8)*(1-smooth((t-p.end+.3)/.8)); S.near_=(1.10,.40); D.legs.append((D.leave,2.0,c)); D.first=False; D.ys['isaga']=1215. if D.tall else 608. if p.o['role'] else 650.
 @pic('call to action: follow, like, comment, share, write to me','he in the frame, under it plates of enamel and brass that go down on the word',him=True,group='isaga',snd=(('buttons','click-tap-medium',.18,-2.),),buttons=(['FOLLOW'],(12,1,3)))
 def raac(D,p):
     L=D.L; S=D.S; B_=p.o['buttons']; T=p.Ts('buttons',.35,.8); n=len(B_)

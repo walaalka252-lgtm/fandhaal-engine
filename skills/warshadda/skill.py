@@ -66,7 +66,7 @@ def machine(S):
             v=clamp((u-2.62)/.34); y=1.99+ly*.021; return (mix(-.19,px,v),mix(2.20,y,v*v)+.05*math.sin(v*math.pi),mix(.250,pz,v)),(mix(0,-90+ax,v),0 if v<1 else 0,az*v),1.
         M.put(cm_,brass,move=mv)
     # LACAG on top, with its lamps
-    n=Sword(S,SL['top'],h=min(.255,.255*1.45/max(.2,tw(SL['top'],BIG,100.)*.255/70.)),font=BIG,depth=.075,skin=gold('#F2B94C'),how='still'); ride(n,M,(.10,3.325,.02))
+    n=Sword(S,SL['top'],h=min(.255,.255*.90/max(.2,(tw(SL['top'],BIG,100.)+3*len(SL['top']))*.255/70.)),font=BIG,depth=.075,skin=gold('#F2B94C'),how='still'); ride(n,M,(max(.10,-.27+n.w/2),3.325,.02))
     for j,q in enumerate(n.L): q.mv=(lambda f,j=j:lambda t:(lambda p:(p[0],p[1],p[2]))(f(t)))(q.mv)
     for i in range(17): x=-.80+i*.10; b=M.put(ballm(.0165,12),glow('#FFC765',2.6),(x,3.268+.03,.222),shadow=False); S.ticks.append(lit(b,lambda t,i=i:(0. if t<14 else go(t)*(.55+.45*math.sin(t*3.4-i*.55))),.10))
     M.put(merge(*[(lathe([(1e-4,0),(.022,0),(.020,.012),(1e-4,.014)],14).moved(rot=(90,0,0)),(-.80+i*.10,3.298,.203)) for i in range(17)]),brass)
@@ -277,7 +277,7 @@ def isaga(D,p):
     V=p.o['words']; n=len(V); T=p.Ts('words',.10,.75); h=.40; y1=2.36 if D.tall else 2.94; y0=y1-n*(h+.08)-.08; board_(D,1.80,y0,y1); D.ys['isaga']=1085. if D.tall else 1002.; [label(D,q.upper(),0,y1-.08-h/2-i*(h+.08),1.60,h*.86,t,bg=(GRN,ORA,INK)[i]) for i,(q,t) in enumerate(zip(V,T))]; D.look(2.4,1.05)
 @pic('call to action: follow, like, comment, share, subscribe, write to me','he on the wall, under him large enamel buttons that are pressed on the word and light up',him=True,group='isaga',snd=(('buttons','click-tap-medium',.10,-2.),),buttons=(['FOLLOW'],(12,1,3)))
 def raac(D,p):
-    V=p.o['buttons']; n=len(V); T=p.Ts('buttons',.35,.8); h=.42; y1=2.36 if D.tall else 2.80; y0=y1-n*(h+.10)-.10; board_(D,1.80,y0,y1,'#E9D9C2'); f='big-shoulders-display-800'
+    V=p.o['buttons']; n=len(V); T=p.Ts('buttons',.35,.8); h=.42; y1=2.36 if D.tall else 2.80; y0=y1-n*(h+.10)-.10; D.ys.update({'raac':1085.} if D.tall and n>2 else {}); board_(D,1.80,y0,y1,'#E9D9C2'); f='big-shoulders-display-800'
     for i,(q,t) in enumerate(zip(V,T)):
         y=y1-.10-h/2-i*(h+.10); w_=1.56; c=(ORA,GRN,AMB)[i]; pr=lambda t_,t=t:math.sin(math.pi*clamp((t_-t)/.40)); N=D.M.nest(move=lambda t_,y=y,pr=pr:((D.ox,y,Z+.05-.045*pr(t_)),(0,0,0),1.)); N.put(S_:=D.S and _pill(w_,h*.86,.09),paint(c,.22,.6)); z=fit(q.upper(),BIG,h*70,w_*100-40,.05); im=np.ascontiguousarray(printed(w_*92,h*80,lambda cv,q=q,z=z:cv.drawPath(tpath(q.upper(),BIG,z,w_*46,h*40+z*.36,'c',.05),fill('#FFF8EA')),9.)); k=N.put(card(w_*.92,h*.80),Skin(img=im,cut=True,rough=.3,emit=1.),(0,0,.0935),shadow=False); D.S.ticks.append(lit(k,lambda t_,t=t:.35+.65*P(t_,t+.12,.25),.1)); N.lamp((0,0,.5),'#FFE2B0',lambda t_,t=t:.5*P(t_,t+.12,.3),1.)
     D.look(2.4,1.05)
