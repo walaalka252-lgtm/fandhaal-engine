@@ -283,9 +283,9 @@ def qarsoon(B,p):
     return paint
 @pic('inside something that is going wrong, damage, it fills up, slowly it gets worse, nobody notices','an old steamer cut open: lit cabins, boilers, cargo; on the word water comes in and fills one room after another',least=4.0,group='dhacdo',snd=lambda S,p,e,F:S.air(e.get('word',p.t0+1.4),min(p.end,e.get('word',p.t0+1.4)+3.),db=-9.),word=('biyaha',14),kicker=('dhaawaca',20))
 def jarjar(B,p):
-    W,H,C=B.W,B.H,B.T; yh=int(H*(.46 if B.tall else .52)); sk,se=night_sea(B,yh,'jarjar',emb=.12); t1=max(p.t0+1.0,p.T('word',.35)); L=max(2.6,p.end-t1+.4)
+    W,H,C=B.W,B.H,B.T; yh=int(H*(.46 if B.tall else .55)); sk,se=night_sea(B,yh,'jarjar',emb=.12); t1=max(p.t0+1.0,p.T('word',.35)); L=max(2.6,p.end-t1+.4)
     def paint(t):
-        a,cv=sk.draw(t); u=t-p.t0; cv.drawRect(skia.Rect.MakeLTRB(0,yh,W,H),skia.Paint(Shader=lin((0,yh),(0,H),['#2E57B0','#142C66','#081433','#030815'],[0,.22,.6,1]))); s_=(W/1080.)*(1.0 if B.tall else .80); cv.save(); cv.translate(0 if B.tall else W*.18,yh-430*s_); cv.scale(s_,s_); O.cut.cut_scene(cv,(t-t1+.1)/L if t>t1-.1 else 0.,t,P(t,t1-.7,.9),P(t,p.t0,p.end-p.t0+1.4,SOFT)); cv.restore(); r=R_(3)
+        a,cv=sk.draw(t); u=t-p.t0; cv.drawRect(skia.Rect.MakeLTRB(0,yh,W,H),skia.Paint(Shader=lin((0,yh),(0,H),['#2E57B0','#142C66','#081433','#030815'],[0,.22,.6,1]))); s_=(W/1080.)*(1.0 if B.tall else .68); cv.save(); cv.translate(0 if B.tall else W*.24,yh-430*s_); cv.scale(s_,s_); O.cut.cut_scene(cv,(t-t1+.1)/L if t>t1-.1 else 0.,t,P(t,t1-.7,.9),P(t,p.t0,p.end-p.t0+1.4,SOFT)); cv.restore(); r=R_(3)
         for i in range(70): x,y,m=r.rand()*W,yh+40+r.rand()*(H-yh-40),r.rand(); cv.drawCircle(x+6*math.sin(t*.5+i),(y-t*6*(.4+m)-yh)%(H-yh)+yh,.8+1.8*m,fill('#CFE0FF',.10+.25*m))
         cv.flush(); S=B.sheet(); y=H*(.735 if B.tall else .885); p.o['kicker'] and B.lab(S,p.o['kicker'],W/2 if B.tall else W*.06,y-(156 if B.tall else 128),t,max(p.t0+.3,t1-.8),34,'c' if B.tall else 'l'); B.big(S,p.o['word'],W/2 if B.tall else W*.06,y,180 if B.tall else 150,t,t1,W*.84,'c' if B.tall else 'l'); return over(B,S,np.ascontiguousarray(a),.35,.35)
     return paint
@@ -335,13 +335,13 @@ def saacad(B,p):
 def taariikho(B,p):
     W,H,C=B.W,B.H,B.T; V=[(q.split('|')+[''])[:2] for q in p.o['events']]; n=len(V); T=p.Ts('events',.08,.76)
     if B.tall: X=[W*.17]*n; Y=[H*(.235+(.50 if n>2 else .34)*i/max(1,n-1)) for i in range(n)]
-    else: X=[W*(.13+.74*i/max(1,n-1)) if n>1 else W*.5 for i in range(n)]; Y=[H*.60]*n
+    else: X=[W*(i+.5)/n for i in range(n)]; Y=[H*.58]*n
     def paint(t):
         S=B.sheet(); cv,lt=S.cv,S.lt; _stars(B,S,t,150,.9,7,.6); u=t-p.t0; m=interp(t,[p.t0]+T,[0.]+[ (i+.0)/max(1,n-1) if n>1 else 1. for i in range(n)]); A,Z=(X[0],Y[0]),(X[-1],Y[-1]); cv.save(); lt.save(); [c.translate(0,-u*5) if B.tall else c.translate(-u*6,0) for c in (cv,lt)]; a0=(A[0],-60) if B.tall else (-60,A[1]); z0=(Z[0],H+60) if B.tall else (W+60,Z[1]); cv.drawLine(*a0,*z0,stroke('#5E86D0',2.,.45)); hx,hy=mix(A[0],Z[0],m),mix(A[1],Z[1],m); cv.drawLine(*a0,hx,hy,stroke(C.warm,4.,.95)); lt.drawLine(*a0,hx,hy,stroke(C.warm,6.,.38)); lt.drawCircle(hx,hy,9,fill('#FFF0D6',.9))
         for i,((yr,ev),x,y,t_) in enumerate(zip(V,X,Y,T)):
             e=P(t,t_-.12,.6,ENTER); cv.drawCircle(x,y,15,fill('#0A1836')); cv.drawCircle(x,y,15,stroke(cmixs('#5E86D0',C.warm,e),3.4)); e>0 and (cv.drawCircle(x,y,8*e,fill(C.warm)),lt.drawCircle(x,y,64,skia.Paint(Shader=rad((x,y),64,[(C.warm,.62*e),(C.warm,0.)]))))
             if B.tall: B.big(S,yr,x+74,y+44,140 if n<4 else 118,t,t_-.05,W*.66,'l'); ev and wraps(S,ev,CAP2,46,x+78,y+112 if n<4 else y+100,W*.68,t,t_+.18,'l')
-            else: w_=W*.74/max(1,n-1)-40 if n>1 else W*.7; w_=min(w_,560); B.big(S,yr,x,y-62,140 if n<4 else 112,t,t_-.05,w_,'c'); ev and wraps(S,ev,CAP2,40,x,y+84,w_,t,t_+.18,'c')
+            else: w_=min(W/n-70,620); B.big(S,yr,x,y-62,140 if n<4 else 112,t,t_-.05,w_,'c'); ev and wraps(S,ev,CAP2,40,x,y+84,w_,t,t_+.18,'c')
         cv.restore(); lt.restore(); p.o['kicker'] and B.lab(S,p.o['kicker'],W*.17+74 if B.tall else W/2,H*(.115 if B.tall else .20),t,p.t0+.3,34,'l' if B.tall else 'c'); return B.out(S,B.bg((.30 if B.tall else .5,.45),1.1 if B.tall else .8),.5,.45)
     return paint
 CAP2='hanken-grotesk-500'
