@@ -144,7 +144,7 @@ def safar(B,p):
     return paint
 
 # ================================================================ papers
-@pic('a person, his name, who he was, a ticket, a permit, a letter, a document; where and when','an old printed paper turns into the light over a dark sea chart: his name, his country and the year are written on it by hand, a stamp comes down',least=3.0,group='qoraal',snd=(('name','writing-pen-write',.0,-5.),('stamp','foley-stone-touch',.0,-5.)),name=('Cabdi Xasan',22),head=('WARQADDA SAFARKA',26),title=('SAFAR',12),labels=(['magaca','dalka','sanadka'],(16,3,3)),values=(['Soomaaliya','1960'],(16,2,2)),stamp=('LA AQBALAY',12),ship=('maya',4))
+@pic('a person, his name, who he was, a ticket, a permit, a letter, a document; where and when','an old printed paper turns into the light over a dark sea chart: his name, his country and the year are written on it by hand, a stamp comes down',least=3.0,group='qoraal',snd=(('name','writing-pen-write',.0,-5.),('stamp','stone-touch',.0,-5.)),name=('Cabdi Xasan',22),head=('WARQADDA SAFARKA',26),title=('SAFAR',12),labels=(['magaca','dalka','sanadka'],(16,3,3)),values=(['Soomaaliya','1960'],(16,2,2)),stamp=('LA AQBALAY',12),ship=('maya',4))
 def tigidh(B,p):
     ready(B); W,H=B.W,B.H; T=O.ticket; o=dict(head=p.o['head'],name=p.o['title'],labels=p.o['labels'],stub='LAMBAR',sub='%s · %04d'%(p.o['title'],1000+B.F.sd%8999),ship=str(p.o['ship']).lower() not in('maya','no','')); im,shp=T.base(o); lay_=chart_(B,'Soomaaliya' if not o['ship'] else 'London',26.); tn=p.T('name',.20); t2=p.T('values',.52); ts=max(t2+.7,p.T('stamp',.72)); s0=(.90 if B.tall else .66); INK='#16264A'
     def paint(t):
@@ -187,7 +187,7 @@ def khariidad(B,p):
         elif p.o['line']: dark_foot(cv,B,H*.3,.8); B.slant(S,p.o['line'],W/2,H*(.80 if B.tall else .88),84,t,p.T('line',.7),W*.84)
         return over(B,S,a,.5,.45)
     return paint
-@pic('what somebody said or wrote, a message, a telegram, a letter, a quotation, a witness','an old telegram lies in the lamp light; its words are typed letter by letter, a name stands below',least=3.0,group='qoraal',snd=lambda S,p,e,F:S.row('click-tick-crisp',[p.t0+.7+i*.115 for i in range(int(clamp((p.end-p.t0-1.6)/.115,6,26)))],db=-13.,cut=.5) if hasattr(S,'row') else None,text=('Waan nabad galnay. Markabku wuu degay.',120),name=('',26),head=('TELEGARAAM',18),date=('',20))
+@pic('what somebody said or wrote, a message, a telegram, a letter, a quotation, a witness','an old telegram lies in the lamp light; its words are typed letter by letter, a name stands below',least=3.0,group='qoraal',snd=lambda S,p,e,F:S.row('click-mouse-soft',[p.t0+.7+i*.115 for i in range(int(clamp((p.end-p.t0-1.6)/.115,6,26)))],db=-13.,cut=.5) if hasattr(S,'row') else None,text=('Waan nabad galnay. Markabku wuu degay.',120),name=('',26),head=('TELEGARAAM',18),date=('',20))
 def telegaraam(B,p):
     ready(B); W,H=B.W,B.H; w,h=(900,1010) if B.tall else (1180,700); q=2; a_=np.zeros((h*q,w*q,4),np.uint8); sf,cv=canvas_(a_); cv.scale(q,q); pa=O.ticket.paper(w,h,seed=5); sh=skia.Path(); r=R_(4); pt=[(x,3+5*r.rand()) for x in np.linspace(0,w,46)]+[(w-3*r.rand(),y) for y in np.linspace(8,h-8,30)]+[(x,h-3-3*r.rand()) for x in np.linspace(w,0,46)]+[(3*r.rand(),y) for y in np.linspace(h-8,8,30)]; sh=poly(pt,True); cv.save(); cv.clipPath(sh,True); cv.drawImageRect(skia.Image.fromarray(np.ascontiguousarray(pa if pa.shape[2]==4 else bgra_(pa)),colorType=skia.kBGRA_8888_ColorType),skia.Rect.MakeWH(w,h),skia.SamplingOptions(skia.CubicResampler.Mitchell())); IK='#1A2744'; hd=p.o['head'].upper(); cv.drawPath(tpath(hd,'bodoni-moda-700-normal',fit(hd,'bodoni-moda-700-normal',84,w*.62,.06),w/2,128,'c',.06),fill(IK)); [cv.drawLine(60,y,w-60,y,stroke(IK,t_,.85)) for y,t_ in ((154,3.2),(162,1.),(218,1.))]
     lb=lambda s,x,y,al:cv.drawPath(tpath(s.upper(),CAP,19,x,y,al,.22),fill(IK,.8)); lb('Lambar %d'%(100+B.F.sd%899),66,198,'l'); lb(p.o['date'] or 'Degdeg',w-66,198,'r'); n=max(3,int((h-330)/92)); [cv.drawLine(60,218+92*(i+1),w-60,218+92*(i+1),stroke(IK,1.1,.40,PathEffect=skia.DashPathEffect.Make([2,5],0))) for i in range(n)]; cv.restore(); sf.flushAndSubmit(); im=skia.Image.fromarray(np.ascontiguousarray(a_),colorType=skia.kBGRA_8888_ColorType,alphaType=skia.kPremul_AlphaType); f='courier-prime-700'; tx=p.o['text']; z=56.
@@ -302,7 +302,7 @@ def doonyo(B,p):
         cv.save(); cv.translate(X,by-900); cv.rotate(.14*math.sin(t*.85)); cv.translate(-X,-(by-900)); BT.lifeboat(cv,X,by,Lb,.35+.65*P(t,t1-.12,.8,SOFT),.30+.70*P(t,t1+.3,.7,SOFT),1.0,0,t); cv.restore(); s.flushAndSubmit(); S=B.sheet(); dark_foot(S.cv,B,H*(.46 if B.tall else .42),.92); y=H*(.755 if B.tall else .84); p.o['kicker'] and B.lab(S,p.o['kicker'],W/2,y-150,t,p.t0+.6,32,'c'); B.big(S,p.o['word'],W/2,y,150 if B.tall else 130,t,t1,W*.86); p.o['line'] and B.slant(S,p.o['line'],W/2,y+(124 if B.tall else 104),116 if B.tall else 92,t,p.T('line',.6),W*.86); return over(B,S,a,.35,.3)
     return paint
 # ================================================================ numbers and time
-@pic('how many people, the dead and the saved, one part of all, a share, statistics','a field of small lights, one for each; on the word a part of them goes out (or lights up), the number stands large above',least=3.0,group='tiro',snd=(('number','foley-stone-touch',.0,-7.),),number=('1500',9),of=('2200',9),word=('qof ayaa dhimatay',30),kicker=('',22),way=('dam',4))
+@pic('how many people, the dead and the saved, one part of all, a share, statistics','a field of small lights, one for each; on the word a part of them goes out (or lights up), the number stands large above',least=3.0,group='tiro',snd=(('number','stone-touch',.0,-7.),),number=('1500',9),of=('2200',9),word=('qof ayaa dhimatay',30),kicker=('',22),way=('dam',4))
 def tirada(B,p):
     W,H,C=B.W,B.H,B.T; g=lambda s:float(re.sub(r'[^\d.]','',str(s)) or 0); a_,b_=g(p.o['number']),max(1.,g(p.o['of']) or g(p.o['number'])); part=clamp(a_/b_); N=int(clamp(b_,60,1500 if B.tall else 1800)); cols=30 if B.tall else 60; rows=int(math.ceil(N/cols)); gx=(W*.84)/(cols-1); gy=min(gx,H*(.40 if B.tall else .40)/max(1,rows-1)); x0=W*.08; y0=H*(.46 if B.tall else .47); r=R_(3); X=np.array([(x0+(i%cols)*gx,y0+(i//cols)*gy) for i in range(N)]); o=r.permutation(N); rk=np.empty(N); rk[o]=np.arange(N)/N; t1=p.T('number',.30); lit=str(p.o['way']).lower()!='shid'; ph=r.rand(N)*6.28
     def paint(t):
@@ -360,7 +360,7 @@ def wraps(S,txt,f,z,x,y,w,t,t0,al,col='#D6E2FA',lh=1.18):
         k=P(t,t0+i*.14,.6,ENTER)
         if k>0: S.cv.drawPath(tpath(q,f,min(z,fit(q,f,z,w)),x,y+i*z*lh+(1-k)*14,al),fill(col,k))
     return len(L)
-@pic('the person of the story, a witness, a hero, a lonely decision, who it was','somebody stands at the rail of a ship against the moon and the shining sea; the name in large letters',least=2.8,group='qof',snd=(('name','foley-stone-touch',.05,-9.),),name=('Cabdi',18),role=('',30),who=('nin',5))
+@pic('the person of the story, a witness, a hero, a lonely decision, who it was','somebody stands at the rail of a ship against the moon and the shining sea; the name in large letters',least=2.8,group='qof',snd=(('name','stone-touch',.05,-9.),),name=('Cabdi',18),role=('',30),who=('nin',5))
 def qof(B,p):
     W,H,C=B.W,B.H,B.T; yh=int(H*(.55 if B.tall else .62)); sk,se=night_sea(B,yh,'qof',emb=0.,wind=4.); t1=p.T('name',.35); w=str(p.o['who']).lower(); nm={'nin':'m1','oday':'m3','naag':'w1','gabadh':'w0','wiil':'k0','inan':'k1'}.get(w,'m1'); mx,my,R=(W*.60,H*.335,W*.27) if B.tall else (W*.70,H*.36,H*.24); px=W*(.52 if B.tall else .665); hgt=H*(.36 if B.tall else .56)
     def paint(t):
@@ -381,7 +381,7 @@ def deepwall(B,cx,cy,R,key):
         for x in range(int(cx%310)-155,W+310,310): cv.drawLine(x,0,x,H,stroke('#7FA4EC',1.4,.12)); [cv.drawCircle(x+12,y,2.2,fill('#8FB2F2',.18)) for y in range(10,H,20)]
         cv.drawCircle(cx,cy,R*2.1,skia.Paint(Shader=rad((cx,cy),R*2.1,[('#5F8CF0',.50),('#3B66D0',.16),('#3B66D0',0.)],[.42,.66,1]),BlendMode=skia.BlendMode.kPlus)); sf.flushAndSubmit(); _Z[key]=a[...,:3].copy()
     return _Z[key]
-@pic('the speaker says something himself: what he found, a question to those who watch, who he is','he goes on speaking in a round window of steel in the side of a ship at night, large words below',him=True,least=2.4,group='isaga',snd=(('word','foley-stone-touch',.0,-9.),),word=('',18),line=('',26))
+@pic('the speaker says something himself: what he found, a question to those who watch, who he is','he goes on speaking in a round window of steel in the side of a ship at night, large words below',him=True,least=2.4,group='isaga',snd=(('word','stone-touch',.0,-9.),),word=('',18),line=('',26))
 def isaga(B,p):
     ready(B); W,H,C=B.W,B.H,B.T; cx,cy,R=(W/2,H*.385,W*.36) if B.tall else (W*(.5 if not p.o['word'] else .30),H*.485,H*.335); im=deepwall(B,cx,cy,R,('wall',cx)); t1=p.T('word',.35)
     def paint(t):

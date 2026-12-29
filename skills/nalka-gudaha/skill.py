@@ -274,7 +274,7 @@ def fikrado(B,p):
             cv.save(); [cv.drawPath(tpath(q,FG,zf,x,y+(1-a)*18,'c'),fill('#021224',.6*a,MaskFilter=bmask(14))),cv.drawPath(tpath(q,FG,zf,x,y+(1-a)*18,'c'),fill(cmixs(C.glow,'#FFFFFF',.35+.65*hot),a*(.62+.38*hot)))]; lt.drawPath(tpath(q,FG,zf,x,y+(1-a)*18,'c'),fill(C.glow,.42*hot)); cv.restore()
         p.o['line'] and big_(cv,p.o['line'],HK,fit(p.o['line'],HK,60,W*.84),W/2 if B.tall else W*.05,H*(.10 if B.tall else .92),t,p.t0+.4,C.ink,'c' if B.tall else 'l',shade=.4); return B.out(S,B.bg((cx/W,(yb-z)/H),1.05 if B.tall else .72),.5,.55,1.05)
     return paint
-@pic('love, pain, a broken heart, healing, feelings, a heart that beats, mercy','a heart of fine threads of light beats; jab = it tears on the word, bogso = a torn heart closes again, garaac = it only beats',least=2.8,group='dareen',snd=lambda S,p,e,F:S.row('foley-stone-touch',[p.t0+.7+i*.98 for i in range(int(max(1,(p.end-p.t0-1.)/.98)))],db=-17.),word=('qalbi',14),line=('',26),way=('garaac',7))
+@pic('love, pain, a broken heart, healing, feelings, a heart that beats, mercy','a heart of fine threads of light beats; jab = it tears on the word, bogso = a torn heart closes again, garaac = it only beats',least=2.8,group='dareen',snd=lambda S,p,e,F:S.row('foley-fabric-touch',[p.t0+.7+i*.98 for i in range(int(max(1,(p.end-p.t0-1.)/.98)))],db=-11.),word=('qalbi',14),line=('',26),way=('garaac',7))
 def qalbi(B,p):
     W,H,C=B.W,B.H,B.T; t1=min(p.T('word',.40),p.end-1.4); way=str(p.o['way']).lower()[:3]; cx,cy,R=(W*.5,H*.505,W*.355) if B.tall else (W*.70,H*.49,H*.36); a=np.linspace(0,2*np.pi,220); hx_,hy_=16*np.sin(a)**3/16.5,-(13*np.cos(a)-5*np.cos(2*a)-2*np.cos(3*a)-np.cos(4*a))/16.5; r=R_(4); zz=[(0.,-.80),(.10,-.52),(-.09,-.28),(.12,-.02),(-.07,.24),(.08,.50),(0.,.98)]
     def paint(t):
@@ -315,7 +315,7 @@ def neefso(B,p):
         if a>0: cv.saveLayerAlpha(None,int(255*a)); lt.saveLayerAlpha(None,int(255*a)); B.script(S,p.o['first'],xw,y,z,t,ta,.95,mw_,al); cv.restore(); lt.restore()
         B.script(S,p.o['then'],xw,y,z,t,tb-.05,1.0,mw_,al); p.o['line'] and big_(cv,p.o['line'],HK,fit(p.o['line'],HK,62,W*.84 if B.tall else mw_),xw,H*(.815 if B.tall else .68),t,p.T('line',.4),C.ink,al,shade=.4); return B.out(S,B.bg((cx/W,cy/H),1.0 if B.tall else .7),.5,.6)
     return paint
-@pic('a burden, worry you carry, tiredness, guilt; and to let go of it','somebody walks bent under a great red knot of threads; on the second word it falls from the back and he stands up straight',least=3.0,group='dareen',snd=lambda S,p,e,F:S('foley-stone-touch',e['free']+.35,db=-5.) if 'free' in e else None,load=('walwal',14),free=('iska dhig',14))
+@pic('a burden, worry you carry, tiredness, guilt; and to let go of it','somebody walks bent under a great red knot of threads; on the second word it falls from the back and he stands up straight',least=3.0,group='dareen',snd=lambda S,p,e,F:S('stone-touch',e['free']+.35,db=-5.) if 'free' in e else None,load=('walwal',14),free=('iska dhig',14))
 def culays(B,p):
     W,H,C=B.W,B.H,B.T; ta=p.T('load',.15); two=bool(p.o['free']); tb=max(ta+1.1,p.T('free',.62)) if two else 1e9; fy=H*(.735 if B.tall else .85); hm=H*(.255 if B.tall else .47); R=hm*.42; x0=W*(.56 if B.tall else .66); L=p.end-p.t0+1.
     def paint(t):

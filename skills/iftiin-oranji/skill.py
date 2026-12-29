@@ -155,7 +155,7 @@ def waqti(B,p):
             q=(t*(.45+.5*b)+a_)%1; tt=t-q/(.45+.5*b); u2=clamp((tt-p.t0-.4)/L); v=e*(1-.72*SOFT(u2))*2*math.pi-math.pi/2; x=cx+R*1.09*math.cos(v)+(c-.5)*150*q; y=cy+R*1.09*math.sin(v)+(d*90-20)*q+190*q*q; lt.drawCircle(x,y,3.6*(1-q)+.6,fill('#FFCF8E',.85*(1-q)*(tt>p.t0+.3)))
         tm=p.o['time']; z=fit(tm,UB,300 if B.tall else 260,R*1.55); B.big(S,tm,cx,cy+z*(.36 if not p.o['word'] else .22),z,t,t1,R*1.6,grad=('#FFF6E6',C.glow)); p.o['word'] and B.lab(S,p.o['word'],cx,cy+z*.22+92,t,t1+.2,42,'c',None,R*1.5); p.o['kicker'] and B.lab(S,p.o['kicker'],cx,cy-R*1.09-70,t,p.t0+.4,38,'c'); p.o['line'] and B.big(S,p.o['line'],cx,cy+R*1.09+(210 if B.tall else 130),104 if B.tall else 80,t,p.T('line',.65),W*.86); return done(B,S,room(B,t,cy,1.,.5,seed=9,soft_=600.),.5,.6)
     return paint
-@pic('a strong number, per cent, money, a result, growth that is measured','a huge number runs up while a line of light climbs behind it; sparks rise',least=2.6,group='tiro',snd=(('number','foley-stone-touch',.0,-7.),),number=('80%',9),word=('ka mid ah dadka',26),kicker=('',22),line=('',24))
+@pic('a strong number, per cent, money, a result, growth that is measured','a huge number runs up while a line of light climbs behind it; sparks rise',least=2.6,group='tiro',snd=(('number','stone-touch',.0,-7.),),number=('80%',9),word=('ka mid ah dadka',26),kicker=('',22),line=('',24))
 def tiro(B,p):
     W,H,C=B.W,B.H,B.T; t1=p.T('number',.40); nb=str(p.o['number']); m=re.search(r'\d[\d,. ]*',nb); val=float(re.sub(r'[^\d.]','',m.group(0)).strip('.') or 0) if m else 0; dec=len(m.group(0).split('.')[1].strip()) if m and '.' in m.group(0) and len(m.group(0).split('.')[1].strip())<3 else 0; y=H*(.47 if B.tall else .52); z=fit(nb,UB,430 if B.tall else 380,W*.86); r=R_(6); sp=[(r.rand(),r.rand(),r.rand(),r.rand()) for _ in range(70)]; u=np.linspace(0,1,140); cu=.10+.75*u**1.7+.05*np.sin(u*9)+.03*np.sin(u*23)
     def paint(t):
@@ -210,7 +210,7 @@ def waddo(B,p):
             kz=cam.k/(z+2.); x,y=q(sx*(.95 if B.tall else 2.3),z); hh=1.05*kz; sz=.235*kz; wd=tw(s_,UB,sz)+sz*1.1; bx=clamp(x,wd/2+26,W-wd/2-26); hb=sz*1.75; cv.drawLine(bx,y,bx,y-hh,stroke('#3A1810',.055*kz,k)); cv.drawRRect(rr(bx-wd/2,y-hh-hb*.5,wd,hb,hb*.30),fill('#1A0906',.96*k)); cv.drawRRect(rr(bx-wd/2,y-hh-hb*.5,wd,hb,hb*.30),stroke(C.glow,max(2.,.022*kz),k)); lt.drawRRect(rr(bx-wd/2,y-hh-hb*.5,wd,hb,hb*.30),stroke(C.glow,max(3.,.03*kz),.5*k)); on_=P(t,t_-.1,.4,SOFT); cv.drawPath(tpath(s_,UB,sz,bx,y-hh+sz*.36+hb*0,'c'),fill(cmixs('#9A5A3A','#FFFFFF',on_),k))
         head_(B,S,p,t,t1,W/2,H*(.185 if B.tall else .21),176 if B.tall else 140); return done(B,S,room(B,t,hor,1.1,.5,seed=21),.5,.6)
     return paint
-@pic('effort, work, it is hard but you go on, patience, carrying something alone','somebody pushes a great glowing ball up a slope; it goes higher and higher, the light grows',least=2.8,group='jid',snd=lambda S,p,e,F:S('foley-stone-slide',p.t0+.5,db=-11.),word=('dadaal',14),line=('',24),kicker=('',22))
+@pic('effort, work, it is hard but you go on, patience, carrying something alone','somebody pushes a great glowing ball up a slope; it goes higher and higher, the light grows',least=2.8,group='jid',snd=lambda S,p,e,F:S('stone-slide',p.t0+.5,db=-11.),word=('dadaal',14),line=('',24),kicker=('',22))
 def dadaal(B,p):
     W,H,C=B.W,B.H,B.T; t1=p.T('word',.30); L=p.end-p.t0+.8; a0=(W*.02,H*(.80 if B.tall else .90)); a1=(W*1.02,H*(.50 if B.tall else .42)); d=math.hypot(a1[0]-a0[0],a1[1]-a0[1]); ux,uy=(a1[0]-a0[0])/d,(a1[1]-a0[1])/d; ang=math.degrees(math.atan2(uy,ux)); R=W*(.175 if B.tall else .098); hm=R*2.35
     def paint(t):
@@ -267,7 +267,7 @@ def albaab(B,p):
         head_(B,S,p,t,t1,W/2 if B.tall else W*.06,H*(.235 if B.tall else .46),210 if B.tall else 180,'c' if B.tall else 'l',W*(.86 if B.tall else .44)); return done(B,S,room(B,t,fy-dh*.4,.35+.75*o,cx/W,seed=35,soft_=400.),.5,.6)
     return paint
 # ================================================================ words
-@pic('one strong word, a command, a promise to oneself, the point of it all','one word fills the picture; light goes through its letters from left to right, sparks rise',least=2.4,group='eray',snd=(('word','foley-stone-touch',.05,-6.),),word=('BILOW',14),line=('',26),kicker=('',24))
+@pic('one strong word, a command, a promise to oneself, the point of it all','one word fills the picture; light goes through its letters from left to right, sparks rise',least=2.4,group='eray',snd=(('word','stone-touch',.05,-6.),),word=('BILOW',14),line=('',26),kicker=('',24))
 def eray(B,p):
     W,H,C=B.W,B.H,B.T; t1=p.T('word',.25); wd=p.o['word']; L_=wd.split() if B.tall and ' ' in wd else [wd]; zs=[fit(q,UB,300 if B.tall else 330,W*.88) for q in L_]; hh=sum(z*.98 for z in zs); y0=H*(.47 if B.tall else .52)-hh/2; r=R_(8); sp=[(r.rand(),r.rand(),r.rand(),r.rand()) for _ in range(80)]
     def paint(t):
@@ -323,7 +323,7 @@ def oraah(B,p):
         return done(B,S,room(B,t,H*.55,.9,.3,seed=53,soft_=600.),.5,.5)
     return paint
 # ================================================================ he is in the picture
-@pic('the speaker himself with one strong word: his promise, his advice, his question','his picture stays below, a wave of light that moves with his voice is its upper edge; above it the word stands large in the dark',him=True,live=True,wet=LIVE,least=2.6,group='isaga',snd=(('word','foley-stone-touch',.0,-8.),),word=('dhageyso',16),line=('',26),kicker=('',22))
+@pic('the speaker himself with one strong word: his promise, his advice, his question','his picture stays below, a wave of light that moves with his voice is its upper edge; above it the word stands large in the dark',him=True,live=True,wet=LIVE,least=2.6,group='isaga',snd=(('word','stone-touch',.0,-8.),),word=('dhageyso',16),line=('',26),kicker=('',22))
 def isaga(B,p):
     W,H,C=B.W,B.H,B.T; F=B.F; t1=p.T('word',.35); n=W//6+1; u=np.arange(n)*6.; fx,fy=F.face
     def paint(t):

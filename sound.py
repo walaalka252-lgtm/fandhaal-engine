@@ -71,13 +71,18 @@ class Sound:
         s._last[name]=q.pop(0); return s._last[name]
     def __call__(s,name,t,db_=0.,x=None,rate=1.,room=None,low=None,heavy=False,cut=None,**k):
         """a sound of the kit whose point of contact lies on second t. db louder or softer; rate .8 = lower and slower; low = takes the brightness away above so many Hz; cut = at most so many seconds, then it fades"""
-        db_=k.pop('db',db_); assert not k,k; name=find(s._one(name)); q=kit()[name]
+        db_=k.pop('db',db_); assert not k,k
+        if name in s.MADE: return s.MADE[name](s,t,db_,x,rate,cut)
+        name=find(s._one(name)); q=kit()[name]
         if not heavy and (q['category'] in HEAVY or name.startswith(TUNES) or name.startswith(('impact-heavy','impact-deep'))): raise SystemExit('%s is too heavy or it is music: sounds here are light and belong to things'%name)
         y=s._load(name)
         if abs(rate-1)>.004: y=signal.resample(y,max(8,int(len(y)/rate)),axis=0).astype(np.float32)
         if low: y=signal.sosfiltfilt(signal.butter(1,low,'low',fs=SR,output='sos'),y,axis=0).astype(np.float32) if len(y)>30 else y
         if cut and len(y)>cut*SR: m=int(cut*SR); y=y[:m].copy(); f=min(m,int(.12*SR)); y[-f:]*=np.linspace(1,0,f,dtype=np.float32)[:,None]**1.5
         p=s._pan(x); y=(y if y.shape[1]==2 else np.repeat(y,2,1))*p; s._add(y,t-q['sync']['at']/rate,room,db(db_+s.g)); s.log.append((t,name,db_,x)); return s
+    # sounds that are not recorded but made here; they are called by their name like the others
+    MADE={'stone-touch':lambda s,t,db_,x,r,c:s.hit('stone',t,.17/r,db_,x,soft=.75),'stone-slide':lambda s,t,db_,x,r,c:s.roll(t,t+(c or .9),db_,x,size=.35,wood=False),
+          'sand-fall':lambda s,t,db_,x,r,c:s.air(t,t+(c or 1.8),db_,x,tone=1.7,peak=.35),'break':lambda s,t,db_,x,r,c:s.shatter(t,db_,x,n=34,spread=.8,low=.8/r)}
     def row(s,name,times,db=0.,x=None,rate=1.,loose=.045,**k):
         """again and again, a little different every time"""
         times=list(times); X=x if isinstance(x,(list,tuple,np.ndarray)) else [x]*len(times)

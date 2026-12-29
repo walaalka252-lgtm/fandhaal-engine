@@ -130,7 +130,7 @@ def sawir(D,p):
         if nm[i]: A=D.write(N,nm[i],w/2,h-52,112,t+.12,w-90,align='c'); Page(N,A); I.append(A); P_.append((N,A))
     [D.pen(N,[A],away=PENAWAY) for N,A in P_]; ex=max(abs(u) for u,_ in at)+w/2; ey=max(abs(v) for _,v in at)+h/2; D.view(0,0,0,2*ex+90,2*ey+90,tilt=13); D.decor(*(((560,-960),(-600,1000)) if D.tall else ((-1380,480),(1380,-470))))
 # ================================================================ people who buy
-@pic('a talk with a customer, a question and an answer, a message, an order that comes in','a phone with a chat: messages come one after another, the answer is typed',least=3.2,half=(700,1000),wide=(1100,760),group='dadka',snd=(('msgs','notification-soft-pop',.0,-7.),),who=('Macmiil',16),msgs=(['Qiimihiisu waa imisa?','>Waa $15','Waan rabaa!'],(40,2,4)))
+@pic('a talk with a customer, a question and an answer, a message, an order that comes in','a phone with a chat: messages come one after another, the answer is typed',least=3.2,half=(700,1000),wide=(1100,760),group='dadka',snd=(('msgs','pop-small-bubble',.0,-7.),),who=('Macmiil',16),msgs=(['Qiimihiisu waa imisa?','>Waa $15','Waan rabaa!'],(40,2,4)))
 def fariin(D,p):
     L=D.L; V=[str(v) for v in p.o['msgs']]; T=p.Ts('msgs',.06,.74,gap=.7); w,h=760,1420; f='hanken-grotesk-700'; ink='#2A211A'; B=[]; y=330.
     for v in V:
