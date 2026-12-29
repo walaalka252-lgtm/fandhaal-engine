@@ -195,3 +195,42 @@ def hall(F,R,k):
             if p.t0+.2<=t: v=mix(v,d.ys.get(p.n,y0),smooth((t-p.t0-.2)/.8))
         return v
     mk.y=y; return mk
+# ---------------------------------------------------------------- one picture = one place
+class Stagehand:
+    """D for a picture that has a place of its own: D.S the place, D.P its colours and materials (stand, letter, letter2, ink, plate, plateink, cream, acc, deep, gold …), the camera, letters, stands, plates"""
+    def __init__(s,F,p,k): s.F,s.p,s.k,s.tall=F,p,k,F.tall; s.him=not F.faceless; s.S=S=F.sk.scene(F,p); s.P=S.P; s.nm=getattr(S,'nm','muuqaal'); s.dark=getattr(S,'dark',False); s.r=np.random.RandomState((F.sd+31*k)%(2**31)); s.ys=None; S.path=None; p.R['fn'](s,p); S.path is None and s.cam()
+    def cam(s,a=None,b=None,fov=30.,t1=None):
+        """from a to b, slowly, over the whole picture. a,b=(at,to)"""
+        T=s.p; d=6.05; sd=1 if s.r.rand()<.5 else -1
+        a=a or ((.42*sd,1.86,d+.55),(0,1.30,0)); b=b or ((-.22*sd,1.50,d-.30),(0,1.36,0)); bl_=.026 if s.dark else .007; f=lambda q:Eye(q[0],q[1],fov,0,None,bl_); L=T.end+1.2-T.t0; s.S.path=Trip(f(a),(T.t0-.2,L+.6,f(b),dict(ease=SOFT)))
+    def word(s,txt,at,h,w,t,how='stand',skin=None,font=None,step=None):
+        """a word of real letters, made to fit w metres; at = the middle of its foot"""
+        f=font or s.P.f[0]; k=1/70.; W_=(tw(txt,f,100.)+3.*(len(txt)-1))*k; h=min(h,w/max(W_,.01)); return Sword(s.S,txt,at,h,f,h*.24,skin or s.P.letter,how,t,step=step or min(.07,.6/max(1,len(txt))),d=.60)
+    def kicker(s,txt,at,w,t,h=.105,col=None):
+        """a small line of printed letters that stands in the air above a word"""
+        P=s.P; f=P.f[1]; W_=tw(txt.upper(),f,h*100/.72,.16)/100; h=h*min(1.,w/W_); W_=min(W_,w); im=printed(W_*100+6,h*100+6,lambda cv:cv.drawPath(tpath(txt.upper(),f,h*100/.72,W_*50+3,h*100+3,'c',.16),fill(col or (P.ink if not s.dark else '#FFE2B0'))),12.); k=Nest(s.S,move=lambda q:((at[0],at[1]-.10*(1-P_(q,t,.7)),at[2]),(0,0,0),1.) if q>t else None); k.put(card(W_+.06,h+.06),Skin(img=im,cut=True,rough=.6,emit=.35 if s.dark else 0.,two=True),(0,h/2,0),shadow=False); return k
+    def side(s,names,t):
+        """two smaller things on side stands, half out of the picture: the stage is never empty"""
+        L=list(names)[:2]; D_=['geed','kubbad']; s.r.shuffle(D_)
+        while len(L)<2: L.append(next(q for q in D_ if q not in L))
+        x=.80 if s.tall else 0.; ps=[(-x,0,-.72,.34,.50),(x+.03,0,-.60,.38,.32)] if s.tall else [(-2.35,0,-.70,.40,.50),(-.05,0,-.85,.36,.34)]
+        for (a,b,c,r_,h_),n in zip(ps,L): m=s.podium(r_,h_,(a,b,c)); thing(s.S,n,(a,h_,c),.52,s.P,t+.3)
+    def word_on(s,n,txt,h,w):
+        """a number or a word of real letters that rides on something"""
+        f=s.P.f[0]; W_=(tw(txt,f,100.)+3.*(len(txt)-1))/70.; h=min(h,w/max(W_,.01)); g=Sword(s.S,txt,(0,0,0),h,f,h*.24,s.P.letter,'still'); ride(g,n,(0,0,0)); return g
+    def podium(s,r=.80,h=.20,at=(0,0,0)):
+        m=Nest(s.S,at); m.put(podium(r,h),s.P.stand); m.put(lathe([(r+.012,h*.42),(r+.022,h*.42+.004),(r+.022,h*.42+.020),(r+.012,h*.42+.024)],72),gold(s.P.gold)); return m
+    def plate(s,txt,at,w,t=None,h=.17,col=None,ink=None,n=None,size=None,z=0.):
+        """a small plate with a word; comes up at t"""
+        P=s.P; f=P.f[1] if not s.dark else P.f[0]; w=max(.34,min(w,tw(txt,f,h*52,.06)/100+.16)); N_=n or Nest(s.S,at,move=(lambda t_:((at[0],at[1]-.32*(1-P_(t_,t,.7)),at[2]),(0,0,0),1.) if t_>t else None) if t is not None else None); N_.put(box(w,h,.020,.008),paint(col or P.plate,.25,.5)); fz=fit(txt,f,h*52,w*100-9,.06); face_(N_,w-.012,h-.012,lambda cv:cv.drawPath(tpath(txt,f,fz,0,fz*.355,'c',.06),fill(ink or P.plateink)),(0,h/2,.0105),14.,col or P.plate,.28); return N_
+    def eyes(s,a,b,fov=None,t=None,blur=.006):
+        """slowly from a to b over the whole picture; a,b=(at,to)"""
+        p=s.p; f=lambda q:Eye(q[0],q[1],fov or (30. if s.tall else 27.),0,None,blur); s.S.path=Trip(f(a),(p.t0-.2 if t is None else t,p.end+1.4-p.t0,f(b),dict(ease=SOFT)))
+SOFT=bez(.42,.0,.42,1.)
+def _roundfoot(F,f,z,n=520,cy=.44):
+    """a round piece of the footage around the face"""
+    fx,fy=F.face; r=min(F.W,F.H)/2/z; k=n/(2*r); a=cv2.warpAffine(f,np.float32([[k,0,n/2-fx*k],[0,k,n*cy-fy*k]]),(n,n),flags=cv2.INTER_AREA if k<1 else cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE); y,x=np.mgrid[0:n,0:n]+.5; return np.ascontiguousarray(np.dstack([a,(np.clip(n/2-1-np.hypot(x-n/2,y-n/2)+.5,0,1)*255).astype(np.uint8)]))
+def stage(F,R,k):
+    p=R[0]
+    def mk(): mk.d=Stagehand(F,p,k); return mk.d.S
+    y0=1690. if F.tall else 1000.; mk.him=False; mk.far=False; mk.back=F.sk.into[1] if isinstance(F.sk.into,tuple) else 1.25; mk.y=lambda t:(getattr(mk,'d',None) and mk.d.ys) or y0; return mk

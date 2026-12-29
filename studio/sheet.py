@@ -7,7 +7,7 @@ def voice(d,tall,face,dur=7.,words=None,name='my.json'):
     """a made-up voice: words of .4 s"""
     W=words or [{'w':'erey%d'%i+('.' if i==13 else ''),'a':.35+i*.42,'b':.35+i*.42+.36,'c':0} for i in range(int((dur-1.)/.42))]; D=dict(video=face or '',colours='footage',dur=dur,fps=30,size=[1080,1920] if tall else [1920,1080],seed=0,words=W,pauses=[],cues=[],look=LOOK,env=[0.]*int(dur*30))
     if not face: D['faceless']=True
-    else: D['face']=[.35,.17,.65,.52] if tall else [.40,.10,.60,.62]
+    else: D['face']=[.35,.17,.65,.52] if tall else [.43,.14,.57,.46]
     p=os.path.join(d,name); json.dump(D,open(p,'w')); return p
 def one(a):
     try: return one_(a)

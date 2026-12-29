@@ -136,7 +136,7 @@ def film(path):
             if q.n==p.n: F.warn.append('picture %d and %d are both "%s", one after the other: take another kind for one of them'%(q.i+1,p.i+1,p.n))
         far=[q for q in L[:max(0,i-1)] if q.n==p.n and p.a-q.b<35.]
         if far: F.warn.append('"%s" stands at %.0f s and again at %.0f s: take another kind of picture'%(p.n,far[-1].a,p.a))
-    T25=SK.fam=='2.5D'; first=0. if F.faceless else SK.first; lead=.95 if T25 else .85
+    T25=SK.fam=='2.5D'; first=0. if F.faceless else SK.first; lead=getattr(SK,'lead',.95 if T25 else .85)
     # which pictures follow each other without him between them
     runs=[]
     for i_,p in enumerate(L):
