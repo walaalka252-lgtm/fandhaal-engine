@@ -9,7 +9,7 @@ description: "Films that lie on a sunny oak table: parcels, coins, a phone with 
 **Use it for:** A talk about selling online, a shop, prices, orders, customers, saving, first steps in a business; practical advice with things one can touch.  
 **Not for:** Grief, history, faith, a dark or dramatic story: take `miis-habeen`, `taariikh-3d` or `dhoobo-dahab`.
 
-Look at `refs.jpg` (9:16) or `refs-wide.jpg` (16:9) before you choose: every picture stands there twice, in the middle and at its end. (The grey figure is where the speaker will be.) A finished plan is in `plan.json`.
+Look at `refs.jpg` (9:16) or `refs-wide.jpg` (16:9) before you choose: every picture stands there twice, in the middle and at its end. The grey figure is where the speaker will be; the line "halkan waa sadarka" is where the subtitle stands. A finished plan is in `plan.json`.
 
 ## The look: fixed, the engine keeps it
 

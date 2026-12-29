@@ -11,7 +11,7 @@ def voice(d,tall,face,dur=7.,words=None,name='my.json'):
     p=os.path.join(d,name); json.dump(D,open(p,'w')); return p
 def one(a):
     try: return one_(a)
-    except Exception as e:
+    except (Exception,SystemExit) as e:
         import traceback,numpy as np; L=[q for q in traceback.format_exc().split('\n') if 'line ' in q and ('skills' in q or 'studio' in q)]; sk,n,tall,at,*_=a; return n,[np.zeros((1920,1080,3) if tall else (1080,1920,3),np.uint8) for _ in at],['ERROR %s: %s | %s'%(type(e).__name__,str(e)[:160],' < '.join(re.sub(r'.*/(\w[\w.-]*)", line (\d+), in (\w+)',r'\1:\2 \3',q.strip()) for q in L[-3:][::-1]))]
 def one_(a):
     sk,n,tall,at,rs,face,over,seed=a; import cv2; cv2.setNumThreads(1); from roll import load

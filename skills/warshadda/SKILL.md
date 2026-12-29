@@ -9,7 +9,7 @@ description: "Films on a bright wall full of machines: levers, gauges, wheels, c
 **Use it for:** Explaining a system, steps, cause and effect, growth in numbers, a decision (no and yes), many ways and the right one.  
 **Not for:** Feelings and stories about people: take `nalka-gudaha` or `taariikh-3d`.
 
-Look at `refs.jpg` (9:16) or `refs-wide.jpg` (16:9) before you choose: every picture stands there twice, in the middle and at its end. (The grey figure is where the speaker will be.) A finished plan is in `plan.json`.
+Look at `refs.jpg` (9:16) or `refs-wide.jpg` (16:9) before you choose: every picture stands there twice, in the middle and at its end. The grey figure is where the speaker will be; the line "halkan waa sadarka" is where the subtitle stands. A finished plan is in `plan.json`.
 
 ## The look: fixed, the engine keeps it
 

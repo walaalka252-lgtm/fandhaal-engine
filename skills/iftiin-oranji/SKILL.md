@@ -9,7 +9,7 @@ description: "Drawn films made of orange light in a dark room: rings of bars, la
 **Use it for:** Motivation, a challenge of so many days, goals, discipline, statistics, social media, growing up.  
 **Not for:** Grief, calm faith, a product with a shape of its own.
 
-Look at `refs.jpg` (9:16) or `refs-wide.jpg` (16:9) before you choose: every picture stands there twice, in the middle and at its end. (The grey figure is where the speaker will be.) A finished plan is in `plan.json`.
+Look at `refs.jpg` (9:16) or `refs-wide.jpg` (16:9) before you choose: every picture stands there twice, in the middle and at its end. The grey figure is where the speaker will be; the line "halkan waa sadarka" is where the subtitle stands. A finished plan is in `plan.json`.
 
 ## The look: fixed, the engine keeps it
 

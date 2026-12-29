@@ -9,7 +9,7 @@ description: "Films on a desk at night: calendar, watch, map, letters, ink, bras
 **Use it for:** Plans, days that are left, goals, a biography, a search for the truth, letters and promises, a journey on a map.  
 **Not for:** Loud adverts, children's things.
 
-Look at `refs.jpg` (9:16) or `refs-wide.jpg` (16:9) before you choose: every picture stands there twice, in the middle and at its end. (The grey figure is where the speaker will be.) A finished plan is in `plan.json`.
+Look at `refs.jpg` (9:16) or `refs-wide.jpg` (16:9) before you choose: every picture stands there twice, in the middle and at its end. The grey figure is where the speaker will be; the line "halkan waa sadarka" is where the subtitle stands. A finished plan is in `plan.json`.
 
 ## The look: fixed, the engine keeps it
 

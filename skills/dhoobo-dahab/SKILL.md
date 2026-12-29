@@ -9,7 +9,7 @@ description: "Films with painted porcelain on a dark table that shines like wate
 **Use it for:** Failure and a new beginning, patience, family, faith, an old person's advice, what one has in life.  
 **Not for:** Quick tips, tech, news.
 
-Look at `refs.jpg` (9:16) or `refs-wide.jpg` (16:9) before you choose: every picture stands there twice, in the middle and at its end. (The grey figure is where the speaker will be.) A finished plan is in `plan.json`.
+Look at `refs.jpg` (9:16) or `refs-wide.jpg` (16:9) before you choose: every picture stands there twice, in the middle and at its end. The grey figure is where the speaker will be; the line "halkan waa sadarka" is where the subtitle stands. A finished plan is in `plan.json`.
 
 ## The look: fixed, the engine keeps it
 

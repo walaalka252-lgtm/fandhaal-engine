@@ -9,7 +9,7 @@ description: "Films in real places at dusk: harbours, streets, ships, camels, fl
 **Use it for:** A true story, the history of a town, a journey, a ship, a treaty, a country and its flag, a person of long ago.  
 **Not for:** Tips, products, a mood without a place.
 
-Look at `refs.jpg` (9:16) or `refs-wide.jpg` (16:9) before you choose: every picture stands there twice, in the middle and at its end. (The grey figure is where the speaker will be.) A finished plan is in `plan.json`.
+Look at `refs.jpg` (9:16) or `refs-wide.jpg` (16:9) before you choose: every picture stands there twice, in the middle and at its end. The grey figure is where the speaker will be; the line "halkan waa sadarka" is where the subtitle stands. A finished plan is in `plan.json`.
 
 ## The look: fixed, the engine keeps it
 

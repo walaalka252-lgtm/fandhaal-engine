@@ -73,7 +73,7 @@ def jaranjaro(B,p):
             B.man(S,KN[i],x-6,y-d*.45,h,lit=li,rimcol=C.warm)
             sh=poly([(lx-62,ly+26),(lx-44,ly-14),(lx-14,ly-36),(lx+14,ly-36),(lx+44,ly-14),(lx+62,ly+26)],True); cv.drawPath(sh,skia.Paint(AntiAlias=True,Shader=lin((0,ly-36),(0,ly+26),[cmix(C.bg[2],'#FFF4DC',li),cmix(C.bg[3],C.warm,li)]))); lt.drawOval(skia.Rect.MakeLTRB(lx-50,ly+16,lx+50,ly+36),fill(C.warm,.9*li)); B.lab(S,p.o['steps'][i],x,y+74,t,T[i]-.05,36 if B.tall else 34,'c',C.ink,sw+30)
         cv.restore(); lt.restore()
-        if p.o['word']: B.big(S,p.o['word'],W*.075 if B.tall else W*.06,H*(.155 if B.tall else .20),150,t,p.t0+.8,W*(.62 if B.tall else .5),'l')
+        if p.o['word']: B.big(S,p.o['word'],W*.075 if B.tall else W*.06,H*(.155 if B.tall else .20),150,t,p.t0+.8,W*(.60 if B.tall else .40),'l')
         return B.out(S,B.bg((.62,.40),1.15 if B.tall else .85),.45,.55)
     return paint
 @pic('many things, ideas, everything that was planned, success that spreads, a beginning full of hope, energy','out of one point rises a fountain of light',word=('fikrado',14),line=('',20),group='ilays')
@@ -103,7 +103,7 @@ def garaac(B,p):
         if two and t>t2-.40:
             g=P(t,t2-.40,.55,SOFT)
             if g<1: cv.saveLayerAlpha(None,int(255*(1-g))); cv.translate(0,40*g); B.big(S,p.o['down'],W/2,yt,210,99.,0.,W*.86); cv.restore()
-            B.big(S,p.o['up'],W/2,yt,230 if B.tall else 205,t,t2,W*.86,col=C.acc if C.n=='habeen' else None)
+            B.big(S,p.o['up'],W/2 if B.tall else W*.45,yt,230 if B.tall else 205,t,t2,W*(.86 if B.tall else .74),col=C.acc if C.n=='habeen' else None)
         else: B.big(S,p.o['down'],W/2,yt,210,t,t1-.05,W*.86)
         return B.out(S,B.bg((.5,yb/H),1.1 if B.tall else .75),.50,.55)
     return paint
@@ -142,18 +142,18 @@ def giraan(B,p):
         for m in range(12): v=-math.pi/2+rot+2*math.pi*m/12; a_,_z=cam(np.array([[2.87*math.cos(v),.01,2.87*math.sin(v)],[3.09*math.cos(v),.01,3.09*math.sin(v)]])); cv.drawLine(*map(float,(*a_[0],*a_[1])),stroke(C.warm,2.4,.7*P(t,p.t0+.6+m*.05,.6)))
         v=an[ND-LEFT]; a_,zz=cam(np.array([[2.98*math.cos(v),.14,2.98*math.sin(v)]])); orb(lt,cv,*map(float,a_[0]),min(26,.13*cam.k/float(zz[0])),C.glow,b1); nm=str(p.o['number']); x=W*(.075 if B.tall else .055); y=H*(.255 if B.tall else .43); z=fit(nm,UB,320 if B.tall else 290,W*(.62 if B.tall else .30)); B.big(S,nm,x,y,z,t,t1,W*.9,'l',grad=('#FFF6E6',C.glow)); wn=tw(nm,UB,z); wd=p.o['word']; fitl=W*(.92 if B.tall else .50)-x-wn-24; one=wd and tw(wd,ON5,54)<fitl
         if wd: B.lab(S,wd,x+wn+22 if one else x+6,y if one else y+84,t,t1+.2,44 if B.tall else 40,'l',None,W*.8)
-        p.o['kicker'] and B.lab(S,p.o['kicker'],x+8,y-z*.80-16,t,max(p.t0+.3,t1-.35),33,'l'); p.o['line'] and B.big(S,p.o['line'],W*.5 if B.tall else x,H*(.845 if B.tall else .86),118 if B.tall else 92,t,p.T('line',.65),W*(.86 if B.tall else .5),'c' if B.tall else 'l'); return done(B,S,room(B,t,H*.30,.95,.5,seed=3,soft_=520.),.45,.5)
+        p.o['kicker'] and B.lab(S,p.o['kicker'],x+8,y-z*.80-16,t,max(p.t0+.3,t1-.35),33,'l'); p.o['line'] and B.big(S,p.o['line'],W*.5 if B.tall else x,H*(.822 if B.tall else .70),112 if B.tall else 78,t,p.T('line',.65),W*(.86 if B.tall else .30),'c' if B.tall else 'l'); return done(B,S,room(B,t,H*.30,.95,.5,seed=3,soft_=520.),.45,.5)
     return paint
 @pic('time runs, a countdown, hours or minutes, hurry, now is the moment, how long','a ring of light runs down like a clock, sparks fly off its head; the time stands in the middle',least=2.8,group='tiro',snd=lambda S,p,e,F:S('time-clock',p.t0+.6,db=-10.,cut=max(.8,min(3.,p.end-p.t0-1.))),time=('24',7),word=('saacadood',18),kicker=('',22),line=('',22))
 def waqti(B,p):
-    W,H,C=B.W,B.H,B.T; t1=p.T('time',.30); L=p.end-p.t0+.8; cx,cy,R=(W/2,H*.43,W*.355) if B.tall else (W*.5,H*.47,H*.335); r=R_(5); sp=[(r.rand(),r.rand(),r.rand(),r.rand()) for _ in range(90)]
+    W,H,C=B.W,B.H,B.T; t1=p.T('time',.30); L=p.end-p.t0+.8; cx,cy,R=(W/2,H*.43,W*.355) if B.tall else (W*(.70 if p.o['line'] else .5),H*.47,H*.335); r=R_(5); sp=[(r.rand(),r.rand(),r.rand(),r.rand()) for _ in range(90)]
     def paint(t):
         S=B.sheet(); cv,lt=S.cv,S.lt; e=P(t,p.t0,1.1,ENTER); u=clamp((t-p.t0-.4)/L); a=e*(1-.72*SOFT(u)); 
         for i in range(120): v=i/120; an=v*2*math.pi-math.pi/2; on_=v<=a; q=.90 if i%10==0 else .945; c=cmixs(C.glow,'#FFE2B4',.2+.5*v); (cv.drawLine(cx+R*q*math.cos(an),cy+R*q*math.sin(an),cx+R*math.cos(an),cy+R*math.sin(an),stroke(c if on_ else '#5A2412',5.4 if i%10==0 else 3.6,1. if on_ else .55*e)),on_ and lt.drawLine(cx+R*q*math.cos(an),cy+R*q*math.sin(an),cx+R*math.cos(an),cy+R*math.sin(an),stroke(c,6.,.42)))
         ring=skia.Path(); ring.addArc(skia.Rect.MakeLTRB(cx-R*1.09,cy-R*1.09,cx+R*1.09,cy+R*1.09),-90,max(.1,360*a)); g=skia.GradientShader.MakeSweep(cx,cy,[fill(c).getColor() for c in (C.glow,'#FFE2B4',C.glow)],[0,.75,1]); cv.drawPath(ring,skia.Paint(AntiAlias=True,Style=skia.Paint.kStroke_Style,StrokeWidth=12,StrokeCap=skia.Paint.kRound_Cap,Shader=g)); lt.drawPath(ring,stroke(C.glow,16,.40)); an=2*math.pi*a-math.pi/2; hx,hy=cx+R*1.09*math.cos(an),cy+R*1.09*math.sin(an); orb(lt,cv,hx,hy,13,C.glow,e)
         for a_,b,c,d in sp:
             q=(t*(.45+.5*b)+a_)%1; tt=t-q/(.45+.5*b); u2=clamp((tt-p.t0-.4)/L); v=e*(1-.72*SOFT(u2))*2*math.pi-math.pi/2; x=cx+R*1.09*math.cos(v)+(c-.5)*150*q; y=cy+R*1.09*math.sin(v)+(d*90-20)*q+190*q*q; lt.drawCircle(x,y,3.6*(1-q)+.6,fill('#FFCF8E',.85*(1-q)*(tt>p.t0+.3)))
-        tm=p.o['time']; z=fit(tm,UB,300 if B.tall else 260,R*1.55); B.big(S,tm,cx,cy+z*(.36 if not p.o['word'] else .22),z,t,t1,R*1.6,grad=('#FFF6E6',C.glow)); p.o['word'] and B.lab(S,p.o['word'],cx,cy+z*.22+92,t,t1+.2,42,'c',None,R*1.5); p.o['kicker'] and B.lab(S,p.o['kicker'],cx,cy-R*1.09-70,t,p.t0+.4,38,'c'); p.o['line'] and B.big(S,p.o['line'],cx,cy+R*1.09+(210 if B.tall else 130),104 if B.tall else 80,t,p.T('line',.65),W*.86); return done(B,S,room(B,t,cy,1.,.5,seed=9,soft_=600.),.5,.6)
+        tm=p.o['time']; z=fit(tm,UB,300 if B.tall else 260,R*1.55); B.big(S,tm,cx,cy+z*(.36 if not p.o['word'] else .22),z,t,t1,R*1.6,grad=('#FFF6E6',C.glow)); p.o['word'] and B.lab(S,p.o['word'],cx,cy+z*.22+92,t,t1+.2,42,'c',None,R*1.5); p.o['kicker'] and B.lab(S,p.o['kicker'],cx,cy-R*1.09-70,t,p.t0+.4,38,'c'); p.o['line'] and B.big(S,p.o['line'],cx if B.tall else W*.055,cy+R*1.09+210 if B.tall else cy+24,104 if B.tall else 96,t,p.T('line',.65),W*(.86 if B.tall else .40),'c' if B.tall else 'l'); return done(B,S,room(B,t,cy,1.,.5,seed=9,soft_=600.),.5,.6)
     return paint
 @pic('a strong number, per cent, money, a result, growth that is measured','a huge number runs up while a line of light climbs behind it; sparks rise',least=2.6,group='tiro',snd=(('number','stone-touch',.0,-7.),),number=('80%',9),word=('ka mid ah dadka',26),kicker=('',22),line=('',24))
 def tiro(B,p):
@@ -168,7 +168,7 @@ def tiro(B,p):
     return paint
 @pic('compare numbers, growth over years, more and more, who has more','pillars of light grow out of the dark floor, one after another, a number on each, a name below',least=3.0,group='tiro',snd=(('values','click-rocker-soft',.0,-7.),),values=(['10','35','80'],(7,2,5)),labels=(['2022','2024','2026'],(12,2,5)),word=('',18))
 def tiirar(B,p):
-    W,H,C=B.W,B.H,B.T; V=p.o['values']; n=len(V); N=(p.o['labels']+['']*n)[:n]; g=lambda s:float(re.sub(r'[^\d.]','',s).strip('.') or 0); Z=[g(v) for v in V]; mx=max(Z+[1e-6]); T=p.Ts('values',.15,.75); hor=H*(.735 if B.tall else .755); x0,x1=(W*.09,W*.91) if B.tall else (W*.18,W*.82); gp=(x1-x0)/n; bw=min(gp*.62,210); hm=H*(.40 if B.tall else .50)
+    W,H,C=B.W,B.H,B.T; V=p.o['values']; n=len(V); N=(p.o['labels']+['']*n)[:n]; g=lambda s:float(re.sub(r'[^\d.]','',s).strip('.') or 0); Z=[g(v) for v in V]; mx=max(Z+[1e-6]); T=p.Ts('values',.15,.75); hor=H*(.735 if B.tall else .755); x0,x1=(W*.09,W*.91) if B.tall else (W*.18,W*.82); gp=(x1-x0)/n; bw=min(gp*.62,210); hm=H*(.40 if B.tall else .42 if p.o['word'] else .50)
     def paint(t):
         S=B.sheet(); cv,lt=S.cv,S.lt; u=t-p.t0
         for i,(v,l,t_,q) in enumerate(zip(V,N,T,Z)):
@@ -205,10 +205,10 @@ def waddo(B,p):
             z=1.6+((i*1.8-go)%61.2); al=clamp((56-z)/22)
             for sx in (-1,1): x,y=q(sx*(1.9+1.2*((i*7)%5)/5),z); kz=cam.k/(z+2); lt.drawCircle(x,y-.10*kz,min(9,.03*kz),fill('#FFC27A',.75*al))
         for i,(s_,t_) in enumerate(zip(V,T)):
-            z=3.1+max(0.,(t_-t))*2.2-max(0.,t-t_)*.55; sx=1 if i%2==0 else -1; k=P(t,max(p.t0+.1,t_-1.6),.8,ENTER)
+            z=3.1+max(0.,(t_-t))*2.2-max(0.,t-t_)*.55; mx=W*(.62 if B.tall else .40); sx=1 if i%2==0 else -1; k=P(t,max(p.t0+.1,t_-1.6),.8,ENTER)
             if k<=0 or z<.6: continue
-            kz=cam.k/(z+2.); x,y=q(sx*(.95 if B.tall else 2.3),z); hh=1.05*kz; sz=.235*kz; wd=tw(s_,UB,sz)+sz*1.1; bx=clamp(x,wd/2+26,W-wd/2-26); hb=sz*1.75; cv.drawLine(bx,y,bx,y-hh,stroke('#3A1810',.055*kz,k)); cv.drawRRect(rr(bx-wd/2,y-hh-hb*.5,wd,hb,hb*.30),fill('#1A0906',.96*k)); cv.drawRRect(rr(bx-wd/2,y-hh-hb*.5,wd,hb,hb*.30),stroke(C.glow,max(2.,.022*kz),k)); lt.drawRRect(rr(bx-wd/2,y-hh-hb*.5,wd,hb,hb*.30),stroke(C.glow,max(3.,.03*kz),.5*k)); on_=P(t,t_-.1,.4,SOFT); cv.drawPath(tpath(s_,UB,sz,bx,y-hh+sz*.36+hb*0,'c'),fill(cmixs('#9A5A3A','#FFFFFF',on_),k))
-        head_(B,S,p,t,t1,W/2,H*(.185 if B.tall else .21),176 if B.tall else 140); return done(B,S,room(B,t,hor,1.1,.5,seed=21),.5,.6)
+            kz=cam.k/(z+2.); x,y=q(sx*(.95 if B.tall else 2.3),z); hh=(1.42 if B.tall and i%2 else 1.05)*kz; sz=.235*kz; wd=tw(s_,UB,sz)+sz*1.1; sz*=min(1.,mx/wd); wd=min(wd,mx); bx=clamp(x,wd/2+26,W-wd/2-26); hb=sz*1.75; cv.drawLine(bx,y,bx,y-hh,stroke('#3A1810',.055*kz,k)); cv.drawRRect(rr(bx-wd/2,y-hh-hb*.5,wd,hb,hb*.30),fill('#1A0906',.96*k)); cv.drawRRect(rr(bx-wd/2,y-hh-hb*.5,wd,hb,hb*.30),stroke(C.glow,max(2.,.022*kz),k)); lt.drawRRect(rr(bx-wd/2,y-hh-hb*.5,wd,hb,hb*.30),stroke(C.glow,max(3.,.03*kz),.5*k)); on_=P(t,t_-.1,.4,SOFT); cv.drawPath(tpath(s_,UB,sz,bx,y-hh+sz*.36+hb*0,'c'),fill(cmixs('#9A5A3A','#FFFFFF',on_),k))
+        head_(B,S,p,t,t1,W/2,H*(.185 if B.tall else .165 if p.o['line'] else .21),176 if B.tall else 140); return done(B,S,room(B,t,hor,1.1,.5,seed=21),.5,.6)
     return paint
 @pic('effort, work, it is hard but you go on, patience, carrying something alone','somebody pushes a great glowing ball up a slope; it goes higher and higher, the light grows',least=2.8,group='jid',snd=lambda S,p,e,F:S('stone-slide',p.t0+.5,db=-11.),word=('dadaal',14),line=('',24),kicker=('',22))
 def dadaal(B,p):
@@ -240,7 +240,7 @@ def shaashado(B,p):
                 hot=i==len(V)-1; sz=fit(s,UB,54,TWD-(150 if not hot else 124)); yb=612+(i-(len(V)-3))*56-56*(3-len(V))*0; hot and cv.drawRRect(rr(28,yb-42,(tw(s,UB,sz)+34)*kk,58,15),fill(C.glow,kk)); cv.drawPath(tpath(s,UB,sz,45 if hot else 32,yb+(1-kk)*14,'l'),fill('#1C0C07' if hot else '#FFFFFF',kk*(1. if mid else .92)))
             cv.restore(); cv.drawRRect(R,stroke('#FFE9CC' if mid else C.glow,5. if mid else 2.5,(.95 if mid else .35)*o)); cv.restore()
             if mid: lt.save(); lt.concat(skia.Matrix.MakeAll(*[float(v) for v in M.flatten()])); lt.drawRRect(R,stroke(C.glow,16,.42*o)); lt.restore()
-        cv.drawRect(skia.Rect.MakeWH(W,H),skia.Paint(Shader=rad((W/2,H/2),max(W,H)*.66,[('#080303',0.),('#080303',.10),('#080303',.80)],[0,.5,1]))); p.o['kicker'] and (cv.drawRect(skia.Rect.MakeWH(W,H*.24),skia.Paint(Shader=lin((0,0),(0,H*.24),[('#080303',.92),('#080303',0.)]))),B.lab(S,p.o['kicker'],W/2,H*.105,t,p.t0+.5,46,'c',None,W*.8)); return done(B,S,room(B,t,H*.5,.75,.5,seed=21),.35,.45)
+        cv.drawRect(skia.Rect.MakeWH(W,H),skia.Paint(Shader=rad((W/2,H/2),max(W,H)*.66,[('#080303',0.),('#080303',.10),('#080303',.80)],[0,.5,1]))); p.o['kicker'] and (cv.drawRect(skia.Rect.MakeWH(W,H*.24),skia.Paint(Shader=lin((0,0),(0,H*.24),[('#080303',.97),('#080303',.84),('#080303',0.)],[0,.55,1]))),B.lab(S,p.o['kicker'],W/2,H*.105,t,p.t0+.5,46,'c',None,W*.8)); return done(B,S,room(B,t,H*.5,.75,.5,seed=21),.35,.45)
     return paint
 @pic('to influence others, one lights the other, a good word, knowledge that is passed on, hope in the dark','a match is struck and lights candle after candle; the row burns, the words stand above',least=3.0,group='ilays',snd=lambda S,p,e,F:S('foley-paper-slide',p.t0+.5,db=-9.),word=('ifiya',14),line=('',26),kicker=('',22))
 def shumac(B,p):

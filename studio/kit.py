@@ -4,6 +4,13 @@ from .sets import *
 from . import more as _more
 fn=lambda v:v if callable(v) else (lambda t:v)
 def _mul(A,B): return np.c_[A[:,:3]@B[:,:3],A[:,:3]@B[:,3]+A[:,3]]
+def ride(n,M,at,rot=0.,sc=1.):
+    """n stands on M and goes and turns with it; its own place, size and movement (a cup that turns, a phone whose middle is its foot) stay"""
+    rot=rot if isinstance(rot,(tuple,list)) else (0,rot,0)
+    def f(t=None):
+        Q=M.base(t); q=(n.at,n.rot,n.sc) if n.move is None else n.move(n.t if t is None else t)
+        return None if Q is None or q is None else _mul(_mul(Q,place_(at,rot,sc)),place_(*q))
+    n.base=f
 class Nest:
     """parts that belong together: put(mesh,skin,at,rot,sc,move=f(t)->(at,rot,sc) or None); the whole moves with .move=f(t)->(at,rot,sc) or None"""
     def __init__(s,S,at=(0,0,0),rot=0.,sc=1.,move=None): s.S=S; s.at=at; s.rot=rot if isinstance(rot,(tuple,list)) else (0,rot,0); s.sc=sc; s.move=move; s.L=[]; s.lamps=[]; s.on=True; S.ticks.append(s.tick); s.t=0.
@@ -36,9 +43,19 @@ def printed(w,h,draw,q=2.,bg=None):
     if bg: a[:]=(*[int(v) for v in bgr8(bg)],255)
     sf,cv=on(a); cv.scale(q,q); draw(cv); sf.flushAndSubmit(); return a
 def puff(path,k=.01,deep=.12,q=None,n=110,flat_=.55):
-    """any shape blown up like a cushion (a heart, a star, a drop, a cloud, a letter): path (y down), k metres a unit, deep = thickness"""
-    b=path.getBounds(); q=q or n/max(b.width(),b.height()); m,_,_,w,h=pathmask(path,q*3,3/q); d=cv2.distanceTransform((m>127).astype(np.uint8),cv2.DIST_L2,5)/(q*3); R=max(1e-3,float(d.max())); z=np.sqrt(np.clip(1-(1-np.clip(d/(R*flat_),0,1))**2,0,1)); z=cv2.GaussianBlur(z,(0,0),2.); M_,N_=m.shape; mm,nn=int(M_/3)+1,int(N_/3)+1; Z=cv2.resize(z.astype(np.float32),(nn,mm),interpolation=cv2.INTER_AREA); A=cv2.resize((m/255.).astype(np.float32),(nn,mm),interpolation=cv2.INTER_AREA); x,y=np.meshgrid(np.linspace(-w/2,w/2,nn)*k,np.linspace(h/2,-h/2,mm)*k); uv=np.stack([x-x.min(),y.max()-y],-1); a=grid(np.stack([x,y,Z*deep/2],-1),uv); c=grid(np.stack([x,y,-Z*deep/2],-1),uv,True); c.I=np.ascontiguousarray(c.I[:,[0,2,1]]); keep=(A>.35).ravel()
-    for g in (a,c): g.I=np.ascontiguousarray(g.I[keep[g.I].any(1)])
+    """any shape blown up like a cushion (a heart, a star, a drop, a cloud, a letter): path (y down), k metres a unit, deep = thickness. Its edge is the edge of the path itself, not of a raster"""
+    from scipy.spatial import cKDTree
+    b=path.getBounds(); q=q or n/max(b.width(),b.height()); m,cx,cy,w,h=pathmask(path,q*3,3/q); M_,N_=m.shape; mm,nn=int(M_/3)+1,int(N_/3)+1; d=cv2.distanceTransform((m>127).astype(np.uint8),cv2.DIST_L2,5)/(q*3); R=max(1e-3,float(d.max()))*flat_; small=lambda a:cv2.resize(a.astype(np.float32),(nn,mm),interpolation=cv2.INTER_AREA); u=np.clip(small(d)/R,0,1); A=small(m/255.); z=np.sqrt(np.clip(1-(1-u)**2,0,1))
+    ds=cv2.GaussianBlur(small(d),(0,0),1.3); gy,gx=np.gradient(ds); L_=np.maximum(np.hypot(gx,gy),1e-6); gx,gy=gx/L_,gy/L_; x,y=np.meshgrid(np.linspace(-w/2,w/2,nn),np.linspace(-h/2,h/2,mm))
+    C=[]; it=skia.PathMeasure(path,False)
+    while True:
+        l=it.getLength()
+        if l>0: C+=[(o.x()-cx,o.y()-cy) for o in (it.getPosTan(t_)[0] for t_ in np.linspace(0,l,max(24,int(l*q*4))))]
+        if not it.nextContour(): break
+    C=np.array(C,np.float32); inside=A>=.5; near=cv2.dilate(inside.astype(np.uint8),np.ones((3,3),np.uint8))>0; rim=near&~inside; _,i_=cKDTree(C).query(np.c_[x[rim],y[rim]]); x=x.astype(np.float32); y=y.astype(np.float32); x[rim],y[rim]=C[i_].T; u=np.where(rim,0,u); z=np.where(rim,0,z); z=np.where(inside,np.maximum(z,.10),z)
+    P_=np.stack([x*k,-y*k,z*deep/2],-1); uv=np.stack([P_[...,0]-P_[...,0].min(),P_[...,1].max()-P_[...,1]],-1); a=grid(P_,uv); Q=P_.copy(); Q[...,2]*=-1; c=grid(Q,uv,True); c.I=np.ascontiguousarray(c.I[:,[0,2,1]])
+    e=(1-u)/max(R*k,1e-6); f=np.maximum(z,.02)/(deep/2); N_=np.stack([-gx*e,gy*e,f],-1); N_/=np.maximum(np.linalg.norm(N_,axis=-1,keepdims=True),1e-9); a.N=np.ascontiguousarray(N_.reshape(-1,3),np.float32); N_=N_*[1,1,-1]; c.N=np.ascontiguousarray(N_.reshape(-1,3),np.float32); ok=near.ravel(); ins=inside.ravel()
+    for g in (a,c): g.I=np.ascontiguousarray(g.I[ok[g.I].all(1)&ins[g.I].any(1)])
     return merge(a,c)
 def heart(s=100.): p=skia.Path(); p.moveTo(0,.36*s); p.cubicTo(-.62*s,-.06*s,-.50*s,-.52*s,-.22*s,-.50*s); p.cubicTo(-.08*s,-.49*s,0,-.38*s,0,-.28*s); p.cubicTo(0,-.38*s,.08*s,-.49*s,.22*s,-.50*s); p.cubicTo(.50*s,-.52*s,.62*s,-.06*s,0,.36*s); p.close(); return p
 def star_(s=100.,n=5,k=.45): return poly([(s*(1 if i%2==0 else k)*math.sin(i*math.pi/n),-s*(1 if i%2==0 else k)*math.cos(i*math.pi/n)) for i in range(2*n)],True)
@@ -306,9 +323,9 @@ def Sdomino(S,pts,t0=1.,size=(.24,.46,.07),skin=None,step=None,last=None,dots=Tr
             r=R_(i+3); c=[(x,y) for x in (-.25,.25) for y in (.16,.30,.62,.80)]; c=[c[j] for j in r.permutation(8)[:r.randint(2,6)]]; n.put(merge(*[(rodm(w*.075,.0025,14).moved(rot=(-90,0,0)),(x*w,y*h,-d-.0002)) for x,y in c],(box(w*.8,.006,.002),(0,h*.49,-d-.001)),*[(rodm(w*.075,.0025,14).moved(rot=(90,0,0)),(x*w,y*h,.0002)) for x,y in c],(box(w*.8,.006,.002),(0,h*.49,.001))),paint('#1C1D20',.4,.2),move=mv)
     return n
 # ---------------------------------------------------------------- vessels, light, food
-def Sjar(S,at=(0,0,0),rot=0.,h=.34,r=None,level=.7,what=None,lid=True,shine=0.):
+def Sjar(S,at=(0,0,0),rot=0.,h=.34,r=None,level=.7,what=None,lid=True,shine=0.,skin=None):
     """a glass jar filled up to level (0..1, number or f(t)) with what = a skin; shine = light that comes from inside"""
-    n=Nest(S,at,rot); r=r or h*.32; o=fn(level); g=[(1e-4,.0),(r*.90,0),(r,h*.05),(r,h*.70),(r*.92,h*.80),(r*.74,h*.86),(r*.74,h*.96)]; n.put(lathe(g,44),glass('#E8F2EE',.12)); w_=what or gold(); c=n.put(ballm(.01),w_)
+    n=Nest(S,at,rot); r=r or h*.32; o=fn(level); g=[(1e-4,.0),(r*.90,0),(r,h*.05),(r,h*.70),(r*.92,h*.80),(r*.74,h*.86),(r*.74,h*.96)]; n.put(lathe(g,60),skin or glass('#E8F2EE',.12)); w_=what or gold(); c=n.put(ballm(.01),w_)
     if lid: n.put(lathe([(r*.80,h*.88),(r*.82,h*.90),(r*.82,h*1.0),(r*.78,h*1.015),(1e-4,h*1.015)],40),gold('#C9A048'))
     def tick(t): q=clamp(o(t)); yl=h*(.03+.70*q); c.mesh=lathe([(1e-4,h*.02),(r*.86,h*.02),(r*.945,min(yl*.99,h*.06)),(r*.945,yl),(r*.5,yl+h*.012),(1e-4,yl+h*.018)],40,50); c.lo=((0,0,0),(0,0,0),1. if q>.004 else .0001)
     S.ticks.insert(0,tick); tick(0.)
@@ -316,7 +333,7 @@ def Sjar(S,at=(0,0,0),rot=0.,h=.34,r=None,level=.7,what=None,lid=True,shine=0.):
     return n
 def Scandle(S,at=(0,0,0),h=.22,r=.032,on=1.,col='#F2E7D0',k=1.2,reach=1.8,dish=True):
     """a candle; on = 0..1 or f(t)"""
-    n=Nest(S,at); o=fn(on); n.put(lathe([(1e-4,0),(r,0),(r*1.02,h*.96),(r*.94,h),(r*.55,h*.975),(1e-4,h*.965)],30),Skin(col,rough=.45,through=.5,coat=.2)); n.put(tube([(0,h*.96,0),(.002,h+.012,0),(.006,h+.022,0)],.0016,6),flat('#1A1512')); dish and n.put(lathe([(1e-4,-.004),(r*1.9,-.004),(r*2.3,.012),(r*2.2,.014),(r*1.8,.002),(1e-4,.002)],36),gold('#B98A3E')); fl=lathe([(1e-4,0),(r*.22,.010),(r*.30,.022),(r*.18,.044),(1e-4,.066)],18,90); mv=lambda t:None if o(t)<=.02 else ((.004+.002*math.sin(t*11),h+.012,0),(3*math.sin(t*9.),0,4*math.sin(t*7.3)),(1.,(.85+.18*math.sin(t*13+at[0]*9)+.08*math.sin(t*23))*o(t),1.)); n.put(fl,glow('#FFB04A',7.),move=mv,shadow=False); n.lamp((0,h+.06,0),'#FFB562',lambda t:k*o(t)*(1+.10*math.sin(t*9.1+at[0]*7)+.06*math.sin(t*15.7)),reach); return n
+    n=Nest(S,at); o=fn(on); z=max(1.,h/.30); n.put(lathe([(1e-4,0),(r,0),(r*1.02,h*.96),(r*.94,h),(r*.55,h*.975),(1e-4,h*.965)],30),Skin(col,rough=.45,through=.5,coat=.2)); n.put(tube([(0,h*.96,0),(.002*z,h+.012*z,0),(.006*z,h+.022*z,0)],.0016*z,6),flat('#1A1512')); dish and n.put(lathe([(1e-4,-.004),(r*1.9,-.004),(r*2.3,.012),(r*2.2,.014),(r*1.8,.002),(1e-4,.002)],36),gold('#B98A3E')); fl=lathe([(1e-4,0),(r*.22,.010*z),(r*.30,.022*z),(r*.18,.044*z),(1e-4,.066*z)],18,90); mv=lambda t:None if o(t)<=.02 else ((.004*z+.002*z*math.sin(t*11),h+.012*z,0),(3*math.sin(t*9.),0,4*math.sin(t*7.3)),(1.,(.85+.18*math.sin(t*13+at[0]*9)+.08*math.sin(t*23))*o(t),1.)); n.put(fl,glow('#FFB04A',7.),move=mv,shadow=False); n.lamp((0,h+.06,0),'#FFB562',lambda t:k*o(t)*(1+.10*math.sin(t*9.1+at[0]*7)+.06*math.sin(t*15.7)),reach); return n
 def Ssack(S,at=(0,0,0),h=.5,r=.28,what='#C9682E',cloth='#C8AE86',seed=1,heap=.24,rot=0.):
     """an open sack full of spice, grain, sugar … (what = its colour or a skin)"""
     n=Nest(S,at,rot); a=np.linspace(0,2*np.pi,73); y=np.linspace(0,1,20); q=tex.fb(64,sc=5,oc=3,seed=seed); A,Y=np.meshgrid(a,y); R=r*(.80+.34*np.sin(np.pi*np.clip(Y*.82+.10,0,1))**.8)*(1+.05*np.sin(A*7+Y*5+seed)+.10*(cv2.resize(q,(73,20))-.5)); R[:,-1]=R[:,0]; n.put(grid(np.stack([R*np.cos(A),Y*h,R*np.sin(A)],-1),np.stack([A*r,Y*h],-1)),linen(cloth,through=.05)); u=np.linspace(0,2*np.pi,73); e=R[-1]; n.put(tube(np.c_[e*1.03*np.cos(u),np.full(73,h)+.006*np.sin(u*9),e*1.03*np.sin(u)],r*.085,10),linen(cloth,through=.05)); s_=what if isinstance(what,Skin) else sandy(what,ripples=False,size=.8); n.put(lathe([(float(e.mean())*1.0,h*.95),(float(e.mean())*.6,h*.95+r*heap*.62),(1e-4,h*.95+r*heap)],48,60),s_); return n

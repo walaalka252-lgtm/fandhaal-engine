@@ -77,4 +77,3 @@ FOOD=dict(cake=cake,sandwich=sandwich,donut=donut,croissant=croissant,coffee=cof
 def podium(r,h,col=CREAM,ring=True): return lathe([(1e-4,0),(r,0),(r+.012,.012),(r+.012,h-.02),(r,h-.004),(r-.02,h),(1e-4,h)],72)
 def stand_(n,r,h,at=(0,0,0),col=CREAM,move=None):
     m=n.nest(at,(0,0,0),1.,move); m.put(podium(r,h),P2_(col,.42,.25)); m.put(lathe([(r+.012,h*.42),(r+.022,h*.42+.004),(r+.022,h*.42+.020),(r+.012,h*.42+.024)],72),gold('#E9B64E')); return m
-def ride(n,M,at,rot=(0,0,0),sc=1.): n.base=lambda t=None:(lambda Q:None if Q is None else _mul(Q,place_(at,rot,sc)))(M.base(t))

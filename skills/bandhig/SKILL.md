@@ -9,7 +9,7 @@ description: "Films on a bright pink stage with podiums, gold rims and real prod
 **Use it for:** An advert, a new product, a menu, a discount, "buy this get that", a loyalty card, an opening, a brand name.  
 **Not for:** Advice, history, sad things.
 
-Look at `refs.jpg` (9:16) or `refs-wide.jpg` (16:9) before you choose: every picture stands there twice, in the middle and at its end. (The grey figure is where the speaker will be.) A finished plan is in `plan.json`.
+Look at `refs.jpg` (9:16) or `refs-wide.jpg` (16:9) before you choose: every picture stands there twice, in the middle and at its end. The grey figure is where the speaker will be; the line "halkan waa sadarka" is where the subtitle stands. A finished plan is in `plan.json`.
 
 ## The look: fixed, the engine keeps it
 
