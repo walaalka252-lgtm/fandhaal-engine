@@ -48,7 +48,7 @@ class Blad:
         z=size*min(1.,maxw/max(1.,tw(txt.upper(),s.T.f[1],size,.24))); lab_(S.cv,txt,x,y,t,t0,col or (s.T.acc if s.T.dark else s.T.body),z,s.T.f[1],align)
     def script(s,S,txt,x,y,size,t,t0,d,maxw,align='c',w=None,col=None):
         """handwriting that is written and shines"""
-        St,wd=hand(txt,size); k=min(1.,maxw/max(1.,wd)); size*=k; St=[q*k for q in St]; wd*=k; x0=x-(wd/2 if align=='c' else wd if align=='r' else 0); u=clamp((t-t0)/d)
+        St,wd=pen_(txt,size); k=min(1.,maxw/max(1.,wd)); size*=k; St=[q*k for q in St]; wd*=k; x0=x-(wd/2 if align=='c' else wd if align=='r' else 0); u=clamp((t-t0)/d)
         if u<=0: return wd
         L=[max(1e-3,float(np.hypot(*np.diff(q,axis=0).T).sum())) for q in St]; tot=sum(L); go=tot*SOFT(u); P_=skia.Path()
         for q,l in zip(St,L):
@@ -98,6 +98,11 @@ def cold_(F,own,i=0,keep=.6):
     """the same for a cold light"""
     if not F.two: return own
     q=[c for c in F.two if lch(c)[1]>.03 and 150<lch(c)[2]<315]; return F.tint(own,F.two.index(q[0]),keep) if q else own
+def pen_(txt,size):
+    """handwriting as strokes that begin at x=0, and its true breadth (the tails of the letters too)"""
+    St,wd=hand(txt,size); Q=[q for q in St if len(q)]
+    if not Q: return St,wd
+    lo=min(float(q[:,0].min()) for q in Q); hi=max(float(q[:,0].max()) for q in Q); return [q-[lo,0] for q in St],max(1.,hi-lo)
 def talk(F,t):
     """0..1: is something being said at second t"""
     v=0.
