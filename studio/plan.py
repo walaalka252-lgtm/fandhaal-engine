@@ -108,7 +108,8 @@ def tint_(own,by,keep=.72):
 def two_(F,P):
     """the person's two colours, or None = the skill's own"""
     c=(P.get('design') or {}).get('colours') or F.D.get('tint') or 'own'
-    if isinstance(c,str) and c in('own','skill',''): return None
+    if isinstance(c,str) and c in('own','skill',''):      # the skill's own colours; an even seed (the second storyboard) takes its second pair, unless "skill" is asked for
+        q=getattr(F.sk,'second',None); return (list(q)*2)[:2] if q and c!='skill' and int((P.get('design') or {}).get('seed',0))%2==0 and int((P.get('design') or {}).get('seed',0))>0 else None
     if c=='footage': return [F.col.second,F.col.other[2]] if not F.faceless else None
     q=re.findall(r'#[0-9a-fA-F]{6}',str(c))
     if not q: raise Bad('"colours": own, footage, or one to three like ["#0B2A4A","#F2B25C"]')
@@ -168,12 +169,13 @@ def film(path):
                 if p is R[-1] and not p.near:
                     if p.end-a.t0>11.: F.warn.append('from %.1f to %.1f s he is not seen (more than 11 s): leave out the picture of one sentence in between, or take one that shows him (%s)'%(a.t0,p.end,', '.join(n for n,q in PI.items() if q.get('him'))))
                     a=None
+    if F.faceless and SK.fam=='2D' and L: L[0].t0=-.9      # a drawn film without a speaker: its first picture has already begun when the film begins
     F.runs=runs; from .turns import soft
     sf=lambda q:q if q is not None else (soft(16),1.0)
     for i,R in enumerate(runs):
         mk=(R[0].R.get('place') or SK.place)(F,R,i); nx=runs[i+1][0] if i+1<len(runs) else None; e=R[-1]; last=e.end>=F.dur-.01; near=e.near; tn=sf(SK.turn(F,i) if callable(SK.turn) else SK.turn); it=R[0].R.get('wet') or sf(SK.into(F,i) if callable(SK.into) else SK.into)
         t1=F.dur+1 if last else nx.t0+tn[1] if near else e.end+mk.back; mk.R=R; mk.k=i; mk.t1=t1; mk.go_in=i>0 and runs[i-1][-1].near; mk.go_out=near or last
-        F.shoot(mk,R[0].t0,t1,mk.y,into=tn[1] if near and not last else 0.,soak=tn[0] if near and not last else None,**(dict(wet=(None,soft(16)),turn=1.0) if mk.him and mk.far else {} if mk.him else dict(wet=it[0],turn=it[1])))
+        F.shoot(mk,max(0.,R[0].t0),t1,mk.y,into=tn[1] if near and not last else 0.,soak=tn[0] if near and not last else None,**(dict(wet=(None,soft(16)),turn=1.0) if mk.him and mk.far else {} if mk.him else dict(wet=it[0],turn=it[1])))
     say(F,P); nm=os.path.splitext(os.path.basename(path))[0]; q=dict(P); q.pop('keys',None); hs=hashlib.sha1((json.dumps(q,sort_keys=True)+str(os.path.getmtime(vo))).encode()).hexdigest()[:8]; ef=lambda k:os.path.join(base,'.%s.%s.%d.ev'%(nm,hs,k))
     def built(mk):      # a place is there: its events are known (for the sounds)
         if hasattr(mk,'R') and not os.path.exists(ef(mk.k)): t='%s.%d'%(ef(mk.k),os.getpid()); f=open(t,'w'); json.dump({str(p.i):p.ev for p in mk.R},f); f.close(); os.replace(t,ef(mk.k))

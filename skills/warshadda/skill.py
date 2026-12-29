@@ -4,7 +4,7 @@ from studio.skill import Skill
 BIG='big-shoulders-display-800'
 SK=Skill('warshadda','Warshadda','3D',(BIG,BIG),'box',accent='#C98A1E',run=4,rs=1.,first=1.6,
   look='a bright wall of cream plaster and light oak in the sun; machines of cream enamel, brass, dark green and orange hang on it: levers, gauges, wheels, counters, small doors; heavy narrow letters',
-  good='steps, how something works, a system, money, results, before and after',colours='the green enamel takes your first colour, orange and amber the second; oak, plaster, cream and brass stay',place=hall,step=(2.7,4.6),lead=1.25,dy=.42)
+  good='steps, how something works, a system, money, results, before and after',second=('#234B73', '#D9822B'),colours='the green enamel takes your first colour, orange and amber the second; oak, plaster, cream and brass stay',place=hall,step=(2.7,4.6),lead=1.25,dy=.42)
 pic=SK.pic; CRE,INK='#EFE1CE','#1A1612'; GRN,GRD,AMB,ORA='#2C5A3E','#1D3A2A','#D98A18','#C24A22'; SL=dict(top='LACAG')
 def paints(F):
     global GRN,GRD,AMB,ORA

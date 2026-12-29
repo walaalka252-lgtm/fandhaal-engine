@@ -5,7 +5,7 @@ from studio.skill import Skill
 FG,HK='familjen-grotesk-700','hanken-grotesk-700'
 SK=Skill('nalka-gudaha','Nalka Gudaha','2D',('hanken-grotesk-700','familjen-grotesk-700'),'plain',accent='#8FDCFF',run=1,rs=1.,first=1.6,
   look='drawn: a deep blue to cyan room with light in it; people as dark shapes with a fine white line of light round them, light inside the chest and the head; handwriting that shines like a neon tube; red only for what hurts',
-  good='the mind, feelings, worry, sleep, relations, who you are, advice for the soul',colours='the light takes your first cold colour (blue, green, violet); red stays for what hurts',place=sheet_,
+  good='the mind, feelings, worry, sleep, relations, who you are, advice for the soul',second=('#6FE0CF',),colours='the light takes your first cold colour (blue, green, violet); red stays for what hurts',place=sheet_,
   into=(circle((540,900),'#CFEFFF',10.),1.3),turn=lambda F,i:((soft(22),1.10) if i%3 else (circle(((690,820),(400,1000))[i//3%2] if F.tall else ((1180,540),(760,540))[i//3%2],'#CFEFFF',9.),1.25)))
 pic=SK.pic; SMP=skia.SamplingOptions(skia.CubicResampler.Mitchell()); GO=bez(.45,.0,.25,1.); DRIFT=bez(.35,.1,.45,1.); RED='#FF5E6C'
 def tone(F):

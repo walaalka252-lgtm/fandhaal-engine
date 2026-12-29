@@ -1,6 +1,6 @@
 films/*
 !films/.keep
-!films/start.py
+!films/.keep
 *.work
 __pycache__
 *.so

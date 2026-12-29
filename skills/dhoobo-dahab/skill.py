@@ -7,7 +7,7 @@ from scipy.interpolate import PchipInterpolator
 MAR='marcellus-400'; SANS='rethink-sans-700'
 SK=Skill('dhoobo-dahab','Dhoobo iyo Dahab','3D',(SANS,SANS),'line',accent='#F2BC55',run=1,rs=1.,first=1.7,
   look='white porcelain painted in cobalt blue and wine red with thin gold, on a dark plum table that shines like water; a white window light, a red lamp on the right and a blue one on the left; things break into pieces and gold joins them again',
-  good='advice for life, feelings, failure and beginning again, habits, patience, faith, family',colours='cobalt takes your first colour, wine red the second; porcelain, gold and the dark table stay',place=whole,
+  good='advice for life, feelings, failure and beginning again, habits, patience, faith, family',second=('#1F7A5C', '#B5452A'),colours='cobalt takes your first colour, wine red the second; porcelain, gold and the dark table stay',place=whole,
   into=(circle((540,900),'#E9B24A',13.),1.3),turn=lambda F,i:((soft(18),1.10) if i%2==0 else (circle(((420,1000),(690,940))[i//2%2] if F.tall else ((760,560),(1160,560))[i//2%2],'#E9B24A',12.),1.25)))
 pic=SK.pic; one=lambda *q:(lambda p:([p.addPath(a) for a in q],p)[1])(skia.Path())
 F=None; W,H=1080,1920; NOW=[None]; WF=[1.,(0,0,0),(0,0,0)]; HIM=[False]; PLUM,INKP,RED,BLU='#3A2636','#1A0E16','#FF2C5E','#4A86E8'; COB0,WINE0=COB,WINE; TY=0.; TZ=0.; _K={}

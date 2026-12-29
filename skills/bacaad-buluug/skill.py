@@ -5,7 +5,7 @@ from studio.skill import Skill
 def wind(A,B,k): return blow(wind.F,A,B,k)
 SK=Skill('bacaad-buluug','Bacaad Buluug','2.5D',('hanken-grotesk-700','playfair-display-500i'),'gold',accent='#FFDD93',run=3,rs=1.,
   look='blue sand at night in the light of the moon, seen from above: words and signs drawn with a white pencil, round stones, footprints, people with long shadows, light in the grooves',
-  good='the soul, thoughts, faith in oneself, feelings, questions, calm talks',colours='the sand takes your first colour, the stones of the bad side and the lights the second; moon, white stones and pencil stay',place=place,turn=lambda F,i:(wind,1.5))
+  good='the soul, thoughts, faith in oneself, feelings, questions, calm talks',second=('#2E9A97', '#E0803A'),colours='the sand takes your first colour, the stones of the bad side and the lights the second; moon, white stones and pencil stay',place=place,turn=lambda F,i:(wind,1.5))
 pic=SK.pic; PENAWAY=((520,-520,330),(560,420,330)); MOON=(-.76,-.52,.36); SD=math.degrees(math.atan2(-MOON[1],-MOON[0]))
 STONE=('#46C4EE','#A9E4F8','#2E9FD2','#E6F4F8'); RED=('#D63A31','#8E1F22','#E8564A','#5A1A20')
 def table(F,at,r):

@@ -62,7 +62,7 @@ class Face:
     def shape(s,txt):
         if txt not in s.sh:
             b=hb.Buffer(); b.add_str(txt); b.guess_segment_properties(); hb.shape(s.hf,b,{'kern':True,'liga':True}); x=0; o=[]
-            for i,p in zip(b.glyph_infos,b.glyph_positions): o.append((i.codepoint,i.cluster,(x+p.x_offset)/s.upm)); x+=p.x_advance
+            for i,p in zip(b.glyph_infos or (),b.glyph_positions or ()): o.append((i.codepoint,i.cluster,(x+p.x_offset)/s.upm)); x+=p.x_advance
             s.sh[txt]=(tuple(o),x/s.upm)
         return s.sh[txt]
 @functools.lru_cache(128)

@@ -7,7 +7,7 @@ from studio.skill import Skill
 SER='young-serif-400'; WARM='#FFC27A'; ICE='#9FC2E8'; BRASS='#D6A650'
 SK=Skill('taariikh-3d','Taariikh 3D','3D',(SER,SER),'line',accent='#FFB866',run=1,rs=1.,first=1.7,
   look='real places in space at night or at dusk: deep blue air, one warm light (lamps, lit round windows of brass), wet stone, wood, brass, sea; small people without faces in the clothes of their time; classic serif letters on brass and stone',
-  good='true stories, history, events, countries, journeys, disasters, famous people',colours='the warm light takes your first colour if it is warm; the night stays blue',place=whole,
+  good='true stories, history, events, countries, journeys, disasters, famous people',second=('#FF8E5A',),colours='the warm light takes your first colour if it is warm; the night stays blue',place=whole,
   into=(circle((540,900),'#D6A650',15.),1.3),turn=lambda F,i:((soft(16),1.05) if i%3==0 else (circle(((420,820),(700,900))[i%2] if F.tall else ((760,520),(1180,540))[i%2],'#D6A650',13.),1.25) if i%3==1 else (soft(24),1.15)))
 pic=SK.pic; ZIN=lambda f,e=GO:(lambda k:1-(f**(1-e(clamp(k)))-1)/(f-1)); ZOUT=lambda f,e=GO:(lambda k:(f**e(clamp(k))-1)/(f-1))
 F=None; W,H=1080,1920; NOW=[None]; WF=[1.,(0,0,0),(0,0,0)]; SET=['soomaali']; HIM=[False]; SL={}; CYC=[0]
@@ -488,7 +488,7 @@ def frontpage(o,w=62.,h=84.,q=15.):
             while yy<h-3: cv.drawLine(x,yy,x+cw*(1. if r.rand()>.16 else .3+.5*r.rand()),yy,stroke(ink,.62,.42)); yy+=1.28
             c and cv.drawLine(x-.8,y,x-.8,h-3,stroke(ink,.08,.6))
     return np.ascontiguousarray(printed(w,h,d,q,'#D2C4A2')[...,:3])
-@pic('news, the whole world heard it, the papers wrote, a scandal, a headline','an old newspaper lands on the desk under the lamp: its name, the date, a headline in heavy letters',least=2.8,group='qoraal',snd=(('head','foley-paper-slide',-.75,-3.),),head=('Doontii way qarantay',34),name=('WARGEYSKA',16),date=('',24),art=('markab',9),where=('',20))
+@pic('news, the whole world heard it, the papers wrote, a scandal, a headline','an old newspaper lands on the desk under the lamp: its name, the date, a headline in heavy letters',least=2.8,group='qoraal',snd=(('head','foley-paper-slide',-.75,-3.),),head=('Markabkii wuu degay',34),name=('WARGEYSKA',16),date=('',24),art=('markab',9),where=('',20))
 def wargeys(D,p):
     begin(D,(p.t0,0.),rate=1.,wide=(.80,(0,0,0),(0,0,0))); S,D_=study(); t1=max(.75,p.T('head',.25)-p.t0); w,h=.62*1.36,.84*1.36; im=frontpage(p.o); sk=Skin(img=im,rough=.85,two=True); nx,nz=26,34
     def sheet_(k,t): u,v=np.meshgrid(np.linspace(-.5,.5,nx),np.linspace(-.5,.5,nz)); a=1-k; y=.026+.005*np.sin(u*9+1)*np.sin(v*5)+a*(.16*np.sin((v+.5)*3.0+a*2)+.10*u*u*4)+.010*np.exp(-((u-.0)/.05)**2); return grid(np.stack([u*w,y,v*h],-1),np.stack([u+.5,v+.5],-1),True)

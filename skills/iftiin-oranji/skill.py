@@ -5,7 +5,7 @@ from studio.skill import Skill
 UB,ON,ON5='unbounded-600','onest-700','onest-500'
 SK=Skill('iftiin-oranji','Iftiin Oranji','2D',(ON,UB),'box',accent='#FFB867',run=1,rs=1.,first=1.6,
   look='drawn in light: a nearly black brown room with a soft orange haze; rings, lines, lamps, screens and sparks of orange light that glow and lie in the dark floor; heavy round letters, white to orange',
-  good='motivation, goals, plans, habits, numbers, health, social media, a new year',colours='the orange light takes your first colour if it is warm (else it keeps its orange); the room stays dark',place=sheet_,
+  good='motivation, goals, plans, habits, numbers, health, social media, a new year',second=('#FFC24A',),colours='the orange light takes your first colour if it is warm (else it keeps its orange); the room stays dark',place=sheet_,
   into=(circle((540,900),'#FFB35A',12.),1.3),turn=lambda F,i:((soft(20),1.05) if i%3 else (circle(((420,1000),(690,760))[i//3%2] if F.tall else ((760,560),(1180,520))[i//3%2],'#FFB35A',10.),1.25)))
 pic=SK.pic; _S={}; TWD,THD=432,768
 def tone(F):
@@ -131,7 +131,7 @@ def dadweyne(B,p):
 def giraan(B,p):
     O.use(B.W,B.H); Cam=O.bow.Cam; W,H,C=B.W,B.H,B.T; g=lambda s:float(re.sub(r'[^\d.]','',str(s)) or 0); of=max(1.,g(p.o['of']) or 365.); nb=g(p.o['number']); ND=int(clamp(of,48,365)); LEFT=int(clamp(round(ND*clamp(nb/of)),1,ND)); t1=p.T('number',.25); L=p.end-p.t0+1.2; RD=3.62; ii=np.arange(ND); lit=ii>=ND-LEFT; far_=cmixs('#4A1A0C',C.glow,.28)
     def paint(t):
-        S=B.sheet(); cv,lt=S.cv,S.lt; lf=t-p.t0; k=P(t,p.t0,min(4.4,L),bez(.3,.05,.3,1)); cy=(mix(.545,.585,k) if B.tall else mix(.62,.66,k))*H; cam=Cam((0,mix(1.6,6.3,k),mix(-8.4,-14.3,k)),(0,mix(.5,-.1,k),mix(0,.3,k)),mix(52,50,k) if B.tall else mix(30,28,k),W*(.5 if B.tall else .63),cy); rot=mix(-.62,-.16,P(t,p.t0,5.2,bez(.25,.1,.3,1)))+.02*lf; an=-math.pi/2+rot+2*math.pi*(ii-(ND-LEFT*.5))/ND; ps=np.stack([RD*np.cos(an),0*an,RD*np.sin(an)],-1); gr=np.array([P(t,p.t0+.05+i*1.2/ND,1.0,ENTER) for i in ii]); b1=P(t,t1-.25,.9,SOFT); h=np.where(lit,1.05*(.5+.5*b1)+.06*np.sin(ii*.7+t*2.2),.50+.05*np.sin(ii*.35-t*1.4))*gr; up=ps.copy(); up[:,1]=h; dn=ps.copy(); dn[:,1]=-h; A,z=cam(ps); U,_=cam(up); D_,_=cam(dn); wk=365./ND
+        S=B.sheet(); cv,lt=S.cv,S.lt; lf=t-p.t0; k=P(t,p.t0,min(4.4,L),bez(.3,.05,.3,1)); cy=(mix(.545,.585,k) if B.tall else mix(.55,.585,k))*H; cam=Cam((0,mix(1.6,6.3,k),mix(-8.4,-14.3,k)),(0,mix(.5,-.1,k),mix(0,.3,k)),mix(52,50,k) if B.tall else mix(33,31,k),W*(.5 if B.tall else .63),cy); rot=mix(-.62,-.16,P(t,p.t0,5.2,bez(.25,.1,.3,1)))+.02*lf; an=-math.pi/2+rot+2*math.pi*(ii-(ND-LEFT*.5))/ND; ps=np.stack([RD*np.cos(an),0*an,RD*np.sin(an)],-1); gr=np.array([P(t,p.t0+.05+i*1.2/ND,1.0,ENTER) for i in ii]); b1=P(t,t1-.25,.9,SOFT); h=np.where(lit,1.05*(.5+.5*b1)+.06*np.sin(ii*.7+t*2.2),.50+.05*np.sin(ii*.35-t*1.4))*gr; up=ps.copy(); up[:,1]=h; dn=ps.copy(); dn[:,1]=-h; A,z=cam(ps); U,_=cam(up); D_,_=cam(dn); wk=365./ND
         for i in np.argsort(-z):
             kz=cam.k/z[i]; fa=clamp((19.5-z[i])/8.5,.16,1); wd=(.030 if lit[i] else .021)*kz*min(2.2,wk**.6)
             if lit[i]: f=(i-(ND-LEFT))/LEFT; c=cmixs(C.glow,'#FFE2B4',(.25+.6*f)*b1+.1*(1-b1)); al=.95

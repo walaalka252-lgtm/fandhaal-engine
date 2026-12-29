@@ -3,7 +3,7 @@ from studio.desk import *
 from studio.skill import Skill
 SK=Skill('miis-qorrax','Miis Qorrax','2.5D',('hanken-grotesk-700','playfair-display-500i'),'gold',accent='#F2C35B',run=4,rs=1.,
   look='light oak boards in the morning sun, moving palm shadows, kraft paper, gold, a little pink and leaf green; everything is seen from above',
-  good='online business, selling, money, a shop, a product, advice for work',colours='the pink (awning, watch strap, pen, labels) and the leaf green (button, floor of the maze, tick) take your colours; boards, sun, gold and kraft stay',place=place)
+  good='online business, selling, money, a shop, a product, advice for work',second=('#D9795B', '#1F5E5B'),colours='the pink (awning, watch strap, pen, labels) and the leaf green (button, floor of the maze, tick) take your colours; boards, sun, gold and kraft stay',place=place)
 pic=SK.pic; PINK,GREEN,INK,KRAFT='#E3A59C','#4C6A40','#3A2A1E','#C99F70'
 def table(F,at,r):
     S=Place(F,slats(),phone(F.W,F.H,rim='#D8BFA2',rough=.40,coat=.10,gloss=.25) if not F.faceless else False,sun=(-.62,-.50,.66),light=2.0); S.look=dict(vig=.16,bl=.035); S.air=.40; S.glow=1.13; S.hmax=300.; lv=[]
@@ -87,7 +87,7 @@ def rasiidh(D,p):
     N.up=both; D.add(N); D.pen(N,[rg]); y0=N.y; D.tick(lambda t:setattr(N,'y',y0-(1-E_(t,p.t0+.35,1.2))*(h*.72 if D.tall else 700)) if p.t0>0 else None); D.view(0,0,-40 if D.tall else 10,1080 if D.tall else 1900,h*k0+120,tilt=11); D.decor(*(((-640,900),(620,-1000),(640,620)) if D.tall else ((-900,-300),(940,380),(-960,520))))
 def chroma(c): return lch(c)[1]
 # ================================================================ the shop
-@pic('a shop on the phone, selling online, a product page, an app that is built or uploaded','a phone with a shop: awning, four products, a button that fills; parcels, the sign of the shop above it',least=3.0,half=(740,1250),wide=(1300,800),group='dukaan',snd=(('button','click-tap-soft',.10,-2.),('done','click-latch-soft',.10,-4.)),name=('Dukaankayga',14),goods=(['saacad','koob','ookiyaale','kareem'],(12,4,4)),names=([],(12,0,4)),prices=([],(7,0,4)),button=('Upload',12),done=('Waa furan yahay',16),sign=('XIRAN',9),sign2=('FURAN',9))
+@pic('a shop on the phone, selling online, a product page, an app that is built or uploaded','a phone with a shop: awning, four products, a button that fills; parcels, the sign of the shop above it',least=3.0,half=(740,1250),wide=(1300,800),group='dukaan',snd=(('button','click-tap-soft',.10,-2.),('done','click-latch-soft',.10,-4.)),name=('Dukaankayga',14),goods=(['saacad','koob','ookiyaale','kareem'],(12,4,4)),names=([],(12,0,4)),prices=([],(7,0,4)),button=('Upload',12),done=('Wuu furan yahay',16),sign=('XIRAN',9),sign2=('FURAN',9))
 def dukaan(D,p):
     L=D.L; g=goods_(D,p.o['goods']); nm=list(p.o['names'])+['']*4; pr_=list(p.o['prices'])+['']*4; x,y=D.loc(*((0,110) if D.tall else (-260,0))); a=min(p.T('name',.12),p.t0+.95); te=max(a+1.2,p.T('button',.50)); dn=max(te+1.2,p.T('done',.86)); Z=Shop(dict(open=a-.15,tiles=[a+.30+i*.16 for i in range(4)],press=te,stuck=(dn-.01,.98),done=(dn,dn+.35)),dict(name=p.o['name'],button=p.o['button'],stuck=' ',done=p.o['done']),[(good(k,L),nm[i],pr_[i]) for i,k in enumerate(g)],x=x,y=y,rot=2.,a=L.a,b=L.good); D.add(Z.th)
     if p.o['sign']: sx,sy=D.loc(*((-10,-875) if D.tall else (820,-120))); DoorSign(D.S,p.o['sign'],p.o['sign2'] or p.o['sign'],dn-.05,x=sx,y=sy,rot=-3.,w=800,h=330,nail=(0.,-300.),lift=165.,cols=(L.bad,L.good))

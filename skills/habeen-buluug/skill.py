@@ -6,7 +6,7 @@ from studio.skill import Skill
 BO,BI,CAP='bodoni-moda-500','bodoni-moda-400i','hanken-grotesk-700'
 SK=Skill('habeen-buluug','Habeen Buluug','2D',('hanken-grotesk-700',BI),'line',accent='#FFC98A',run=1,rs=1.,first=1.6,
   look='drawn: a deep blue night with stars and one warm amber light; classic high-contrast letters (Bodoni) with a slanted second voice, small capitals in amber; old paper, engraving, sea that mirrors',
-  good='documentary, true events, investigation, news, ships and the sea, places, what happened when',colours='the warm light and the small capitals take your first colour if it is warm; the night stays blue',place=sheet_,
+  good='documentary, true events, investigation, news, ships and the sea, places, what happened when',second=('#FF9A7A',),colours='the warm light and the small capitals take your first colour if it is warm; the night stays blue',place=sheet_,
   into=(circle((540,900),'#9DB8E8',12.),1.3),turn=lambda F,i:((soft(20),1.10) if i%3 else (circle(((420,760),(690,1040))[i//3%2] if F.tall else ((760,520),(1180,560))[i//3%2],'#9DB8E8',10.),1.25)))
 pic=SK.pic; IV='#F4EDE1'
 def tone(F):

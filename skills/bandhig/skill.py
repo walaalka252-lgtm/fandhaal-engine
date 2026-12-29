@@ -5,7 +5,7 @@ from studio.skill import Skill
 UB,ON='unbounded-600','onest-700'
 SK=Skill('bandhig','Bandhig','3D',(ON,UB),'loud',accent='#FFC23D',run=1,rs=1.,first=1.7,
   look='a bright stage: soft pink waves with warm light behind them, cream podiums with gold rims, large orange or gold letters, real things on turning stands; round windows; the next picture opens as a circle',
-  good='advertising, a product, a restaurant, an offer, prices, a brand',colours='the pink of the stage takes your first colour, the orange letters and stamps the second; cream and gold stay',place=stage,
+  good='advertising, a product, a restaurant, an offer, prices, a brand',second=('#8FCFC0', '#E0562E'),colours='the pink of the stage takes your first colour, the orange letters and stamps the second; cream and gold stay',place=stage,
   into=(circle((540,1000),'#FFF2E4',11.),1.25),turn=lambda F,i:(circle(((540,760),(700,900),(380,860))[i%3] if F.tall else ((960,520),(1240,560),(700,520))[i%3],'#FFF2E4',11.),1.2))
 pic=SK.pic; SOFT=bez(.42,.0,.42,1.); _run=P
 class Goob:
