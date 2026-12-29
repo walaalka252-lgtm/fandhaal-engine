@@ -234,3 +234,10 @@ def stage(F,R,k):
     p=R[0]
     def mk(): mk.d=Stagehand(F,p,k); return mk.d.S
     y0=1690. if F.tall else 1000.; mk.him=False; mk.far=False; mk.back=F.sk.into[1] if isinstance(F.sk.into,tuple) else 1.25; mk.y=lambda t:(getattr(mk,'d',None) and mk.d.ys) or y0; return mk
+# ---------------------------------------------------------------- a picture that builds its whole world itself: it returns the World (or a Later)
+class Whole:
+    def __init__(s,F,p,k): s.F,s.p,s.k,s.tall,s.him,s.ys=F,p,k,F.tall,not F.faceless,None; s.r=np.random.RandomState((F.sd+31*k)%(2**31))
+def whole(F,R,k):
+    p=R[0]
+    def mk(): mk.d=D=Whole(F,p,k); S=p.R['fn'](D,p); return S.done() if isinstance(S,Later) else S
+    y0=1690. if F.tall else 1000.; mk.him=False; mk.far=False; mk.back=F.sk.into[1] if isinstance(F.sk.into,tuple) else 1.25; mk.y=lambda t:(getattr(mk,'d',None) and mk.d.ys) or y0; return mk
