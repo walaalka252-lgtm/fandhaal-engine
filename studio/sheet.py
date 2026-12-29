@@ -1,6 +1,6 @@
 """python3 -m studio.sheet SKILL OUT.jpg [9:16|16:9] [names …] [--at .6 .93] [--voice FILE.mp4] : every kind of picture of a skill, drawn once.
 For the ones who build and check the skills; the sheets skills/<id>/refs.jpg are made with it. A made-up voice of seven seconds stands behind each picture."""
-import sys,os,json,tempfile
+import sys,os,json,tempfile,re
 HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,os.path.dirname(HERE))
 LOOK={'fam':[],'lamp':[],'Lb':.24,'L10':.1,'L90':.5,'chroma':0.,'red':None}
 def voice(d,tall,face,dur=7.,words=None,name='my.json'):
@@ -10,6 +10,10 @@ def voice(d,tall,face,dur=7.,words=None,name='my.json'):
     else: D['face']=[.35,.17,.65,.52] if tall else [.40,.10,.60,.62]
     p=os.path.join(d,name); json.dump(D,open(p,'w')); return p
 def one(a):
+    try: return one_(a)
+    except Exception as e:
+        import traceback,numpy as np; L=[q for q in traceback.format_exc().split('\n') if 'line ' in q and ('skills' in q or 'studio' in q)]; sk,n,tall,at,*_=a; return n,[np.zeros((1920,1080,3) if tall else (1080,1920,3),np.uint8) for _ in at],['ERROR %s: %s | %s'%(type(e).__name__,str(e)[:160],' < '.join(re.sub(r'.*/(\w[\w.-]*)", line (\d+), in (\w+)',r'\1:\2 \3',q.strip()) for q in L[-3:][::-1]))]
+def one_(a):
     sk,n,tall,at,rs,face,over,seed=a; import cv2; cv2.setNumThreads(1); from roll import load
     from studio.skill import load as L; R=L(sk).PICS[n]
     with tempfile.TemporaryDirectory() as d:

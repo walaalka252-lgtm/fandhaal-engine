@@ -171,7 +171,7 @@ def film(path):
     F.runs=runs; from .turns import soft
     sf=lambda q:q if q is not None else (soft(16),1.0)
     for i,R in enumerate(runs):
-        mk=SK.place(F,R,i); nx=runs[i+1][0] if i+1<len(runs) else None; e=R[-1]; last=e.end>=F.dur-.01; near=e.near; tn=sf(SK.turn(F,i) if callable(SK.turn) else SK.turn); it=sf(SK.into(F,i) if callable(SK.into) else SK.into)
+        mk=(R[0].R.get('place') or SK.place)(F,R,i); nx=runs[i+1][0] if i+1<len(runs) else None; e=R[-1]; last=e.end>=F.dur-.01; near=e.near; tn=sf(SK.turn(F,i) if callable(SK.turn) else SK.turn); it=R[0].R.get('wet') or sf(SK.into(F,i) if callable(SK.into) else SK.into)
         t1=F.dur+1 if last else nx.t0+tn[1] if near else e.end+mk.back; mk.R=R; mk.k=i; mk.t1=t1; mk.go_in=i>0 and runs[i-1][-1].near; mk.go_out=near or last
         F.shoot(mk,R[0].t0,t1,mk.y,into=tn[1] if near and not last else 0.,soak=tn[0] if near and not last else None,**(dict(wet=(None,soft(16)),turn=1.0) if mk.him and mk.far else {} if mk.him else dict(wet=it[0],turn=it[1])))
     say(F,P); nm=os.path.splitext(os.path.basename(path))[0]; q=dict(P); q.pop('keys',None); hs=hashlib.sha1((json.dumps(q,sort_keys=True)+str(os.path.getmtime(vo))).encode()).hexdigest()[:8]; ef=lambda k:os.path.join(base,'.%s.%s.%d.ev'%(nm,hs,k))
