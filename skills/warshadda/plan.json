@@ -1,0 +1,9 @@
+{"said":["1 Ganacsigu waa mishiin.", "2 Qorshe, shaqo iyo natiijo ayaa isku xiran.", "3 Tallaabo kasta kor ayay ku qaaddaa.", "4 Markaad go'aan qaadato oo aad HAA tiraahdo,", "5 albaabbo badan ayaa kuu furma."],
+ "voice":"my.json","skill":"warshadda","design":{"seed":1},
+ "keys":["mishiin", "qorshe", "shaqo", "natiijo", "kor", "HAA", "albaabbo"],
+ "pictures":[
+  {"s": "1", "pic": "mishiin", "name": "GANACSI"},
+  {"s": "2", "pic": "giiraan", "words": ["qorshe", "shaqo", "natiijo"]},
+  {"s": "3", "pic": "wiish", "thing": "dukaan", "word": "HORUMAR"},
+  {"s": "4", "pic": "haamaya", "first": "MAYA", "second": "HAA"},
+  {"s": "5", "pic": "albaabbo"}]}

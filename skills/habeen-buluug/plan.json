@@ -1,0 +1,9 @@
+{"said":["1 Sannadkii 1912, markabkii ugu weynaa adduunka ayaa shiraacday.", "2 Wuxuu ka baxay Ingiriiska, wuxuuna u socday New York.", "3 Habeen qabow, badda aad ayay u degganayd.", "4 Laakiin buur baraf ah ayaa ku qarsoonayd.", "5 In ka badan 1500 qof ayaa ku dhimatay."],
+ "voice":"my.json","skill":"habeen-buluug","design":{"seed":1},
+ "keys":["1912", "ugu", "weynaa", "new", "york", "degganayd", "qarsoonayd", "1500"],
+ "pictures":[
+  {"s": "1", "pic": "markab", "word": "ugu weynaa", "kicker": "markabkii", "name": "TITANIC"},
+  {"s": "2", "pic": "dunida", "places": ["Southampton", "New York"]},
+  {"s": "3", "pic": "badda", "number": "14", "line": "Abriil", "kicker": "habeenkii", "ship": "markab"},
+  {"s": "4", "pic": "qarsoon", "word": "halista", "line": "oo qarsoon"},
+  {"s": "5", "pic": "tirada", "number": "1500", "of": "2200", "word": "qof ayaa ku dhimatay"}]}

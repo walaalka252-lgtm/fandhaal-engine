@@ -1,0 +1,9 @@
+{"said":["1 Sannad cusub ayaa soo socda.", "2 Dad badan berri ayay dhahaan, adigu maanta dheh.", "3 Bilow, xitaa haddii aad cabsanayso.", "4 Qorshe yar, hadaf cad, kadibna yool weyn.", "5 Fursaddu way kuu furan tahay."],
+ "voice":"my.json","skill":"iftiin-oranji","design":{"seed":1},
+ "keys":["cusub", "berri", "maanta", "bilow", "qorshe", "hadaf", "yool", "fursaddu"],
+ "pictures":[
+  {"s": "1", "pic": "giraan", "number": "365", "word": "maalmood", "kicker": "waxaad haysataa", "of": "365"},
+  {"s": "2", "pic": "kala", "bad": "berri", "good": "maanta"},
+  {"s": "3", "pic": "eray", "word": "BILOW"},
+  {"s": "4", "pic": "buuro", "peaks": ["Qorshe", "Hadaf", "Yool weyn"]},
+  {"s": "5", "pic": "albaab", "word": "fursad"}]}

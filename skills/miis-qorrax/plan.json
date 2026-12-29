@@ -1,0 +1,9 @@
+{"said":["1 Ma rabtaa dukaan online ah?", "2 Sawirro nadiif ah soo geli.", "3 Qiimahana si cad u qor.", "4 Macmiilka degdeg ugu jawaab.", "5 Maalinba maalinta ka dambaysa, dukaankaagu wuu kori doonaa."],
+ "voice":"my.json","skill":"miis-qorrax","design":{"seed":1},
+ "keys":["online", "nadiif", "cad", "degdeg", "kori"],
+ "pictures":[
+  {"s": "1", "pic": "dukaan", "name": "Dukaankaaga", "goods": ["saacad", "koob", "ookiyaale", "kareem"], "button": "Fur", "done": "Wuu furan yahay"},
+  {"s": "2", "pic": "sawir", "goods": ["saacad", "kareem"], "names": ["Saacad", "Kareem"]},
+  {"s": "3", "pic": "qiime", "name": "Saacad", "old": "$40", "new": "$25", "goods": "saacad"},
+  {"s": "4", "pic": "fariin", "who": "Macmiil", "msgs": ["Waa imisa?", ">Waa $25", "Waan qaadanayaa!"]},
+  {"s": "5", "pic": "geed", "word": "dukaankaagu"}]}

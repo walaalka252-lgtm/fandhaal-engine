@@ -1,0 +1,9 @@
+{"said":["1 Maanta waxaan soo bandhigaynaa wax cusub.", "2 Qahwe, keeg iyo cabitaan qabow.", "3 Qiimuhu wuxuu ahaa afartan doolar,", "4 hadda waa labaatan iyo shan.", "5 Macaamiishu shan xiddigood ayay siiyeen.", "6 Hadda taleefankaaga ka dalbo."],
+ "voice":"my.json","skill":"bandhig","design":{"seed":1},
+ "keys":["cusub", "qahwe", "keeg", "cabitaan", "shan", "dalbo"],
+ "pictures":[
+  {"s": "1", "pic": "eray", "word": "CUSUB"},
+  {"s": "2", "pic": "wareeg", "things": ["qahwe", "keeg", "donut", "cabitaan"]},
+  {"s": "3-4", "pic": "qiimo", "old": "$40", "new": "$25", "off": "-37%"},
+  {"s": "5", "pic": "xiddigo", "stars": "5", "word": "Tayo sare", "thing": "keeg"},
+  {"s": "6", "pic": "taleefan", "name": "Dalbo hadda", "button": "DALBO", "thing": "qahwe"}]}

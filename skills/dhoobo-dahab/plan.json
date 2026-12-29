@@ -1,0 +1,9 @@
+{"said":["1 Nolosha wax badan ayaa ku jaba.", "2 Laakiin jabku dhammaad ma aha,", "3 dahab ayaa lagu dhisi karaa.", "4 Qoyska oo isu yimid,", "5 iyo sabir yar ayaa ku filan.", "6 Waaberi cusub ayaa soo baxaya."],
+ "voice":"my.json","skill":"dhoobo-dahab","design":{"seed":1},
+ "keys":["jaba", "dahab", "qoyska", "sabir", "waaberi"],
+ "pictures":[
+  {"s": "1", "pic": "jab", "broken": "jaba"},
+  {"s": "2-3", "pic": "dahab", "mended": "dhisi", "word": ""},
+  {"s": "4", "pic": "qoys", "who": ["aabbo", "hooyo", "gabadh"], "word": "qoyska"},
+  {"s": "5", "pic": "eray", "word": "SABIR"},
+  {"s": "6", "pic": "waaberi", "word": "Waaberi"}]}

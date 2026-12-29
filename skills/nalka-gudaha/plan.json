@@ -1,0 +1,9 @@
+{"said":["1 Mararka qaar maskaxdu way buuxsantaa.", "2 Shaqo, lacag iyo qoys.", "3 Qalbiguna wuu daallan yahay.", "4 Neefso, kadibna sii daa.", "5 Rajadu had iyo jeer way jirtaa."],
+ "voice":"my.json","skill":"nalka-gudaha","design":{"seed":1},
+ "keys":["maskaxdu", "shaqo", "lacag", "qoys", "qalbiguna", "neefso", "rajadu"],
+ "pictures":[
+  {"s": "1", "pic": "madax", "word": "maskaxda"},
+  {"s": "2", "pic": "fikrado", "words": ["shaqo", "lacag", "qoys"]},
+  {"s": "3", "pic": "qalbi", "word": "qalbiga"},
+  {"s": "4", "pic": "neefso", "first": "neefso", "then": "sii daa"},
+  {"s": "5", "pic": "god", "word": "rajo"}]}

@@ -1,0 +1,8 @@
+{"said":["1 Naftu waxay u baahan tahay deggenaansho.", "2 Cabsida tirtir, kalsoonina ku beddel.", "3 Laba waddo ayaa kuu furan: shaki iyo kalsooni.", "4 Dulqaadku waa geed, miro badan ayuu dhalaa."],
+ "voice":"my.json","skill":"bacaad-buluug","design":{"seed":1},
+ "keys":["naftu", "cabsida", "kalsoonina", "shaki", "kalsooni", "dulqaadku"],
+ "pictures":[
+  {"s": "1", "pic": "eray", "word": "naftu"},
+  {"s": "2", "pic": "masax", "old": "cabsi", "new": "kalsooni"},
+  {"s": "3", "pic": "wadiiqo", "left": "shaki", "right": "kalsooni", "take": "midig"},
+  {"s": "4", "pic": "geed", "word": "dulqaad"}]}

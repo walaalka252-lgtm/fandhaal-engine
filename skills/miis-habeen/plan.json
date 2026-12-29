@@ -1,0 +1,9 @@
+{"said":["1 Soddon maalmood ayaa noloshaada beddeli kara.", "2 Caawa hadafkaaga qor.", "3 Saddex shay oo keliya dooro.", "4 Haddii aad lunto, jihadaada eeg.", "5 Runtu waxay ku jirtaa dadaalka maalin kasta."],
+ "voice":"my.json","skill":"miis-habeen","design":{"seed":1},
+ "keys":["soddon", "hadafkaaga", "saddex", "jihadaada", "runtu"],
+ "pictures":[
+  {"s": "1", "pic": "kalandar", "number": "30", "word": "maalmood", "top": "waxaad haysataa"},
+  {"s": "2", "pic": "qoraal", "word": "hadaf"},
+  {"s": "3", "pic": "liis", "items": ["Qorshe", "Shaqo", "Nasasho"]},
+  {"s": "4", "pic": "jiheeye", "word": "jihadaada"},
+  {"s": "5", "pic": "raadi", "word": "dadaalka"}]}

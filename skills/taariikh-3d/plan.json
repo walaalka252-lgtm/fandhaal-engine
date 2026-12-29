@@ -1,0 +1,9 @@
+{"said":["1 Sannadku waa 1850.", "2 Geelu wuxuu beeyada u sidaa xeebta.", "3 Berbera ayay dadku ku kulmaan.", "4 Halkaas ayay maraakiibtu uga shiraacdaan Cadan.", "5 Taariikhdaas maanta buugaag ayaa laga qoray."],
+ "voice":"my.json","skill":"taariikh-3d","design":{"seed":1},
+ "keys":["1850", "geelu", "berbera", "cadan", "buugaag"],
+ "pictures":[
+  {"s": "1", "pic": "sannad", "year": "1850"},
+  {"s": "2", "pic": "geel"},
+  {"s": "3", "pic": "iridda", "name": "BERBERA"},
+  {"s": "4", "pic": "safar", "places": ["Berbera", "Cadan"]},
+  {"s": "5", "pic": "kitaab", "title": "Dekeddii Berbera", "year": "1850", "art": "markab"}]}
