@@ -119,7 +119,6 @@ class Film:
         base=os.path.dirname(os.path.abspath(plan)); D=json.load(open(plan,encoding='utf8'))
         if 'data' in D: D.update(json.load(open(os.path.join(base,D['data']),encoding='utf8')))
         s.D=D; s.W,s.H=D['size']; setup(s.W,s.H); s.tall=s.H>s.W; s.fps=D.get('fps',30); s.dur=D['dur']; s.N=int(round(s.dur*s.fps)); p=D['video']; s.SRC=p if os.path.isabs(p) else os.path.join(base,p); s.words=D['words']; s.mend=[(int(a*s.fps),int(math.ceil(b*s.fps))) for a,b in mend]; s.rs=rs; s.f1,s.f2=font; s.cream=cream; c=D.get('colours','footage'); s.col=Colours(D['look'],None if c=='footage' else c,seed); s.shots=[]; s.live={}; s.CAPS=[]; s._f={}; q=str(accent or ''); s.accent=getattr(s.col,q) if q in('accent','warm','cold') else getattr(s.col,q[:-1])[int(q[-1])] if q[:-1] in('main','other') else accent; s._c=None; s._p=-9; s._ft=None; s._g=[]; s.Y=s.H/1920. if s.tall else s.H/1080.
-        from . import lines as LN; LN.auto(s)      # the subtitles by themselves; say() replaces them
         s.faceless=bool(D.get('faceless'))
         if s.faceless: s.sz=(s.W,s.H); s.x0=s.y0=0; s.fx,s.fy=s.W/2,s.H*.42; s.face=(s.fx,s.fy); return      # only a voice: nobody is seen, a place stands at every moment
         i=media.probe(s.SRC); w,h=i['w'],i['h']; z=max(s.W/w,s.H/h); f=D.get('face') or [.4,.2,.6,.45]; s.fx,s.fy=(f[0]+f[2])/2*w*z,(f[1]+f[3])/2*h*z; s.sz=(int(math.ceil(w*z/2)*2),int(math.ceil(h*z/2)*2)); s.x0=int(clamp(s.fx-s.W/2,0,s.sz[0]-s.W)); s.y0=int(clamp(s.fy-s.H*(.44 if s.tall else .40),0,s.sz[1]-s.H)); s.face=(s.fx-s.x0,s.fy-s.y0)

@@ -1,30 +1,38 @@
 """python3 roll.py FILM.py OUT.mp4 [--budget seconds] [--jobs n]: draws a film piece by piece. Run it again to go on where it stopped"""
 import sys,os,time,json,hashlib,subprocess,importlib.util
 HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE)
-def load(p): m=importlib.util.spec_from_file_location('film_',p); q=importlib.util.module_from_spec(m); m.loader.exec_module(q); return q
-def pipe(F,out,crf): return subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','%dx%d'%(F.W,F.H),'-r','%g'%getattr(F,'FPS',30),'-i','-','-vf','scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int','-c:v','libx264','-preset','veryfast','-crf',str(crf),'-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-g','60',out],stdin=subprocess.PIPE)
+def load(p):
+    if p.endswith('.json'):      # a small plan with ready pictures
+        import types; from studio.plan import film,Bad
+        try: F=film(p)
+        except Bad as e: raise SystemExit('CHANGE THE PLAN  '+str(e))
+        return types.SimpleNamespace(F=F,frame=F.frame,N=F.N,W=F.W,H=F.H,SRC=F.SRC,FPS=F.fps,w=F.w)
+    m=importlib.util.spec_from_file_location('film_',p); q=importlib.util.module_from_spec(m); m.loader.exec_module(q); return q
+STEP=int(os.environ.get('HAL_STEP','1'))      # 2: a quick draft with every second picture
+def pipe(F,out,crf): return subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','%dx%d'%(F.W,F.H),'-r','%g'%(getattr(F,'FPS',30)/STEP),'-i','-','-vf','scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int','-c:v','libx264','-preset','veryfast','-crf',str(crf),'-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-g','60',out],stdin=subprocess.PIPE)
 def piece(p,n0,n1,out):
     """the pictures, still without subtitles, almost without loss; beside them where the subtitles of each frame stand"""
     import cv2,numpy as np; cv2.setNumThreads(1); F=load(p); tmp='%s.%d.tmp.mp4'%(out,os.getpid()); boss=os.getppid(); e=pipe(F,tmp,10); G=getattr(F,'F',None); L=[]
     if G is not None: G.bare=True
-    for n in range(n0,n1):
+    for n in range(n0,n1,STEP):
         if os.getppid()!=boss: e.kill(); os.path.exists(tmp) and os.remove(tmp); os._exit(1)      # the one who asked is gone
         e.stdin.write(cv2.cvtColor(np.ascontiguousarray(F.frame(n)),cv2.COLOR_BGR2RGB).tobytes()); L.append(getattr(G,'at_',None))
     e.stdin.close(); e.wait(); json.dump(L,open(out+'.json','w')); os.replace(tmp,out)
 def words(p,n0,n1,src,out):
     """the subtitles go on the finished pictures: a matter of seconds, so a word can be changed at any time"""
     import cv2,numpy as np; cv2.setNumThreads(1); F=load(p); G=F.F; tmp='%s.%d.tmp.mp4'%(out,os.getpid()); L=json.load(open(src+'.json')); e=pipe(F,tmp,CRF); d=subprocess.Popen(['ffmpeg','-v','error','-i',src,'-vf','scale=in_color_matrix=bt709:in_range=tv:out_range=pc:flags=accurate_rnd+full_chroma_int','-f','rawvideo','-pix_fmt','bgr24','-'],stdout=subprocess.PIPE); k=F.W*F.H*3
-    for n in range(n0,n1):
+    for n in range(n0,n1,STEP):
         b=d.stdout.read(k)
         if len(b)<k: e.kill(); raise SystemExit('piece %s is too short'%src)
-        im=np.frombuffer(b,np.uint8).reshape(F.H,F.W,3); im=G.written(im,n,*L[n-n0]) if L[n-n0] else im; e.stdin.write(cv2.cvtColor(np.ascontiguousarray(im),cv2.COLOR_BGR2RGB).tobytes())
+        im=np.frombuffer(b,np.uint8).reshape(F.H,F.W,3); im=G.written(im,n,*L[(n-n0)//STEP]) if L[(n-n0)//STEP] else im; e.stdin.write(cv2.cvtColor(np.ascontiguousarray(im),cv2.COLOR_BGR2RGB).tobytes())
     e.stdin.close(); e.wait(); os.replace(tmp,out)
-CRF=17
+CRF=21 if float(os.environ.get('E1_SIZE','1'))<1 else 17      # --quick: also a smaller file, easy to send to a phone
 def _voice(F):
     """the voice is copied as it is; only a sound that an mp4 cannot hold (wav, ogg, mp3 of a phone) becomes AAC"""
     c=subprocess.run(['ffprobe','-v','error','-select_streams','a:0','-show_entries','stream=codec_name','-of','csv=p=0',F.SRC],stdout=subprocess.PIPE,text=True).stdout.strip().split('\n')[0]; return ['-c:a','copy'] if c in('aac','') else ['-c:a','aac','-b:a','256k','-ar','48000']
 def two(t):
     """a film file = its pictures and its subtitles: only what belongs to the pictures makes them be drawn again"""
+    if t.lstrip().startswith('{'): q=json.loads(t); k=q.pop('keys',None); return json.dumps(q,sort_keys=True),json.dumps(k)
     import re; o=[]; w=[]; i=0; L=t.split('\n')
     while i<len(L):
         if re.match(r'\s*F\.say\(',L[i]):

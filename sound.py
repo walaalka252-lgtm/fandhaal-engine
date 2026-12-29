@@ -1,6 +1,7 @@
 """The sounds of a film. Every sound belongs to a thing that is seen, lands on the frame on which it happens, and stays under the voice. The voice itself is never touched. No music, no booms.
 
 python3 sound.py list [word …]                         what the kit has (388 recorded and made sounds, CC0) and when each one lands
+python3 sound.py mix films/a.json IN.mp4 OUT.mp4       a plan: every ready picture knows its sounds, nothing to write
 python3 sound.py mix films/X.py IN.mp4 OUT.mp4         puts films/X_sound.py under the voice of IN.mp4 (the picture is copied)
 python3 sound.py sheet films/X.py VIDEO.mp4 out.jpg    the frame of every sound: is it the right thing, at the right moment?
 
@@ -93,7 +94,6 @@ class Sound:
         return s._f[k]
     def air(s,a,b,db_=0.,x=None,like='whoosh-slow-soft',peak=.5,tone=1.,room=None,**k):
         """a move from a to b: its air is loudest and brightest where the move is fastest (peak, a share of the time). x=(from,to): it passes from one side to the other. tone under 1 = darker, over 1 = brighter"""
-        b=a+b if b<=a else b      # a second number that is not later than the first one is a length
         db_=k.pop('db',db_); assert not k,k; T_,Q=s._whoosh(find(like)); n=int((b-a)*SR); f,t,Z=signal.stft(s.noise(n+2048).T,SR,nperseg=1024,noverlap=768); u=t/(b-a); m=np.where(u<peak,(u-peak)/peak,(u-peak)/(1-peak)); j=np.arange(len(f))/tone; G=np.stack([np.interp(np.clip(m,-1,1),T_,Q[i]) for i in range(len(f))]); G=np.stack([np.interp(j,np.arange(len(f)),G[:,i],right=0.) for i in range(G.shape[1])],1); G*=np.clip((1-np.abs(m))/.10,0,1)
         c=Z.mean(0,keepdims=True); Z=(Z*.75+c*.75)*G[None]; y=signal.istft(Z,SR,nperseg=1024,noverlap=768)[1].T[:n].astype(np.float32); pk=np.sqrt(np.convolve((y**2).mean(1),np.ones(9600)/9600,'same').max()); y*=db(-27.)/max(1e-9,pk); q=int(.02*SR); y[:q]*=np.linspace(0,1,q)[:,None]; y[-q:]*=np.linspace(1,0,q)[:,None]
         x=x if x is not None else (s.W/2,s.W/2); x=x if isinstance(x,(tuple,list)) else (x,x); U=np.linspace(0,1,len(y),dtype=np.float32); y*=s._pan(x[0]+(x[1]-x[0])*(U*U*(3-2*U))); s._add(y,a,room or 'room',db(db_+s.g)); s.log.append((a+(b-a)*peak,'air %.2f-%.2f'%(a,b),db_,None)); return s
@@ -163,7 +163,10 @@ def soundfile_of(p): return os.path.splitext(p)[0]+'_sound.py'
 def voice_of(p):
     r=subprocess.run(['ffmpeg','-v','error','-i',p,'-map','0:a:0','-ac','2','-ar',str(SR),'-f','f32le','-'],capture_output=True); return np.frombuffer(r.stdout,np.float32).reshape(-1,2).copy()
 def build(film,video):
-    sys.path.insert(0,HERE); M=module(film); q=module(soundfile_of(film),'sound_'); v=voice_of(video); dur=M.N/getattr(M,'FPS',M.F.fps); n=int(dur*SR); v=np.vstack([v,np.zeros((max(0,n-len(v)),2),np.float32)])[:max(n,1)]; S=Sound(dur,lufs(v),M.W); q.sounds(S,M); return S,M,v
+    sys.path.insert(0,HERE)
+    if film.endswith('.json'): from roll import load; from studio import sounds as q; M=load(film)      # a plan: its pictures know their sounds
+    else: M=module(film); q=module(soundfile_of(film),'sound_')
+    v=voice_of(video); dur=M.N/getattr(M,'FPS',M.F.fps); n=int(dur*SR); v=np.vstack([v,np.zeros((max(0,n-len(v)),2),np.float32)])[:max(n,1)]; S=Sound(dur,lufs(v),M.W); q.sounds(S,M); return S,M,v
 def mix(film,video,out):
     import soundfile as sf
     S,M,v=build(film,video); y=S.layer(v); z=v+y; tmp=out+'.wav'; sf.write(tmp,z,SR,subtype='FLOAT'); r=subprocess.run(['ffmpeg','-v','error','-y','-i',video,'-i',tmp,'-map','0:v:0','-map','1:a:0','-c:v','copy','-c:a','aac','-b:a','256k','-movflags','+faststart',out]); os.remove(tmp)

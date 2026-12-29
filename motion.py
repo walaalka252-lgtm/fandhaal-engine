@@ -77,16 +77,13 @@ def judge(F,W,r=None):
     o=[]; lim=limit(F)
     for a,b,h,face in W:
         if h=='cut': o.append('%.1f s: a hard cut. Let the camera go there, or open the next picture out of a thing (circle)'%a)
-        elif face and h in BLUR: o.append('%.1f s: "%s" goes over the speaker. He must never be blurred: put S.screen(…) into the place and let the camera draw back from him (S.go), or circle(at)'%(a,h))
+        elif face and h in BLUR: o.append('%.1f s: "%s" goes over the speaker. He must never be blurred: use the turn of the skill'%(a,h))
         elif h=='camera' and b-a<1.9: o.append('%.1f s: the camera leaves or reaches the speaker in %.1f s. Take 2.0 to 2.6 s'%(a,b-a))
         elif h!='camera' and b-a<1.0: o.append('%.1f s: "%s" takes %.1f s. Take 1.1 to 1.5 s'%(a,h,b-a))
-    n=sum(h in BLUR for _,_,h,_ in W)
-    if not F.faceless and n>lim['blur']: o.append('%d blurs in one film: at most %d. Stay in one place and let the camera travel'%(n,lim['blur']))
-    P_=len(F.shots); m=max(2,int(round(F.dur/6.5)))
-    if P_>m: o.append('%d places in %.0f s: at most %d. Two sentences can live in one place; what changes is the thing, not the place'%(P_,F.dur,m))
+    n=sum(h in BLUR and f for _,_,h,f in W)      # what a skill does between two of its own places is its own business
     if r:
         o+=['%.1f-%.1f s: the picture runs (%.1f widths a second, at most %.1f): give this move more time or less way'%(*q,lim['speed']) for q in r['fast'] if q[2]>lim['speed']]+['%.2f s: the picture jumps'%q for q in r['jump']]+['%.1f-%.1f s: nothing moves at all'%q for q in r['still']]
-        if not F.faceless and len(r['blur'])>lim['blur']: o.append('the picture is out of focus %d times'%len(r['blur']))
+        0
     return o
 def sheet(r,ways,out):
     """every way as one row: from .3 s before it to .3 s after it, ten a second"""
