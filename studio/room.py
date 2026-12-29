@@ -177,7 +177,7 @@ class Hall:
         p=s.p; sg=1 if s.r.rand()<.5 else -1; H_=top-low; c=(top+low)/2
         if s.him:
             if s.tall: a,b=((.24*sg,3.20,7.62),(0,3.05,0)),((.10*sg,3.16,7.30),(0,3.03,0))
-            else: a,b=((-.50+.12*sg,2.42,6.20),(-.52,2.26,0)),((-.50+.04*sg,2.38,6.0),(-.52,2.26,0))
+            else: a,b=((-.50+.12*sg,2.44,6.95),(-.52,2.24,0)),((-.50+.04*sg,2.40,6.72),(-.52,2.24,0))
         elif s.tall: d=max(H_/.70,(w+.16)*16/9)/2/math.tan(math.radians(15)); y=c-.045*d*.536; a,b=((.42*sg,y+.32,d*1.06),(0,y,0)),((-.18*sg,y+.12,d*.965),(0,y,0))
         else: d=max(H_/.80,w/1.5)/2/math.tan(math.radians(13.5)); y=c-.03*d*.48; a,b=((.55*sg,y+.26,d*1.05),(0,y,0)),((-.22*sg,y+.08,d*.96),(0,y,0))
         s.eye(*a); drift and s.eye(*b,t=p.t0+2.05,d=max(2.,p.end+1.-p.t0-2.05))
@@ -215,9 +215,9 @@ class Stagehand:
         while len(L)<2: L.append(next(q for q in D_ if q not in L))
         x=.80 if s.tall else 0.; ps=[(-x,0,-.72,.34,.50),(x+.03,0,-.60,.38,.32)] if s.tall else [(-2.35,0,-.70,.40,.50),(-.05,0,-.85,.36,.34)]
         for (a,b,c,r_,h_),n in zip(ps,L): m=s.podium(r_,h_,(a,b,c)); thing(s.S,n,(a,h_,c),.52,s.P,t+.3)
-    def word_on(s,n,txt,h,w):
+    def word_on(s,n,txt,h,w,skin=None):
         """a number or a word of real letters that rides on something"""
-        f=s.P.f[0]; W_=(tw(txt,f,100.)+3.*(len(txt)-1))/70.; h=min(h,w/max(W_,.01)); g=Sword(s.S,txt,(0,0,0),h,f,h*.24,s.P.letter,'still'); ride(g,n,(0,0,0)); return g
+        f=s.P.f[0]; W_=(tw(txt,f,100.)+3.*(len(txt)-1))/70.; h=min(h,w/max(W_,.01)); g=Sword(s.S,txt,(0,0,0),h,f,h*.24,skin or s.P.letter,'still'); ride(g,n,(0,0,0)); return g
     def podium(s,r=.80,h=.20,at=(0,0,0)):
         m=Nest(s.S,at); m.put(podium(r,h),s.P.stand); m.put(lathe([(r+.012,h*.42),(r+.022,h*.42+.004),(r+.022,h*.42+.020),(r+.012,h*.42+.024)],72),gold(s.P.gold)); return m
     def plate(s,txt,at,w,t=None,h=.17,col=None,ink=None,n=None,size=None,z=0.):

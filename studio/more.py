@@ -34,9 +34,9 @@ def register(w=1500,h=1750,title='Liiska rakaabka',sub='TITANIC',col='#EADFC4',i
             text(cv,('1','2','3','2')[r.randint(4)],'instrument-serif-400i',46,(X[2]+X[3])/2,y,fill(c,.70),'c'); p=scribble(X[3]+26,y-2,min(120,X[4]-X[3]-60),36,int(r.randint(1e6))); cv.drawPath(poly(p),stroke(c,2.8,.6))
         text(cv,str(211+at),'instrument-serif-400i',44,(X[0]+X[1])/2,y0+rh*(at+.70),fill('#3A3F58',.72),'c')
     t.draw(f,t.A); return t,(a+cols[0]*(b-a)+34,y0+rh*(at+.72)),rh
-def nameplate(txt,w=1500,h=400,col='#10264C',metal=GOLD,font='playfair-display-700',q=1.5,**k):
-    """raised metal letters on an enamel plate with a metal rim"""
-    t=Thing(w,h,q,**k); t.solid(rrpath(2,2,w-4,h-4,46),26,12,'bevel',col=metal,rough=.22,metal=1.); i=t.solid(rrpath(26,26,w-52,h-52,30),20,4,'bevel',col=col,rough=.16,coat=.9); n=tex.fb(t.ph,t.pw,sc=9,oc=4,seed=5); t.H+=n*1.1*(i>127); z=fit(txt,font,h*.62,w-300,.10); m=t.solid(tpath(txt,font,z,w/2,h/2+capheight(font,z)/2,'c',.10),40,9,'bevel',col=metal,rough=.20,metal=1.,base=0.); brushed(t,m,k=.14)
+def nameplate(txt,w=1500,h=400,col='#10264C',metal=GOLD,font='playfair-display-700',q=1.5,ink=None,**k):
+    """raised metal letters (ink: painted ones, for a small plate or little light) on an enamel plate with a metal rim"""
+    t=Thing(w,h,q,**k); t.solid(rrpath(2,2,w-4,h-4,46),26,12,'bevel',col=metal,rough=.22,metal=1.); i=t.solid(rrpath(26,26,w-52,h-52,30),20,4,'bevel',col=col,rough=.16,coat=.9); n=tex.fb(t.ph,t.pw,sc=9,oc=4,seed=5); t.H+=n*1.1*(i>127); z=fit(txt,font,h*.62,w-300,.10); m=t.solid(tpath(txt,font,z,w/2,h/2+capheight(font,z)/2,'c',.10),40,9,'bevel',col=ink or metal,rough=.42 if ink else .20,metal=0. if ink else 1.,base=0.); ink or brushed(t,m,k=.14)
     t.solid(rrpath(40,40,w-80,h-80,22),1,1,'bevel') if 0 else None
     for x in (74,w-74):
         for y in (74,h-74): t.solid(cpath(x,y,19),34,10,'round',col=metal,rough=.2,metal=1.); t.bit(xform(rrpath(-13,-2.4,26,4.8,1.5),1,1,x,y,40),26,1,'bevel',col='#4A3412',rough=.5,metal=.6)

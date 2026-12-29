@@ -168,7 +168,7 @@ def tiro(B,p):
     return paint
 @pic('compare numbers, growth over years, more and more, who has more','pillars of light grow out of the dark floor, one after another, a number on each, a name below',least=3.0,group='tiro',snd=(('values','click-rocker-soft',.0,-7.),),values=(['10','35','80'],(7,2,5)),labels=(['2022','2024','2026'],(12,2,5)),word=('',18))
 def tiirar(B,p):
-    W,H,C=B.W,B.H,B.T; V=p.o['values']; n=len(V); N=(p.o['labels']+['']*n)[:n]; g=lambda s:float(re.sub(r'[^\d.]','',s).strip('.') or 0); Z=[g(v) for v in V]; mx=max(Z+[1e-6]); T=p.Ts('values',.15,.75); hor=H*(.735 if B.tall else .80); x0,x1=(W*.09,W*.91) if B.tall else (W*.18,W*.82); gp=(x1-x0)/n; bw=min(gp*.62,210); hm=H*(.40 if B.tall else .50)
+    W,H,C=B.W,B.H,B.T; V=p.o['values']; n=len(V); N=(p.o['labels']+['']*n)[:n]; g=lambda s:float(re.sub(r'[^\d.]','',s).strip('.') or 0); Z=[g(v) for v in V]; mx=max(Z+[1e-6]); T=p.Ts('values',.15,.75); hor=H*(.735 if B.tall else .755); x0,x1=(W*.09,W*.91) if B.tall else (W*.18,W*.82); gp=(x1-x0)/n; bw=min(gp*.62,210); hm=H*(.40 if B.tall else .50)
     def paint(t):
         S=B.sheet(); cv,lt=S.cv,S.lt; u=t-p.t0
         for i,(v,l,t_,q) in enumerate(zip(V,N,T,Z)):
@@ -281,7 +281,7 @@ def eray(B,p):
     return paint
 @pic('a list: habits, rules, advice, things to do, first second third','lines of light with numbers; on each word a line catches fire and its word comes up large',least=3.0,group='eray',snd=(('items','click-rocker-soft',.0,-7.),),items=(['Hurdo','Cunto','Jimicsi'],(18,2,5)),word=('',18))
 def liis(B,p):
-    W,H,C=B.W,B.H,B.T; V=p.o['items']; n=len(V); T=p.Ts('items',.10,.80); y0,y1=(H*(.30 if p.o['word'] else .24),H*(.72 if n>3 else .66)) if B.tall else (H*(.34 if p.o['word'] else .24),H*.82); st=(y1-y0)/max(1,n-1) if n>1 else 0; x0=W*(.075 if B.tall else .16); x1=W*(.925 if B.tall else .84)
+    W,H,C=B.W,B.H,B.T; V=p.o['items']; n=len(V); T=p.Ts('items',.10,.80); y0,y1=(H*(.30 if p.o['word'] else .24),H*(.72 if n>3 else .66)) if B.tall else (H*(.33 if p.o['word'] else .21),H*.765); st=(y1-y0)/max(1,n-1) if n>1 else 0; x0=W*(.075 if B.tall else .16); x1=W*(.925 if B.tall else .84)
     def paint(t):
         S=B.sheet(); cv,lt=S.cv,S.lt; cur=max([i for i in range(n) if t>=T[i]-.1] or [-1])
         for i,(q,t_) in enumerate(zip(V,T)):

@@ -292,18 +292,23 @@ def badda(S,p):
     if p.o['word']: x,y=(-60,-1150) if tall else (0,-430); S.hmax=430.; z=min(330.,1500/max(1,len(p.o['word']))); a,b=ice_letters(p.o['word'],z,x if tall else x-0,y if p.o['ship']!='maya' else 0,p.T('word',.35),.8); S.add(a,b)
     y0=(-260 if tall else -150) if p.o['word'] and p.o['ship']!='maya' else -40; S.way=Way(Cam(120,y0+160,(.70 if tall else .72),14,-5),(p.t0-.2,T+1.4,Cam(-40,y0-60,(.80 if tall else .82),20,3)))
 # ================================================================ he is in the picture
+def plate_light(D,p,x,y,w):
+    """a small lamp over the plates under his picture, so that brass and enamel can be read"""
+    S=D.S; ex=S.extra; g=lambda t:smooth((t-p.t0-.2)/.8)*(1-smooth((t-p.end+.2)/.9)); S.extra=lambda t:list(ex(t))+([dict(at=(x-w*.35+q*w*.7,y-210,330),col=lig('#FFE2B4',1.5*g(t)),size=.5,reach=760.) for q in (0,1)] if g(t)>.01 else [])
 @pic('who speaks: his name and what he does; a person who is introduced','he in the frame (or on the phone) on the desk, under it an enamel plate with his name, a line in ink',him=True,group='isaga',snd=(('name','foley-wood-touch',.1,-5.),),name=('Magaca',16),role=('',24))
 def isaga(D,p):
-    L=D.L; S=D.S; t0=p.T('name',.3); y0=1250 if D.tall else 800; n=nameplate(p.o['name'].upper(),1080 if D.tall else 1300,330,col=L.b,metal=L.metal,x=0,y=y0,rot=-1.5); D.add(n); x,y=n.x,n.y
+    L=D.L; S=D.S; t0=p.T('name',.3); y0=1250 if D.tall else 800; n=nameplate(p.o['name'].upper(),1080 if D.tall else 1300,330,col=L.b,metal=L.metal,ink='#FBEBC8',x=0,y=y0,rot=-1.5); D.add(n); x,y=n.x,n.y
     def f(t): k=ENTER(clamp((t-t0+.25)/.9)); n.on=k>0; n.x,n.y=x,y+(1-k)*900
     D.tick(f)
+    plate_light(D,p,0,y0,900)
     if p.o['role']: N=sheet(860,220,L.paper,x=40,y=y0+290,rot=2.,q=1.6,seed=91,age=.5,wave=2.6); N.z=2.; D.add(N); A=D.write(N,p.o['role'],430,142,122,max(p.T('role',.55),t0+.5),780,align='c'); Page(N,A); D.pen(N,[A],away=PENAWAY)
-    c=Cam(0,560,.72,10,-1.5) if D.tall else Cam(0,300,.64,9,-1.); S.zoom=lambda t:smooth((t-p.t0-.3)/.8)*(1-smooth((t-p.end+.3)/.8)); S.near_=(1.10,.40); D.legs.append((D.leave,2.0,c)); D.first=False; D.ys['isaga']=1215. if D.tall else 745.
+    c=Cam(0,560,.72,10,-1.5) if D.tall else Cam(0,300,.64,9,-1.); S.zoom=lambda t:smooth((t-p.t0-.3)/.8)*(1-smooth((t-p.end+.3)/.8)); S.near_=(1.10,.40); D.legs.append((D.leave,2.0,c)); D.first=False; D.ys['isaga']=1215. if D.tall else 650.
 @pic('call to action: follow, like, comment, share, write to me','he in the frame, under it plates of enamel and brass that go down on the word',him=True,group='isaga',snd=(('buttons','click-tap-medium',.18,-2.),),buttons=(['FOLLOW'],(12,1,3)))
 def raac(D,p):
     L=D.L; S=D.S; B_=p.o['buttons']; T=p.Ts('buttons',.35,.8); n=len(B_)
     for i,(q,t) in enumerate(zip(B_,T)):
-        x,y=((0,1200+i*270) if n>1 else (0,1240)) if D.tall else ((i-(n-1)/2)*700,790); w_=min(960 if n==1 or D.tall else 660,340+92*len(q)); a,b=nameplate(q.upper(),w_,240,col=L.b,metal=L.metal,x=x,y=y,rot=-1.),nameplate(q.upper(),w_,240,col=L.a,metal=L.metal,x=x,y=y,rot=-1.); D.add(a); D.add(b)
+        x,y=((0,1200+i*270) if n>1 else (0,1240)) if D.tall else ((i-(n-1)/2)*700,790); w_=min(960 if n==1 or D.tall else 660,340+92*len(q)); a,b=[nameplate(q.upper(),w_,240,col=c,metal=L.metal,ink='#FBEBC8',x=x,y=y,rot=-1.) for c in (L.b,L.a)]; D.add(a); D.add(b)
         def f(t,a=a,b=b,t0=t): pr=math.sin(math.pi*clamp((t-t0)/.36)); a.on=t<t0+.18; b.on=not a.on; a.sc=b.sc=1-.04*pr
         D.tick(f)
-    c=Cam(0,450+92*n,.72-.035*n,10,-1.5) if D.tall else Cam(0,250,.66,9,-1.); S.zoom=lambda t:smooth((t-p.t0-.3)/.8)*(1-smooth((t-p.end+.3)/.8)); S.near_=(1.10,.40); D.legs.append((D.leave,2.0,c)); D.first=False; D.ys['raac']=1240.-60*n if D.tall else 745.
+    plate_light(D,p,0,(1200+(n-1)*135) if D.tall else 790,900 if D.tall or n==1 else 1500)
+    c=Cam(0,450+92*n,.72-.035*n,10,-1.5) if D.tall else Cam(0,250,.66,9,-1.); S.zoom=lambda t:smooth((t-p.t0-.3)/.8)*(1-smooth((t-p.end+.3)/.8)); S.near_=(1.10,.40); D.legs.append((D.leave,2.0,c)); D.first=False; D.ys['raac']=1240.-60*n if D.tall else 700.

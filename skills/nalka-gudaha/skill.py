@@ -152,8 +152,8 @@ def dhexda(B,p):
         lt.save(); lt.clipRect(R); lt.clear(0); lt.restore(); cv.save(); cv.clipRect(R); r=R; _photo(B,f,cv,r.left(),r.top(),r.width(),r.height(),k); cv.restore(); w_=min(1.,k*3)
         for v,c,o in ((y0,'#FFFFFF',1.),(y1,cmixs('#FFFFFF','#FF7A6E',b),1.)): L=(0,v,W,v) if tall else (v,0,v,H); lt.drawLine(*L,stroke(c,7,.55*w_)); cv.drawLine(*L,stroke(c,4.5,w_))
         cv.saveLayerAlpha(None,int(255*P(k,.45,.5,LIN)))
-        if tall: big_(cv,p.o['good'],C.f[0],fit(p.o['good'],C.f[0],170,W*.8),W*.07,a0-54,t,tg,'#FFFFFF','l',shade=.6); big_(cv,p.o['bad'],C.f[0],fit(p.o['bad'],C.f[0],150,W*.47),W*.07,H-a0*.47,t,tb,'#FFB0A6','l',shade=.7)
-        else: big_(cv,p.o['good'],C.f[0],fit(p.o['good'],C.f[0],120,a0-120),60,H*.90,t,tg,'#FFFFFF','l',shade=.6); big_(cv,p.o['bad'],C.f[0],fit(p.o['bad'],C.f[0],120,a0-120),W-60,H*.90,t,tb,'#FFB0A6','r',shade=.7)
+        if tall: big_(cv,p.o['good'],C.f[0],fit(p.o['good'],C.f[0],170,W*.8),W*.07,a0-54,t,tg,'#FFFFFF','l',shade=.6); big_(cv,p.o['bad'],C.f[0],fit(p.o['bad'],C.f[0],150,W*.47),W*.07,H-a0+158,t,tb,'#FFB0A6','l',shade=.7)
+        else: big_(cv,p.o['good'],C.f[0],fit(p.o['good'],C.f[0],120,a0-120),60,H*.855,t,tg,'#FFFFFF','l',shade=.6); big_(cv,p.o['bad'],C.f[0],fit(p.o['bad'],C.f[0],120,a0-120),W-60,H*.855,t,tb,'#FFB0A6','r',shade=.7)
         cv.restore()
         return B.out(S,B.bg((.5,.5),1.2,stops=[(0.,dk[2]),(1.,dk[3])],key=3),.45,.45)
     return paint

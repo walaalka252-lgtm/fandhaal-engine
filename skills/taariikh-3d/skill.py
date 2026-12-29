@@ -513,7 +513,7 @@ def qof(D,p):
     for i,x in enumerate(np.arange(-11.,11.1,2.75)): fl=2+r.randint(2); Shouse(S,at=(float(x),0,-5.6-1.2*r.rand()),rot=0,w=2.7,h=3.0*fl+.5,d=3.,floors=fl,cols=2,wallskin=plaster(('#8A7E72','#7A6A5E','#6E7480','#8E7A62')[i%4]),roof=paint('#2A303C',.7,.1),k=1.7,seed=i+2)
     Smast(S,(-.86,0,-.55),3.15,.62,k=6.,beam=.020,side=1,reach=5.5,light='#FFC27A'); Smast(S,(4.2,0,-3.2),3.6,.55,k=5.,beam=.008,side=-1,reach=5.,light='#FFC27A'); Smast(S,(-4.6,0,-3.4),3.6,.55,k=5.,beam=.008,side=1,reach=5.,light='#FFC27A'); k=p.o['who']; k=k if k in _folk.WHO else 'gent'; Sfolk(S,k,move=lambda t:((-.10,0,-.10),(0,-24+14*P(t,.6,3.,SOFT),.45*math.sin(t*.9)),1.76),bag='#5A4432' if SET[0]=='yurub' and k in('gent','hosono','worker') else None); S.lamp((-.6,1.7,1.5),'#FFC98A',2.2,2.8); S.lamp((.9,1.4,1.7),'#9FC2E8',.8,2.2); [S.lamp((x,2.4,-3.6),'#FFB765',1.4,4.) for x in (-2.2,2.2)]
     w=1.18; x=.10 if D.tall else 1.55; n=Nest(S,move=lambda t:((x,-.75*(1-P(t,t1-.65,1.0,EASY)),1.10 if D.tall else .35),(0,0 if D.tall else -12,0),1.)); sg=concrete('#6A6E78',size=.8); hb=.40; n.put(box(w+.16,hb+.10,.24,.02),sg,(0,0,0)); n.put(box(w+.26,.08,.34,.02),sg,(0,0,0)); brass(S,p.o['name'],(0,.08+hb/2,.135),w,hb*.80,n=n,sub=p.o['role']); n.lamp((0,.75,.75),'#FFCF98',.95,1.4)
-    fg=r.rand(80,4); S.dust(lambda t:np.c_[(fg[:,0]*8-4+t*.10)%8-4,(fg[:,1]*4-t*.05)%4,fg[:,2]*4-1.,.4+.6*fg[:,3]],'#BFD3EC',.010,.35); S.sun((.4,-.65,-.75),'#7FA2D8',.45,.03,7.,(0,2,0)); L=p.end-p.t0+1.2; S.path=Trip(Eye((-1.1,1.35,7.9),(-.12,1.72,0),36,0,7.9,.008),(-.2,L,Eye((.42,1.20,6.2),(-.05,1.48,0),36,0,6.2,.010),dict(ease=GO))); return S
+    fg=r.rand(80,4); S.dust(lambda t:np.c_[(fg[:,0]*8-4+t*.10)%8-4,(fg[:,1]*4-t*.05)%4,fg[:,2]*4-1.,.4+.6*fg[:,3]],'#BFD3EC',.010,.35); S.sun((.4,-.65,-.75),'#7FA2D8',.45,.03,7.,(0,2,0)); L=p.end-p.t0+1.2; S.path=Trip(Eye((-1.1,1.15,7.9),(-.12,1.12,0),36,0,7.9,.008),(-.2,L,Eye((.42,1.00,6.2),(-.05,.98,0),36,0,6.2,.010),dict(ease=GO))); return S
 def walkmesh(m,ph,stride=26.,hip=1.02,lift=.10):
     """a standing animal walks: its legs swing from the hip, the feet leave the ground"""
     P_=m.P.astype(np.float64); y=P_[:,1]; w=np.clip((hip+.10-y)/.42,0,1); w=w*w*(3-2*w); fr=P_[:,0]>.05; sd=P_[:,2]>0; o=P_.copy(); N_=m.N.astype(np.float64).copy()
@@ -558,7 +558,7 @@ def heshiis(D,p):
     for i,x in enumerate(fl): sx=(1,-1)[i] if len(fl)>1 else 1; X_=sx*1.02; y=1.98; S.add(rodm(.018,2.55,12),gold('#C99A48'),(X_,0,-1.75)); S.add(ballm(.045,14),gold('#C99A48'),(X_,2.58,-1.75)); fp_=Skin(img=flag_art(x),rough=.85,two=True); u,v=np.meshgrid(np.linspace(0,1,24),np.linspace(0,1,16)); S.add(grid(np.stack([X_-sx*u*.62*(1-.18*v),2.48-v*.95-.42*u**1.4,-1.75+.10*np.sin(u*9+v*2)+.05],-1),np.stack([u,v],-1)),fp_)
     L_=[('gent2',-.62,-1.05,16,{}),('gent',.02,-1.18,0,{}),('officer',.62,-1.05,-16,{})]+([('dame',-1.35,-1.35,24,dict(arm='hold')),('gent',1.38,-1.35,-24,{})] if not D.tall else [])
     for k,x,z,r0,qq in L_: Sfolk(S,k,move=lambda t,x=x,z=z,r0=r0:((x,0,z),(0,r0+2*math.sin(t*.6+x*4),.5*math.sin(t*.9+x*3)),tall(k)),**qq)
-    D_.lamp((.05,.90,.62),'#FFD9A8',.55,1.8); S.lamp((.2,2.1,-.4),'#FFD2A0',1.4,2.0); L=p.end-p.t0+1.2; S.path=Trip(Eye((-.45,2.30,3.05),(-.02,1.22,-.2),38,0,3.1,.006),(-.2,L,Eye((.12,2.06,2.30),(.0,1.06 if D.tall else 1.10,-.05),38,0,2.4,.008),dict(ease=GO))); return S
+    D_.lamp((.05,.90,.62),'#FFD9A8',.55,1.8); S.lamp((.2,2.1,-.4),'#FFD2A0',1.4,2.0); L=p.end-p.t0+1.2; fv=38 if D.tall else 44; S.path=Trip(Eye((-.45,2.30,3.05),(-.02,1.17 if D.tall else 1.10,-.2),fv,0,3.1,.006),(-.2,L,Eye((.12,2.06,2.30),(.0,1.02 if D.tall else 1.02,-.05),fv,0,2.4,.008),dict(ease=GO))); return S
 def font_has(n):
     try: tw('a',n,10.); return True
     except Exception: return False
@@ -597,7 +597,7 @@ def isaga(D,p):
 def raac(D,p):
     begin(D,(p.t0,0.),rate=1.,wide=(.86,(0,0,0),(0,0,0))); S=night(); C,r=shipside(S); V=p.o['lines']; T=[max(.6,t-p.t0) for t in p.Ts('lines',.25,.8)]; tl=D.tall; cx,cy=(0.,8.0) if tl else (-1.75,7.2); R=.90 if tl else 1.12; hh=.50 if tl else .56; xs=0. if tl else 1.75; ys=[(cy-R*1.24-.62-i*(hh+.20)) if tl else (cy+(len(V)-1)*.40-i*.82) for i in range(len(V))]; ports(S,C,r,lambda x,y:math.hypot(x-cx,y-cy)<R*1.24+.40 or (abs(x-xs)<1.75 and ys[-1]-.55<y<ys[0]+.55)); window_him(S,(cx,cy),R,.02); S.lamp((cx,cy+.2,2.3),'#FFCFA0',.35,3.2)
     for i,(q,t,y) in enumerate(zip(V,T,ys)): n=Nest(S,move=lambda t_,y=y,t=t:((xs,y+2.4*(1-P(t_,t-.75,1.05,B)),.16),(0,0,2.2*math.sin(t_*1.4+i)*math.exp(-max(0,t_-t)*.8)),1.) if t_>t-.75 else None); brass(S,q.upper(),(0,0,.0),2.05 if tl else 2.5,hh,n=n); n.lamp((0,.35,1.1),'#FFCF98',.75,1.9)
-    S.sun((.4,-.65,-.75),'#7FA2D8',.55,.03,7.,(0,cy,1)); L=p.end-p.t0+1.2; y=(cy+R+ys[-1]-.3)/2 if tl else cy; d=7.3 if tl else 7.0; S.path=Trip(Eye((-.6,y+.2,d+.9),(0,y,0),36,0,d+.9,.0),(-.2,L,Eye((.3,y,d),(0,y,0),36,0,d,.0),dict(ease=GO))); return S
+    S.sun((.4,-.65,-.75),'#7FA2D8',.55,.03,7.,(0,cy,1)); L=p.end-p.t0+1.2; y=(cy+R+ys[-1]-.3)/2-.10*len(V)-.05 if tl else cy; d=6.9+.62*len(V) if tl else 7.0; S.path=Trip(Eye((-.6,y+.2,d+.9),(0,y,0),36,0,d+.9,.0),(-.2,L,Eye((.3,y,d),(0,y,0),36,0,d,.0),dict(ease=GO))); return S
 def test(F,L):
     for p in L:
         o=p.o
