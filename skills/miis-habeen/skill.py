@@ -298,7 +298,7 @@ def isaga(D,p):
     def f(t): k=ENTER(clamp((t-t0+.25)/.9)); n.on=k>0; n.x,n.y=x,y+(1-k)*900
     D.tick(f)
     if p.o['role']: N=sheet(860,220,L.paper,x=40,y=y0+290,rot=2.,q=1.6,seed=91,age=.5,wave=2.6); N.z=2.; D.add(N); A=D.write(N,p.o['role'],430,142,122,max(p.T('role',.55),t0+.5),780,align='c'); Page(N,A); D.pen(N,[A],away=PENAWAY)
-    c=Cam(0,560,.72,10,-1.5) if D.tall else Cam(0,300,.64,9,-1.); S.zoom=lambda t:smooth((t-p.t0-.3)/.8)*(1-smooth((t-p.end+.3)/.8)); S.near_=(1.10,.40); D.legs.append((D.leave,2.0,c)); D.first=False; D.ys['isaga']=1215. if D.tall else 905.
+    c=Cam(0,560,.72,10,-1.5) if D.tall else Cam(0,300,.64,9,-1.); S.zoom=lambda t:smooth((t-p.t0-.3)/.8)*(1-smooth((t-p.end+.3)/.8)); S.near_=(1.10,.40); D.legs.append((D.leave,2.0,c)); D.first=False; D.ys['isaga']=1215. if D.tall else 745.
 @pic('call to action: follow, like, comment, share, write to me','he in the frame, under it plates of enamel and brass that go down on the word',him=True,group='isaga',snd=(('buttons','click-tap-medium',.18,-2.),),buttons=(['FOLLOW'],(12,1,3)))
 def raac(D,p):
     L=D.L; S=D.S; B_=p.o['buttons']; T=p.Ts('buttons',.35,.8); n=len(B_)
@@ -306,4 +306,4 @@ def raac(D,p):
         x,y=((0,1200+i*270) if n>1 else (0,1240)) if D.tall else ((i-(n-1)/2)*700,790); w_=min(960 if n==1 or D.tall else 660,340+92*len(q)); a,b=nameplate(q.upper(),w_,240,col=L.b,metal=L.metal,x=x,y=y,rot=-1.),nameplate(q.upper(),w_,240,col=L.a,metal=L.metal,x=x,y=y,rot=-1.); D.add(a); D.add(b)
         def f(t,a=a,b=b,t0=t): pr=math.sin(math.pi*clamp((t-t0)/.36)); a.on=t<t0+.18; b.on=not a.on; a.sc=b.sc=1-.04*pr
         D.tick(f)
-    c=Cam(0,450+92*n,.72-.035*n,10,-1.5) if D.tall else Cam(0,250,.66,9,-1.); S.zoom=lambda t:smooth((t-p.t0-.3)/.8)*(1-smooth((t-p.end+.3)/.8)); S.near_=(1.10,.40); D.legs.append((D.leave,2.0,c)); D.first=False; D.ys['raac']=1240.-60*n if D.tall else 905.
+    c=Cam(0,450+92*n,.72-.035*n,10,-1.5) if D.tall else Cam(0,250,.66,9,-1.); S.zoom=lambda t:smooth((t-p.t0-.3)/.8)*(1-smooth((t-p.end+.3)/.8)); S.near_=(1.10,.40); D.legs.append((D.leave,2.0,c)); D.first=False; D.ys['raac']=1240.-60*n if D.tall else 745.

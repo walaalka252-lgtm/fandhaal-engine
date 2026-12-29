@@ -3,7 +3,7 @@
  "keys":["jaba", "dahab", "qoyska", "sabir", "waaberi"],
  "pictures":[
   {"s": "1", "pic": "jab", "broken": "jaba"},
-  {"s": "2-3", "pic": "dahab", "mended": "dhisi", "word": ""},
+  {"s": "2-3", "pic": "dahab", "mended": "dahab", "word": ""},
   {"s": "4", "pic": "qoys", "who": ["aabbo", "hooyo", "gabadh"], "word": "qoyska"},
   {"s": "5", "pic": "eray", "word": "SABIR"},
   {"s": "6", "pic": "waaberi", "word": "Waaberi"}]}

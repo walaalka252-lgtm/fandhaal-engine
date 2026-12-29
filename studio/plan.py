@@ -114,6 +114,19 @@ def two_(F,P):
     q=re.findall(r'#[0-9a-fA-F]{6}',str(c))
     if not q: raise Bad('"colours": own, footage, or one to three like ["#0B2A4A","#F2B25C"]')
     return (q*2)[:3] if len(q)>1 else [q[0],q[0]]
+def said_(p):
+    """when the last word of a picture is said (None: none of its words is said)"""
+    t=[]
+    for k,v in p.o.items():
+        for x in (v if isinstance(v,list) else [v]):
+            if isinstance(x,str) and norm(x):
+                u=p.find(x)
+                if u is not None: t.append(u)
+    for v in p.at.values():
+        for x in (v if isinstance(v,list) else [v]):
+            u=p.find(x) if isinstance(x,str) else None
+            if u is not None: t.append(u)
+    return max(t) if t else None
 class Film_(Film):
     two=None
     def tint(s,own,i=0,keep=.72): return own if not s.two else tint_(own,s.two[min(i,len(s.two)-1)],keep)
@@ -142,7 +155,8 @@ def film(path):
     runs=[]
     for i_,p in enumerate(L):
         p.t0=max(first,p.a-lead) if not F.faceless or p is not L[0] else 0.
-        if i_: p.t0=max(p.t0,min(L[i_-1].b+.06,p.a-.45))      # the last word of the sentence before is still seen in its picture
+        p.said=said_(p)
+        if i_: q=L[i_-1]; p.t0=max(p.t0,min(q.b+.06,p.a-.45),min(q.said+.95,p.a-.05) if q.said is not None else 0.)      # the last word of the sentence before is still seen in its picture, and what it brings has a second to be looked at
         if runs and SK.run>1 and (F.faceless or p.t0-runs[-1][-1].b<2.4) and len(runs[-1])<SK.run and not(p.R.get('him') and any(q.R.get('him') for q in runs[-1])) and not(p.R.get('alone') or runs[-1][-1].R.get('alone')): runs[-1].append(p)
         else: runs.append([p])
     seen=0.
@@ -150,12 +164,12 @@ def film(path):
         nx=runs[i+1][0] if i+1<len(runs) else None; gone=0. if F.faceless else R[-1].b-seen; near=nx is not None and (F.faceless or nx.t0-R[-1].b<(1.45 if gone>6. else 2.0)); R[-1].near=near
         if not near or any(p.R.get('him') for p in R): seen=R[-1].b+(0. if near else 1.)      # he should come back every 8 to 10 seconds
         for a,b in zip(R,R[1:]):      # a picture that would be too short gets a little of the next one's time
-            if b.t0-a.t0<a.R['least']: b.t0=min(b.a-.25,a.t0+a.R['least'])
+            if b.t0-a.t0<a.R['least']: b.t0=max(b.t0,min(b.a-.05,a.t0+a.R['least']))
             a.end=b.t0
         e=R[-1]
-        if nx is not None and near and nx.t0-e.t0<e.R['least']: nx.t0=min(nx.a-.25,e.t0+e.R['least'])
-        e.end=(nx.t0 if near else max(e.b+.05,min(e.b+1.,e.t0+e.R['least'],nx.t0-2.9))) if nx is not None else (F.dur if F.dur-e.b<2.2 or F.faceless else max(e.b+.05,min(e.b+1.,e.t0+e.R['least'])))
-        for p in R: p.lo=p.t0+(1.0 if T25 else .8) if p.t0>0 else .15; p.hi=max(p.lo+.1,min(p.end-(1.15 if p.R.get('out') else .42),p.b+.2))
+        if nx is not None and near and nx.t0-e.t0<e.R['least']: nx.t0=max(nx.t0,min(nx.a-.05,e.t0+e.R['least']))
+        e.end=(nx.t0 if near else max(e.b+.05,min(max(e.b,(e.said or 0.)+1.),nx.t0-2.6),min(e.b+1.,e.t0+e.R['least'],nx.t0-2.9))) if nx is not None else (F.dur if F.dur-e.b<2.2 or F.faceless else max(e.b+.05,min(e.b+1.,e.t0+e.R['least'])))
+        for p in R: p.lo=p.t0+(1.0 if T25 else .8) if p.t0>0 else .15; p.hi=max(p.lo+.1,min(p.end-(1.15 if p.R.get('out') else 1.25 if p.end>=F.dur-.05 else .70),p.b+.2))
         for p in R:
             z=p.end-p.t0; mn=p.R.get('least',2.5)
             if z<mn-.05: F.warn.append('picture %d (%s, sentence %s) is seen only %.1f s and needs %.1f: give it two sentences ("s":"%d-%d")%s'%(p.i+1,p.n,p.d.get('s'),z,mn,p.s0,min(len(S_),p.s1+1),'' if F.faceless else ' or leave him there'))

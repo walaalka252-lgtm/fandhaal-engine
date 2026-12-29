@@ -67,8 +67,9 @@ class Ink:
         s.th,s.t0,s.d,s.col,s.k,s.wet=th,t0,d,bgr8(col).astype(np.float32),k,wet; s.S=strokes; L=[float(np.hypot(*np.diff(q,axis=0).T).sum())+1e-3 for q in strokes]; tot=sum(L); air=gap*tot/max(1,len(L)); full=tot+air*(len(L)-1); a=0; s.T=[]
         for l in L: s.T.append((a/full,(a+l)/full)); a+=l+air
         P_=np.vstack(strokes); m=w*2+4; x0,y0,x1,y1=P_[:,0].min()-m,P_[:,1].min()-m,P_[:,0].max()+m,P_[:,1].max()+m; q=th.q; s.i0,s.j0=int(max(0,x0*q)),int(max(0,y0*q)); s.i1,s.j1=int(min(th.pw,x1*q)),int(min(th.ph,y1*q)); W_,H_=s.i1-s.i0,s.j1-s.j0; a=np.zeros((H_,W_,4),np.uint8); sf,cv=on(a); s.R=np.full((H_,W_),9.,np.float32); r=np.random.RandomState(7)
+        L_={id(p):l for p,l in zip(strokes,L)}
         for p,(u0,u1) in zip(strokes,s.T):
-            p_=p*q-[s.i0,s.j0]; n=len(p_); dv=np.gradient(p_,axis=0) if n>2 else np.repeat((p_[-1:]-p_[:1]),n,0); an=np.degrees(np.arctan2(dv[:,1],dv[:,0])); wd=w*q*(nib+(1-nib)*np.abs(np.sin(np.radians(an+ang))))*(1+.10*np.sin(np.arange(n)*.11+r.rand()*6)); e=np.minimum(np.arange(n),np.arange(n)[::-1])/max(3,w*q*.8); wd=wd*np.clip(.55+.45*e,.55,1) if n>4 else np.full(n,w*q*1.15)
+            p_=p*q-[s.i0,s.j0]; n=len(p_); dv=np.gradient(p_,axis=0) if n>2 else np.repeat((p_[-1:]-p_[:1]),n,0); an=np.degrees(np.arctan2(dv[:,1],dv[:,0])); wd=w*q*(nib+(1-nib)*np.abs(np.sin(np.radians(an+ang))))*(1+.10*np.sin(np.arange(n)*.11+r.rand()*6)); e=np.minimum(np.arange(n),np.arange(n)[::-1])/max(3,w*q*.8); wd=wd*np.clip(.55+.45*e,.55,1) if n>4 and L_[id(p)]>w*1.2 else np.full(n,w*q*1.22)      # a dot is round and as thick as the line
             cv.drawPath(ribbon(p_,wd),fill('#FFFFFF')); [cv.drawCircle(float(p_[i,0]),float(p_[i,1]),float(wd[i]/2),fill('#FFFFFF')) for i in (0,-1)]
             for i in range(n-1): v=u0+(u1-u0)*(i+1)/n; cv2.line(s.R,tuple(int(c) for c in p_[i]),tuple(int(c) for c in p_[i+1]),float(v),int(w*q*1.6)+2) if s.R[int(clamp(p_[i,1],0,H_-1)),int(clamp(p_[i,0],0,W_-1))]>v else None
         sf.flushAndSubmit(); n=tex.fb(max(8,H_),max(8,W_),sc=24,oc=3,seed=9); s.A=a[...,3].astype(np.float32)/255*(.86+.14*n); s.E=np.clip(s.A-cv2.GaussianBlur(s.A,(0,0),w*q*.16),0,1); s.done=False
