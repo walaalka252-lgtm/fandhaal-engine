@@ -8,8 +8,11 @@ class Nest:
     """parts that belong together: put(mesh,skin,at,rot,sc,move=f(t)->(at,rot,sc) or None); the whole moves with .move=f(t)->(at,rot,sc) or None"""
     def __init__(s,S,at=(0,0,0),rot=0.,sc=1.,move=None): s.S=S; s.at=at; s.rot=rot if isinstance(rot,(tuple,list)) else (0,rot,0); s.sc=sc; s.move=move; s.L=[]; s.lamps=[]; s.on=True; S.ticks.append(s.tick); s.t=0.
     def base(s,t=None):
-        if s.move is None: return place_(s.at,s.rot,s.sc)
-        q=s.move(s.t if t is None else t); return None if q is None else place_(*q)
+        q=(s.at,s.rot,s.sc) if s.move is None else s.move(s.t if t is None else t)
+        if q is None: return None
+        M=place_(*q); o=s.S.ox
+        if o: M=np.array(M); M[0,3]+=o
+        return M
     def put(s,mesh,skin,at=(0,0,0),rot=(0,0,0),sc=1.,move=None,**k): i=s.S.add(mesh,skin,**k); i.lo=(at,rot,sc); i.mv=move; s.L.append(i); s._one(i,s.base(0.),0.); return i
     def _one(s,i,B,t):
         q=i.lo if i.mv is None else i.mv(t); i.on=bool(s.on and B is not None and q is not None)

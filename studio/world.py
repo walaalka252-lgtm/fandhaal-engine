@@ -229,9 +229,10 @@ def beside(film,kind='below',share=.46,soft=70.,size=1.,at=(.5,.42),r=.3,wave=0.
 # ---------------------------------------------------------------- the space
 DRAFT=bool(os.environ.get('HAL_DRAFT')); QUICK=float(os.environ.get('E1_SIZE','1'))      # .75: drawn a little smaller and brought to full size, almost twice as fast (roll.py --quick)
 class Item:
-    def __init__(s,mesh,skin,at,rot,sc,fl): s.mesh,s.skin,s.at,s.rot,s.sc,s.fl=mesh,skin,at,rot,sc,fl; s.on=True; s.move=None; s.M=None
+    def __init__(s,mesh,skin,at,rot,sc,fl): s.mesh,s.skin,s.at,s.rot,s.sc,s.fl=mesh,skin,at,rot,sc,fl; s.on=True; s.gate=None; s.move=None; s.M=None
     def mat(s): return s.M if s.M is not None else place_(s.at,s.rot,s.sc)
 class World:
+    ox=0.
     def __init__(s,film,env=None,sky=None,fill=1.,shine=1.,seen=1.,fog=0.,fogc='#8090A0',low=0.,ss=None):
         """env = Env (light from everywhere); sky = Sky; fill/shine = how strong it fills shadows / shows in metal; fog per metre, low = fog lies near the ground up to that height"""
         s.film=film; s.W,s.H=film.W,film.H; s.items=[]; s.lamps=[]; s.sky=sky; s.env=env or (sky.env() if sky else around()); s.fill,s.shine,s.seen=fill,shine,seen; s.fog,s.fogc,s.low,s.fogy=fog,fogc,low,0.; s.fine=2; s.ss=ss or QUICK; s.him=None; s.ticks=[]; s.path=Trip(Eye((0,1.4,6),(0,1.2,0))); s.sway=(.012,.35); s.ao=(.55,.85); s.mirror=None; s.air=(26,14.,.55,.8); s.lines=[]; s.points=[]; s.look=dict(vig=.30,bloom=.10,exp=1.,con=1.); s.sres=1536; s.zoom=lambda t:0.; s.near_=(1.34,.31); s.over=None; s.low_=None; s.dim=lambda t:1.; s.near=.03; s.turn=0.; s.rides=None; s.on_=lambda t:None; s.glowk=1.
@@ -321,7 +322,7 @@ class World:
             if i.move and not isinstance(i,Group):
                 q=i.move(t); i.on=q is not None
                 if q is not None: i.at,i.rot,i.sc=(tuple(q)+((0,0,0),1.))[:3] if len(q)<3 else q
-            if i.on: L.append(i)
+            if i.on and (i.gate is None or i.gate[0]<=t<=i.gate[1]): L.append(i)      # gate: the seconds in which it can be seen at all
         soft=[i for i in L if i.fl&2]; soft.sort(key=lambda i:-float(np.linalg.norm(i.mat()[:,3]-e.at))); L=[i for i in L if not i.fl&2]+soft; D=(_Draw*max(1,len(L)))()
         for d,i in zip(D,L):
             m=i.mesh; d.P,d.N,d.T,d.I=m.P.ctypes.data,m.N.ctypes.data,m.T.ctypes.data,m.I.ctypes.data; d.nv,d.nt=len(m.P),len(m.I); d.fl=i.fl; d.M[:]=[float(v) for v in i.mat().ravel()]; q=id(i.skin)
@@ -329,6 +330,7 @@ class World:
             d.mat=mi[q]
         MT=(_Mat*max(1,len(mats)))(*mats); LL=[]; nm=0
         for q in s.lamps:
+            if q.get('gate') and not q['gate'][0]<=t<=q['gate'][1]: continue
             q=q(t) if callable(q) else q; kk=q.get('dim',1.); kk=kk(t) if callable(kk) else kk
             if kk<=0: continue
             l=_Light(); l.kind=q['kind']; l.col[:]=[float(v)*kk for v in q['col']]; l.beam=q['beam']*.35; l.size=q['size']; l.map=-1; l.reach=q.get('reach',1.); l.nr=.05; l.soft=max(.004,q.get('soft',.3))

@@ -27,9 +27,9 @@ def one_(a):
         return n,o,F.warn
 def main():
     import cv2,numpy as np; from multiprocessing import get_context; a=sys.argv[1:]; opt=lambda k,n:[a.pop(a.index(k)+1) for _ in range(n)]+([a.remove(k)] and []) if k in a else None
-    at=opt('--at',2); face=opt('--voice',1); rs=opt('--rs',1); seed=opt('--seed',1); w=opt('--w',1); sk,out=a[:2]; tall='16:9' not in a; N=[x for x in a[2:] if ':' not in x]; at=[float(x) for x in at] if at else [.60,.94]; from studio.skill import load as L; from studio.skill import find
+    at=opt('--at',2); face=opt('--voice',1); rs=opt('--rs',1); seed=opt('--seed',1); w=opt('--w',1); sp='--speaker' in a; sp and a.remove('--speaker'); sk,out=a[:2]; tall='16:9' not in a; N=[x for x in a[2:] if ':' not in x]; at=[float(x) for x in at] if at else [.60,.94]; from studio.skill import load as L; from studio.skill import find
     sk=find(sk); S=L(sk); N=N or list(S.PICS); face=face[0] if face else '/home/claude/work/stand/%s.mp4'%('tall' if tall else 'wide'); N=[n for n in N if not S.PICS[n]['him'] or os.path.exists(face)]
-    with get_context('spawn').Pool(min(2,os.cpu_count() or 1)) as P: O=P.map(one,[(sk,n,tall,at,float(rs[0]) if rs else None,face,{},int(seed[0]) if seed else 1) for n in N],chunksize=1)
+    with get_context('spawn').Pool(min(2,os.cpu_count() or 1)) as P: O=P.map(one,[(sk,n,tall,at,float(rs[0]) if rs else None,face,dict(_face=1) if sp else {},int(seed[0]) if seed else 1) for n in N],chunksize=1)
     w=int(w[0]) if w else (270 if tall else 480); h=int(w*(1920/1080 if tall else 1080/1920)); C=[]
     for n,f,wr in O:
         q=np.hstack([cv2.resize(x,(w,h),interpolation=cv2.INTER_AREA) for x in f]); b=np.full((26,q.shape[1],3),24,np.uint8); cv2.putText(b,n,(8,18),0,.52,(235,235,235),1,cv2.LINE_AA); C.append(np.vstack([b,q])); [print('%s: %s'%(n,x)) for x in wr]

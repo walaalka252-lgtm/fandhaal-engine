@@ -1,0 +1,197 @@
+"""Places in space (3D) for the skills. A skill gives the place (light, walls, matter, colours); its pictures stand in it.
+Later: a scene of a kept film, written for the seconds of that film, plays at the seconds of the sentence. Hall: stations side by side in ONE place, the camera goes from one to the next, he hangs above and goes along."""
+import types
+from .plan import *
+from .kit import *
+from .kit import _mul
+from .food import podium,cake,sandwich,donut,croissant,coffee,juice,prism,crumb
+from .turns import soft,circle
+from .world import World,Eye,Trip,_Light
+from . import tex
+P2_=lambda c,r=.6,k=.15:Skin(c,rough=r,coat=k)
+EASY=bez(.45,.04,.30,1.); SLOW=bez(.40,.02,.36,1.); GO=bez(.42,.0,.42,1.)
+def B(q): q=clamp(q); return 1+1.75*(q-1)**3+.75*(q-1)**2      # arrives with a small swing
+def P_(t,t0,d=.8): return ENTER(clamp((t-t0)/d))
+one=lambda *q:(lambda p:([p.addPath(a) for a in q],p)[1])(skia.Path())
+crc=lambda x,y,r:(lambda p:(p.addCircle(x,y,r),p)[1])(skia.Path())
+zrod=lambda r,l,b=.0:rodm(r,l,28,b).moved(rot=(90,0,0))      # a pin that looks at us
+def ncut(n,S,path,depth,k,face,at=(0,0,0),rot=(0,0,0),move=None,**q):
+    g=S.cut(path,depth,k,face,**q)
+    for i in g.L: i.lo=(at,rot,1.); i.mv=move; n.L.append(i)
+    return g
+def face_(n,w_,h_,draw,at,q=5.,bg='#EFE1CE',rough=.25,emit=0.,move=None,rot=(0,0,0),shadow=False,coat=.5):
+    """a printed plate: draw(cv) in centimetres, 0,0 = its middle"""
+    def d(cv): cv.translate(w_*50,h_*50); draw(cv)
+    a=printed(w_*100,h_*100,d,q,bg)[...,:3]; return n.put(card(w_,h_),Skin(img=np.ascontiguousarray(a),rough=rough,coat=coat,emit=emit),at,rot,move=move,shadow=shadow)
+def disc_(n,r,draw,at,rot=(0,0,0),q=9.,rough=.3,metal=0.,emit=0.,coat=.4,move=None):
+    """a round printed plate: draw(cv) in centimetres, 0,0 = its middle"""
+    w=2*r*100; im=np.ascontiguousarray(printed(w,w,lambda cv:(cv.translate(w/2,w/2),cv.clipPath(crc(0,0,w/2),True),draw(cv)),q)); return n.put(card(2*r,2*r),Skin(img=im,cut=True,rough=rough,metal=metal,emit=emit,coat=coat),at,rot,move=move,shadow=False)
+def lit(it,f,base=.0):
+    """a skin that is switched: f(t) 0..1"""
+    it.skin=it.skin.but(); e=it.skin.k['em'] or 1.; c=it.skin.col.copy(); it.S_=lambda t:(it.skin.k.__setitem__('em',e*(base+(1-base)*f(t))),setattr(it.skin,'col',c*(.22+.78*f(t)))); return it.S_
+def ride(n,M,at,rot=0.,sc=1.):
+    """n stands on M and goes and turns with it"""
+    rot=rot if isinstance(rot,(tuple,list)) else (0,rot,0); n.base=lambda t=None:(lambda Q:None if Q is None else _mul(Q,place_(at,rot,sc)))(M.base(t))
+def oval_(x,y,a,b): p=skia.Path(); p.addOval(skia.Rect.MakeLTRB(x-a,y-b,x+a,y+b)); return p
+# ---------------------------------------------------------------- the seconds of a film -> the seconds of a sentence
+def warp(*K,rate=1.,stop=None):
+    """keys (second now, second in the film), rising. After the last key it goes on with `rate` and never beyond `stop`"""
+    A=np.array(sorted(K),float)
+    def f(t):
+        if t<=A[0,0]: return float(A[0,1]+(t-A[0,0]))
+        if t>=A[-1,0]:
+            v=A[-1,1]+(t-A[-1,0])*rate
+            if stop is None or v<stop-.6: return float(v)
+            x=(v-stop+.6)/.6; return float(stop-.6+.6*(1-math.exp(-x)))      # it comes to rest
+        return float(np.interp(t,A[:,0],A[:,1]))
+    f.K=A; return f
+def back(f):
+    """second of the film -> second now"""
+    A=f.K; return lambda v:float(A[0,0]+(v-A[0,1])) if v<=A[0,1] else float(A[-1,0]+(v-A[-1,1])) if v>=A[-1,1] else float(np.interp(v,A[:,1],A[:,0]))
+class _Ticks:
+    def __init__(s,L,f): s.L,s.f=L,f
+    def append(s,g): s.L.append(lambda t:g(s.f(t)))
+    def insert(s,i,g): s.L.insert(i,lambda t:g(s.f(t)))
+    def __iadd__(s,q): [s.append(g) for g in q]; return s
+class Later:
+    """a World whose things live in the seconds of a film: f(second now) = second of the film. done() gives the real World"""
+    def __init__(s,S,f,ox=0.): s.__dict__.update(S=S,f=f,ox=ox,ticks=_Ticks(S.ticks,f),n_=(len(S.lamps),),look=S.look)      # ox: how far to the right all of it stands
+    def __getattr__(s,n):
+        v=getattr(World,n,None); return types.MethodType(v,s) if isinstance(v,types.FunctionType) else getattr(s.__dict__['S'],n)
+    def add(s,mesh,skin,at=(0,0,0),rot=(0,0,0),sc=1.,shadow=True,move=None,inmirror=True): return World.add(s.S,mesh,skin,s._at(at),rot,sc,shadow,s._mv(move),inmirror)
+    def _at(s,at): return (at[0]+s.ox,at[1],at[2]) if s.ox else at
+    def _mv(s,move):
+        if move is None: return None
+        f,o=s.f,s.ox
+        def g(t):
+            q=move(f(t)); return q if q is None or not o else ((q[0][0]+o,q[0][1],q[0][2]),*q[1:])
+        return g
+    def board(s,*a,**k): k['at'],k['move']=s._at(k.get('at',(0,0,0))),s._mv(k.get('move')); return World.board(s.S,*a,**k)
+    def cut(s,path,depth=.06,k=.01,face=None,side=None,bevel=3.,top=2.5,q=None,at=(0,0,0),rot=(0,0,0),sc=1.,back=True,img=None,move=None,shadow=True,tx=None): return World.cut(s.S,path,depth,k,face,side,bevel,top,q,s._at(at),rot,sc,back,img,s._mv(move),shadow,tx)
+    def relief(s,th,k=.001,at=(0,0,0),*a,**q): q['move']=s._mv(q.get('move')); return World.relief(s.S,th,k,s._at(at),*a,**q)
+    def lamp(s,at,*a,**k): return World.lamp(s.S,s._at(at),*a,**k)
+    def draw(s,pts,*a,**k): f=s.f; k={q:((lambda t,v=v:v(f(t))) if q=='k' and callable(v) else v) for q,v in k.items()}; return World.draw(s.S,(lambda t:pts(f(t))) if callable(pts) else pts,*a,**k)
+    def dust(s,pts,*a,**k): f=s.f; k={q:((lambda t,v=v:v(f(t))) if q in('k','r') and callable(v) else v) for q,v in k.items()}; return World.dust(s.S,(lambda t:pts(f(t))) if callable(pts) else pts,*a,**k)
+    def done(s):
+        S,f,d=s.S,s.f,s.__dict__
+        for l in S.lamps[d['n_'][0]:]:
+            if callable(l.get('dim')): l['dim']=(lambda t,g=l['dim']:g(f(t)))
+        for n in ('look','sway','ao','near_','mirror','air','fill','shine','fog','fogc','low','sky','env','him','sres','fine','glowk','near'):
+            if n in d: setattr(S,n,d[n])
+        if 'fade' in S.look and callable(S.look['fade']): S.look=dict(S.look,fade=(lambda t,g=S.look['fade']:g(f(t))))
+        for n in ('path','zoom','dim','rides','low_','turn'):
+            if n in d: g=d[n]; setattr(S,n,(lambda t,g=g:g(f(t))) if callable(g) else g)
+        if 'on_' in d: g=d['on_']; S.on_=lambda t:g(f(t))
+        if d.get('over'): o=d['over']; S.over=lambda im,e,t:o(im,e,f(t))
+        return S
+def his(S,im,e,t,F=None):
+    """he is always the untouched picture; only what stands before him comes from the space"""
+    F=F or S.film; W,H=S.W,S.H; q,z=S.proj(e,(lambda M,w_,h_:np.array([(-w_,h_,0),(w_,h_,0),(w_,-h_,0),(-w_,-h_,0)])@M[:,:3].T+M[:,3])(S.him.mat(),S.him.w/2,S.him.h/2))
+    if (z<.1).any() or q[:,0].max()<0 or q[:,0].min()>W or q[:,1].max()<0 or q[:,1].min()>H: return im
+    M=cv2.getPerspectiveTransform(np.float32([(0,0),(W,0),(W,H),(0,H)]),np.float32(q)); f=cv2.warpPerspective(F.foot(int(round(t*F.fps))),M,(W,H),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE); iz=np.linalg.lstsq(np.c_[q,np.ones(4)],1/z,rcond=None)[0]; d=1/(iz[0]*np.arange(W,dtype=np.float32)[None]+iz[1]*np.arange(H,dtype=np.float32)[:,None]+iz[2]); m=np.zeros((H,W),np.uint8); cv2.fillConvexPoly(m,np.int32(np.round(q*16)),255,cv2.LINE_AA,4); dp=S.dep if S.dep.shape==(H,W) else cv2.resize(S.dep,(W,H),interpolation=cv2.INTER_NEAREST); fr=(dp<d-.03).astype(np.uint8)*255; fr=cv2.GaussianBlur(cv2.dilate(fr,np.ones((3,3),np.uint8)),(0,0),.8); a=(m.astype(np.float32)/255*(1-fr.astype(np.float32)/255))[...,None]; return cv2.convertScaleAbs(im.astype(np.float32)*(1-a)+f.astype(np.float32)*a)
+# ---------------------------------------------------------------- things that can stand anywhere: thing(S,name,at,size,C,second of its event). C = colours: acc, acc2, deep, cream, gold, w0, w1
+def goldface(r,mark='star'):
+    """the gold side of a round plate (centimetres), with a sign: star, tick, cup, heart, or letters"""
+    def f(cv):
+        cv.drawCircle(0,0,r*100,skia.Paint(AntiAlias=True,Shader=lin((-r*70,-r*80),(r*70,r*80),['#FFE7A6','#F0BC52','#D8942C','#FBD98A'],[0,.38,.72,1]))); cv.drawCircle(0,0,r*88,stroke('#9A6218',.5,.8)); cv.drawCircle(0,0,r*81,stroke('#FFF0C4',.35,.8)); [cv.drawCircle(r*94*math.cos(a),r*94*math.sin(a),.34,fill('#9A6218',.6)) for a in np.linspace(0,2*np.pi,44,endpoint=False)]
+        if mark=='cup': cv.drawPath(xform(cup_(),r*13.5,r*13.5,r*3.,r*6.),stroke('#7A430F',r*6.))
+        elif mark=='tick': cv.drawPath((lambda q:([getattr(q,n)(r*a,r*b) for n,a,b in (('moveTo',-36,4),('lineTo',-10,32),('lineTo',42,-30))],q)[1])(skia.Path()),stroke('#7A430F',r*13.))
+        elif mark=='heart': b=heart(r*88.); cv.drawPath(xform(b,1,1,0,r*4),fill('#8A3A12',.9))
+        elif mark=='star': cv.drawPath(xform(star_(r*100.),1,1,0,r*2),fill('#8A4E12',.9))
+        else: z=fit(mark,'unbounded-600',r*92,r*130); cv.drawPath(tpath(mark,'unbounded-600',z,0,z*.35,'c'),fill('#7A430F'))
+    return f
+def _gift(S,at,s,C,t0):
+    n=Nest(S,at); w=.62*s; n.put(box(w,w*.72,w,.012),paint(C.acc,.35,.4)); [n.put(b,paint(C.cream,.3,.5),q) for b,q in ((box(w*.16,w*.725,w+.008,.004),(0,0,0)),(box(w+.008,w*.725,w*.16,.004),(0,0,0)))]; L=n.nest(move=lambda t:((0,w*.72+.30*s*P_(t,t0,1.0),-.22*s*P_(t,t0,1.0)),(-38*P_(t,t0,1.0),0,8*P_(t,t0,1.)),1.)); L.put(box(w*1.08,w*.17,w*1.08,.012),paint(C.acc,.35,.4)); [L.put(b,paint(C.cream,.3,.5)) for b in (box(w*.16,w*.174,w*1.09,.004),box(w*1.09,w*.174,w*.16,.004))]
+    for sg in (-1,1): a=np.linspace(0,2*np.pi,40); q=np.c_[sg*(w*.20-w*.20*np.cos(a)),w*.17+w*.11+w*.13*np.sin(a),0*a]; L.put(tube(q,w*.035,10),paint(C.cream,.3,.5))
+    l=n.lamp((0,w*.7,0),'#FFD488',lambda t:1.6*P_(t,t0,.8),1.4); return n
+def _bulb(S,at,s,C,t0):
+    n=Nest(S,at); g=n.put(lathe([(.05*s,.34*s),(.12*s,.42*s),(.26*s,.62*s),(.31*s,.80*s),(.27*s,.98*s),(.15*s,1.10*s),(1e-4,1.135*s)],56),glass('#FFF6E0',.20)); n.put(lathe([(1e-4,.02*s),(.06*s,.02*s),(.10*s,.07*s),(.115*s,.10*s),(.108*s,.13*s),(.118*s,.16*s),(.108*s,.19*s),(.118*s,.22*s),(.108*s,.25*s),(.118*s,.28*s),(.10*s,.33*s),(.05*s,.35*s)],48),gold('#D9B25E')); u=np.linspace(-1,1,60); fi=n.put(tube(np.c_[.11*s*u,(.74+.05*np.cos(u*14))*s,0*u],.008*s,8),glow('#FFC46A',7.),shadow=False); f=lit(fi,lambda t:P_(t,t0,.35)*(.94+.06*math.sin(t*23)),.04); S.ticks.append(f); hl=n.put(ballm(.215*s,40),Skin('#FFB24E',emit=2.2,al=.42,soft=True),(0,.78*s,0),shadow=False); S.ticks.append(lit(hl,lambda t:P_(t,t0,.5),0.)); S.ticks.append(lambda t:setattr(hl,'on',hl.on and t>t0)); [n.put(tube([(sg*.11*s,.74*s,0),(sg*.045*s,.36*s,0)],.005*s,6),steel()) for sg in (-1,1)]; n.lamp((0,.76*s,.1),'#FFC98A',lambda t:3.2*P_(t,t0,.5),3.2*s); return n
+def _trophy(S,at,s,C,t0):
+    n=Nest(S,at); g=gold('#EDB94E'); n.put(lathe([(1e-4,.0),(.21*s,.0),(.21*s,.10*s),(.17*s,.115*s),(1e-4,.115*s)],56),paint('#1A1416',.25,.6)); n.put(lathe([(1e-4,.115*s),(.13*s,.12*s),(.06*s,.18*s),(.04*s,.30*s),(.06*s,.38*s),(.20*s,.48*s),(.29*s,.66*s),(.31*s,.90*s),(.325*s,.92*s),(.30*s,.93*s),(.27*s,.70*s),(1e-4,.52*s)],72),g.but(two=True))
+    for sg in (-1,1): a=np.linspace(-1.35,1.35,30); n.put(tube(np.c_[sg*(.27*s+.19*s*np.cos(a)),.72*s+.17*s*np.sin(a),0*a],.022*s,10),g)
+    n.put(puff(star_(100.),.0021*s,.03*s),paint(C.acc,.3,.6),(0,.70*s,.285*s)); n.move=lambda t:(at,(0,-28+28*P_(t,t0-.2,1.4),0),1.); return n
+def _house(S,at,s,C,t0):
+    n=Nest(S,at); w,h,d=.86*s,.56*s,.66*s; n.put(box(w,h,d,.006),paint(C.cream,.6,.15)); n.put(gable(w,.34*s,d,.09*s,.03*s),paint(C.acc,.45,.25),(0,h,0)); n.put(box(.17*s,.30*s,.02,.004),paint(C.deep,.35,.4),(0,0,d/2)); n.put(ballm(.013*s,12),gold(),(.055*s,.15*s,d/2+.016))
+    for x in (-.27*s,.27*s): n.put(box(.20*s,.20*s,.014,.003),paint('#FFFFFF',.4,.2),(x,.22*s,d/2)); g=n.put(card(.16*s,.16*s),glow('#FFD488',2.6),(x,.32*s,d/2+.009),shadow=False); S.ticks.append(lit(g,lambda t,x=x:P_(t,t0+(.25 if x>0 else 0),.5),.10)); n.put(merge((box(.008*s,.16*s,.004),(x,.24*s,d/2+.012)),(box(.16*s,.008*s,.004),(x,.316*s,d/2+.012))),paint('#FFFFFF',.4,.2))
+    n.put(box(.11*s,.26*s,.11*s,.004),paint('#A8583C',.7,0),(.24*s,h+.10*s,-.06*s)); return n
+def _heart(S,at,s,C,t0):
+    n=Nest(S,at); n.put(puff(heart(100.),.0085*s,.30*s),paint('#D3263C',.16,.95),(0,.44*s,0)); beat=lambda t:(lambda u:.07*math.exp(-u*7)*math.sin(u*22)+.05*math.exp(-max(0,u-.28)*7)*(u>.28))((t-t0)%1.05) if t>t0 else 0.; n.move=lambda t:(at,(0,-16*math.cos((t-t0)*.7),0),1+beat(t)); return n
+def _star(S,at,s,C,t0): n=Nest(S,at); n.put(puff(star_(100.),.0085*s,.22*s),gold('#F2BE50'),(0,.46*s,0)); n.move=lambda t:(at,(0,-50+50*P_(t,t0-.3,1.6)+6*math.sin(t*.8),0),1.); return n
+def _lift(n,at,rot=0.): n.at=at; n.rot=(0,rot,0); return n
+def _coins(S,at,s,C,t0):
+    j=Sjar(S,at,0.,.80*s,.30*s,level=0.001,what=gold('#EDB94E'),lid=False); r=np.random.RandomState(4); g=Skin('#E79A22',rough=.30,metal=.82,emit=.05,coat=.3)
+    for l in range(9):
+        m=[(coin3(.085*s,.016*s).moved(rot=(r.randn()*16,r.rand()*360,r.randn()*16)),((.155*s*math.sqrt(r.rand()))*math.cos(q_),0,(.155*s*math.sqrt(r.rand()))*math.sin(q_))) for q_ in np.linspace(0,6.28,9)+r.rand()]; j.put(merge(*m),g,(0,(.045+.052*l)*s,0),move=lambda t,l=l:((0,(.045+.052*l)*s,0),(0,40*l,0),1.) if t>t0-.35+l*.17 else None)
+    for i in range(12):
+        a,q=r.rand()*6.28,.16*s*r.rand(); t1=t0-.15+i*.14; y1=(.12+.05*i)*s; n=Nest(S,move=lambda t,t1=t1,a=a,q=q,y1=y1:((at[0]+q*math.cos(a),at[1]+max(y1,1.55*s-4.2*max(0,t-t1+.45)**2),at[2]+q*math.sin(a)),((t-t1)*420%360,30*a,(t-t1)*200%360),1.) if -.45<t-t1<.16 else None); n.put(coin3(.085*s,.016*s),gold('#EDB94E'))
+    return j
+THINGS3=dict(      # name=(function(S,at,size,palette,second of the event), height at size 1)
+  qahwe=(lambda S,at,s,C,t:coffee(Nest(S,at),1.7*s),1.05),keeg=(lambda S,at,s,C,t:cake(Nest(S,at,-14.),1.42*s),1.0),sanwij=(lambda S,at,s,C,t:sandwich(Nest(S,at,-8.),1.02*s),1.0),donut=(lambda S,at,s,C,t:donut(Nest(S,at,10.),1.5*s),.42),cabitaan=(lambda S,at,s,C,t:juice(Nest(S,at),1.12*s),1.1),rooti=(lambda S,at,s,C,t:croissant(Nest(S,at,-20.),1.35*s),.45),
+  hadiyad=(lambda S,at,s,C,t:_gift(S,at,1.05*s,C,t),.95),nal=(lambda S,at,s,C,t:_bulb(S,at,1.0*s,C,t),1.13),koob=(lambda S,at,s,C,t:_trophy(S,at,1.12*s,C,t),1.05),guri=(lambda S,at,s,C,t:_house(S,at,1.12*s,C,t),1.0),wadne=(lambda S,at,s,C,t:_heart(S,at,1.05*s,C,t),.92),xiddig=(lambda S,at,s,C,t:_star(S,at,1.05*s,C,t),.95),lacag=(lambda S,at,s,C,t:_coins(S,at,1.15*s,C,t),.95),
+  quful=(lambda S,at,s,C,t:Slock(S,at,-8.,.92*s,open=lambda q:P_(q,t,.7)),1.0),furaha=(lambda S,at,s,C,t:Skey(S,(at[0],at[1]+.55*s,at[2]),(0,0,58.),1.15*s),1.1),miisaan=(lambda S,at,s,C,t:Sscales(S,at,0.,1.12*s,tilt=lambda q:-13*P_(q,t-.2,1.6)),1.12),saacad=(lambda S,at,s,C,t:Sclock(S,(at[0],at[1]+.52*s,at[2]),0.,.50*s,time=lambda q:9.2+max(0,q-t+.6)*.8,legs=True),1.04),waqti=(lambda S,at,s,C,t:Shourglass(S,at,0.,1.08*s,run=lambda q:clamp(.12+(q-t+1.)*.11)),1.08),
+  buug=(lambda S,at,s,C,t:Sbook(S,at,-10.,.62*s,.84*s,open=lambda q:.12+.88*P_(q,t-.5,1.3),tilt=34.,turn=(t+.9,t+1.5)),.55),geed=(lambda S,at,s,C,t:Splant(S,at,0.,1.15*s,grow=lambda q:.12+.88*P_(q,t-.3,2.0)),1.15),codbaahiye=(lambda S,at,s,C,t:Smic(S,at,18.,1.20*s),1.2),dunida=(lambda S,at,s,C,t:Sglobe(S,at,0.,.44*s,spin=lambda q:15.*(q-t-1.0),sea=C.deep,lon=40.),1.15),taleefan=(lambda S,at,s,C,t:Sphone(S,(at[0],at[1]+.60*s,at[2]),-14.,1.16*s,img=_feed(C)),1.18),laptop=(lambda S,at,s,C,t:Slaptop(S,at,-12.,1.05*s,open=lambda q:.15+.85*P_(q,t-.4,1.2),img=_feed(C,True)),.75),
+  baabuur=(lambda S,at,s,C,t:Scar(S,at,-24.,1.22*s,col=C.acc),.55),diyaarad=(lambda S,at,s,C,t:Splane(S,(at[0],at[1]+.62*s,at[2]),0.,1.25*s,stripe=C.acc,move=lambda q:((at[0]+1.6*(1-P_(q,t-.6,1.8)),at[1]+.62*s+.8*(1-P_(q,t-.6,1.8))+.03*math.sin(q*1.7),at[2]),(6*math.sin(q*.9),200,8*(1-P_(q,t-.6,1.8))),1.)),.9),doon=(lambda S,at,s,C,t:Sdhow(S,at,-20.,.38*s,lamp=False),1.2),sanduuq=(lambda S,at,s,C,t:Schest(S,at,-8.,1.02*s,open=lambda q:P_(q,t-.2,1.1)),.95),shumac=(lambda S,at,s,C,t:Scandle(S,at,.85*s,.11*s,on=lambda q:P_(q,t,.5),reach=3.),1.0),dhalo=(lambda S,at,s,C,t:Sjar(S,at,0.,.95*s,.32*s,level=lambda q:.75*P_(q,t-.4,1.6),what=paint(C.acc,.5,.3)),.95),kubbad=(lambda S,at,s,C,t:_balls(S,at,s,C),.9))
+THING_SAY='qahwe coffee, keeg cake, sanwij sandwich, donut, cabitaan a drink, rooti croissant, hadiyad a gift that opens, nal a bulb that lights (idea), koob a cup of victory, guri a house, wadne a heart, xiddig a star, lacag a jar that fills with coins, quful a lock that opens, furaha a key, miisaan scales, saacad a clock, waqti an hourglass, buug a book that opens, geed a plant that grows, codbaahiye a microphone, dunida a globe, taleefan a phone, laptop, baabuur a car, diyaarad a plane, doon a dhow, sanduuq a chest with light in it, shumac a candle, dhalo a jar'
+def _balls(S,at,s,C):
+    n=Nest(S,at); n.put(ballm(.34*s,48),paint(C.acc,.14,.95),(0,.34*s,0)); n.put(ballm(.17*s,40),Skin('#FFC25A',rough=.25,metal=.8,emit=.10,coat=.3),(.36*s,.17*s,.22*s)); n.put(ballm(.11*s,36),paint(C.cream,.2,.8),(-.34*s,.11*s,.26*s)); return n
+def _feed(C,wide=False):
+    w,h=(640,400) if wide else (400,800); a=np.zeros((h,w,4),np.uint8); a[...,3]=255; sf,cv=on(a); cv.drawRect(skia.Rect.MakeWH(w,h),skia.Paint(Shader=lin((0,0),(w*.4,h),[cmix(C.w0,'#FFFFFF',.3),C.w1])))
+    if wide: cv.drawRRect(rr(24,24,150,h-48,18),fill('#FFFFFF',.85)); [cv.drawRRect(rr(44,60+i*46,90+20*(i%2),14,7),fill(C.deep,.5)) for i in range(6)]; [cv.drawRRect(rr(196+(i%2)*214,24+(i//2)*180,200,164,18),fill(('#FFFFFF',C.acc,C.deep,'#FFFFFF')[i],.95)) for i in range(4)]
+    else: cv.drawRRect(rr(24,70,w-48,250,28),fill(C.acc)); cv.drawCircle(w/2,195,56,fill('#FFFFFF',.95)); cv.drawPath(poly([(w/2-16,167),(w/2+32,195),(w/2-16,223)],True),fill(C.acc)); [cv.drawRRect(rr(24,352+i*138,w-48,118,24),fill('#FFFFFF',.95)) for i in range(3)]; [(cv.drawCircle(82,411+i*138,32,fill((C.deep,C.acc,C.w1)[i])),cv.drawRRect(rr(134,388+i*138,180,16,8),fill(C.deep,.7)),cv.drawRRect(rr(134,418+i*138,120,14,7),fill(C.deep,.35))) for i in range(3)]
+    sf.flushAndSubmit(); return a[...,:3].copy()
+def thing(S,name,at,size,C,t0):
+    if name not in THINGS3: raise Bad('there is no thing "%s". Take one of: %s'%(name,', '.join(THINGS3)))
+    return THINGS3[name][0](S,at,size,C,t0)
+def heights(n): return THINGS3[n][1]
+# ---------------------------------------------------------------- stations side by side in one place
+class Hall:
+    """D for a picture: D.S the place, D.P its colours, D.X where this station stands (metres to the right), D.M the group everything of it is put into; D.eye(at,to,t,d) moves the camera (relative to the station)"""
+    def __init__(s,F,R,k):
+        s.F,s.tall=F,F.tall; him=s.him=not F.faceless; SK=F.sk; s.step=SK.step[0 if s.tall else 1]; s.S=S=SK.scene(F,len(R),him); s.P=S.P; s.r=np.random.RandomState((F.sd+97*k)%(2**31)); s.legs=[]; s.ys={}; S.sway=getattr(SK,'sway',(.003,.22)); n0=len(S.items)
+        for i,p in enumerate(R):
+            s.p=p; s.k=i; s.X=i*s.step; s.first=True; a,b=len(S.items),len(S.lamps); s.dy=getattr(SK,'dy',0.) if him and s.tall else 0.; s.M=Nest(S,(s.X,s.dy,0)); p.R['fn'](s,p); g=(-1. if i==0 and p.t0<=0 else p.t0-1.2 if i else -9.,p.end+2.6)
+            for q in S.items[a:]: q.gate=q.gate or g
+            for q in S.lamps[b:]: q.setdefault('gate',g)
+            if s.first: s.look()
+        L=s.legs
+        if him:
+            X=[(a,d,e.to[0]) for a,d,e in ((q[0],q[1],q[2]) for q in L)]; h0=S.him.at
+            if len(R)>1:      # his picture hangs on a rail and goes along with the camera
+                xs=[(p.t0-.05,max(1.6,2.),i*s.step) for i,p in enumerate(R)]
+                def go(t): x=h0[0]; [x:=mix(x,h0[0]+v,GO(clamp((t-a)/d))) for a,d,v in xs[1:]]; return (x,h0[1],h0[2]),(0,0,0),1.
+                S.him.move=go
+            last=R[-1]; S.over=lambda im,e,t:his(S,im,e,t)
+            if last.end<F.dur-.01 and not last.near: L.append((last.end-.10,2.1,None,{}))
+            S.go(*[(a,d,e,dict(ease=GO,**o)) for a,d,e,o in L])
+            if len(R)>1 and L and L[-1][2] is None: a,d=L[-1][0],L[-1][1]; pa=S.path; S.path=_Home(pa,S,a,d)
+        else:
+            a,d,e,o=L[0]; S.path=Trip(e,*[(a,d,q,dict(ease=GO,**o)) for a,d,q,o in L[1:]])
+    def eye(s,at,to,t=None,d=None,fov=None,**o):
+        """the first view of a picture is reached when it begins; the next ones at second t, slowly, over d seconds"""
+        X=s.X; e=Eye((at[0]+X,at[1],at[2]),(to[0]+X,to[1],to[2]),fov or (30. if s.tall else 27.),0,None,.0); p=s.p
+        if s.first: s.legs.append((p.t0-.05,2.1 if (s.him and not s.legs) else 1.9 if s.legs else 0.,e,o)); s.first=False; s.e0=e
+        else: s.legs.append((t,d or max(1.5,p.end+.6-t),e,o))
+        return e
+    def look(s,top=3.3,low=1.05,w=1.9,drift=True):
+        """the usual view of a machine that stands between the heights low and top: with him above it (upright) or beside it (across), or alone"""
+        p=s.p; sg=1 if s.r.rand()<.5 else -1; H_=top-low; c=(top+low)/2
+        if s.him:
+            if s.tall: a,b=((.24*sg,3.20,7.62),(0,3.05,0)),((.10*sg,3.16,7.30),(0,3.03,0))
+            else: a,b=((-.50+.12*sg,2.42,6.20),(-.52,2.26,0)),((-.50+.04*sg,2.38,6.0),(-.52,2.26,0))
+        elif s.tall: d=max(H_/.70,(w+.16)*16/9)/2/math.tan(math.radians(15)); y=c-.045*d*.536; a,b=((.42*sg,y+.32,d*1.06),(0,y,0)),((-.18*sg,y+.12,d*.965),(0,y,0))
+        else: d=max(H_/.80,w/1.5)/2/math.tan(math.radians(13.5)); y=c-.03*d*.48; a,b=((.55*sg,y+.26,d*1.05),(0,y,0)),((-.22*sg,y+.08,d*.96),(0,y,0))
+        s.eye(*a); drift and s.eye(*b,t=p.t0+2.05,d=max(2.,p.end+1.-p.t0-2.05))
+class _Home:
+    """back to his picture, wherever it hangs now"""
+    def __init__(s,path,S,a,d): s.p,s.S,s.a,s.d,s.L=path,S,a,d,path.L[:-1]; s.q=Trip(path.a,*s.L)
+    def __call__(s,t): return s.q(t) if t<=s.a else s.q(t).mix(s.S.front(),GO(clamp((t-s.a)/s.d)))
+def hall(F,R,k):
+    def mk(): mk.d=Hall(F,R,k); return mk.d.S
+    y0=1694. if F.tall else 1002.; mk.him=not F.faceless; mk.far=False; mk.back=2.0
+    def y(t):
+        d=getattr(mk,'d',None); v=y0
+        if d is None: return v
+        for p in R:
+            if p.t0+.2<=t: v=mix(v,d.ys.get(p.n,y0),smooth((t-p.t0-.2)/.8))
+        return v
+    mk.y=y; return mk
