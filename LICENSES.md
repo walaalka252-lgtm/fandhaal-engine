@@ -6,3 +6,4 @@
 | table-world-documentary | Fandhaal | its own `LICENSES.md` names the data of others that it contains |
 
 Films made with these skills belong to the person who makes them.
+* `paper-animation-3d`: Fandhaal; its fonts and map data: see its LICENSES.md.
