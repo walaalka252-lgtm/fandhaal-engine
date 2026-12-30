@@ -101,7 +101,7 @@ def sannad(D,p):
         c0=[k for k,v in order.items() if v[0]==d]; S.lamp((float(np.mean([DX(c) for c,_ in c0])),float(np.mean([DY(r) for _,r in c0])),1.3),'#FFB45E',1.,4.2).__setitem__('dim',lambda t,d=d:1.5*P(t,T1(d,3),.7,SLOW))
     if len(rows)>1 and not wd: window_him(S,(DX(5),DY(7)),.40,br='#E2A65E'); S.lamp((DX(5),DY(7),.9),'#FFCFA0',.7,2.2)
     if wd: brass(S,wd,(0,DY(7) if len(rows)>1 else DY(RW+1.5),.06),3.3 if len(rows)>1 else 4.2,.62 if len(rows)>1 else .8); S.lamp((0,(DY(7) if len(rows)>1 else DY(RW+1.5))+.3,1.2),'#FFCFA0',.9,2.4)
-    asp=W/H; fv=36.; tn=math.tan(math.radians(fv/2)); d=max((RW+(3.6 if len(rows)>1 else 6.5))*G/2/tn,(C+1.8)*G/2/tn/asp); WF[:]=[1.,(0,0,0),(0,0,0)]; S.sun((.4,-.65,-.75),'#7FA2D8',.55,.03,9.,(0,10,1)); E=lambda k,x=0,y=0:Eye((x,cy+y,d*k),(x*.4,cy+y*.3,0),fv,0,d*k,.0); S.path=Trip(E(.42,-1.2,.3),(.45,2.75,E(1.),dict(ease=ZOUT(3.,bez(.40,.02,.50,1.)))),(3.1,2.6,E(1.05),dict(ease=GO))); return S
+    asp=W/H; fv=36.; tn=math.tan(math.radians(fv/2)); d=max((RW+(3.6 if len(rows)>1 else 6.5))*G/2/tn,(C+1.8)*G/2/tn/asp); WF[:]=[1.,(0,0,0),(0,0,0)]; S.sun((.4,-.65,-.75),'#7FA2D8',.55,.03,9.,(0,10,1)); cq=cy-(.85 if wd and len(rows)==1 else 0.); E=lambda k,x=0,y=0:Eye((x,cq+y,d*k),(x*.4,cq+y*.3,0),fv,0,d*k,.0); S.path=Trip(E(.42,-1.2,.3),(.45,2.75,E(1.),dict(ease=ZOUT(3.,bez(.40,.02,.50,1.)))),(3.1,2.6,E(1.05),dict(ease=GO))); return S
 
 
 def case(n,name,sub):
@@ -309,7 +309,7 @@ def extra(S,p,ps):
         if ps=='yurub' and bx>0: continue
         Sdhow(S,(bx,.0,bz),rt,sc*1.35,move=lambda t,bx=bx,bz=bz,rt=rt,sc=sc:((bx+.03*t%1*0,.012*math.sin(t*1.1+bx),bz),(0,rt,1.6*math.sin(t*.9+bx)),sc*1.35)); S.lamp((bx,.55,bz+.3),'#FFBE73',.5,1.1)
     if p.o['name']:
-        w=1.25; S.add(merge(*[(box(.05,.95,.05,.008),(2.9+s_*w*.42,.14,5.62)) for s_ in (-1,1)]),wood('#5A4030','#2E1E14',.6)); n=Nest(S,(2.9,.86,5.66)); brass(S,p.o['name'].upper(),(0,0,0),w,.30,n=n); S.lamp((2.9,1.25,6.3),'#FFCF98',.9,1.3)
+        w=1.25; bx=2.9 if W>H else 2.28; S.add(merge(*[(box(.05,.95,.05,.008),(bx+s_*w*.42,.14,5.62)) for s_ in (-1,1)]),wood('#5A4030','#2E1E14',.6)); n=Nest(S,(bx,.86,5.66)); brass(S,p.o['name'].upper(),(0,0,0),w,.30,n=n); S.lamp((bx,1.25,6.3),'#FFCF98',.9,1.3)
 
 
 def Sliner_in(S,m,name):
@@ -506,7 +506,7 @@ def saacad(D,p):
     for i in range(-9,10):
         if abs(i)<2: continue
         w=1.4+.9*r_.rand(); hh=1.6+2.*r_.rand(); x=i*1.7; z=-3.-3*r_.rand(); S.add(box(w,hh+2,1.4,.02),flat('#141B2A',.95),(x,-2+0,z)); S.add(lathe([(w*.78,0),(1e-4,w*.62)],4).moved(rot=(0,45,0)),flat('#0E141F',.95),(x,hh,z)); S.add(merge(*[(card(.13,.20),(x+(j%2-.5)*w*.45,hh-.45-(j//2)*.55,z+.71)) for j in range(4) if r_.rand()>.35] or [(card(.01,.01),(x,0,z))]),glow('#FFC67E',1.6),shadow=False)
-    S.sun((.45,-.5,-.75),'#8FB2E6',.75,.03,9.,(0,5,0)); L=p.end-p.t0+1.2; q=1. if D.tall else .92; S.path=Trip(Eye((-3.0,3.0,14.2*q),(-.05,6.5,0),38,2,14.,.0),(-.2,L,Eye((.9,4.2,10.4*q),(.0,6.15 if not p.o['word'] else 5.75,0),38,-1,10.,.0),dict(ease=GO))); return S
+    S.sun((.45,-.5,-.75),'#8FB2E6',.75,.03,9.,(0,5,0)); L=p.end-p.t0+1.2; q=1. if D.tall else .92; S.path=Trip(Eye((-3.0,3.0,14.2*q),(-.05,6.5,0),38,2,14.,.0),(-.2,L,Eye((.9,4.2,10.4*q),(.0,6.15 if not p.o['word'] else 5.75 if D.tall else 5.42,0),38,-1,10.,.0),dict(ease=GO))); return S
 @pic('the person of the story: who he or she was, a name, somebody alone','somebody stands under a street lamp in the night, wet stones shine, a plate of brass says the name',least=2.8,group='qof',snd=(('name','stone-touch',.10,-7.),),name=('Cabdi',20),role=('',28),who=('gent',8),**PEO)
 def qof(D,p):
     begin(D,(p.t0,0.),rate=1.,wide=(.80,(.10,-.05,0),(.35,-.10,0)),people=p.o['people']); S=night(ground='#0A0D14',fog=.030,k=.7); S.mirror=0.; S.add(floor(60,40),cobble('#6A6F7C',size=2.0,wet=1.),(0,0,-6)); r=R_(4); t1=max(.8,p.T('name',.35)-p.t0)
@@ -592,7 +592,7 @@ def isaga(D,p):
     begin(D,(p.t0,0.),rate=1.,wide=(.82,(0,0,0),(0,0,0))); S=night(); C,r=shipside(S); cy=7.35; R=.88 if D.tall else 1.10; nm=p.o['name']; ports(S,C,r,lambda x,y:math.hypot(x,y-cy)<R*1.24+.42 or (nm and abs(x)<1.6 and abs(y-(cy-R*1.24-.62))<.62)); window_him(S,(0,cy),R,.02); S.lamp((0,cy+.2,2.3),'#FFCFA0',.35,3.2)
     if nm: brass(S,nm,(0,cy-R*1.24-.62,.06),2.0 if D.tall else 2.45,.60,sub=p.o['sub']); S.lamp((0,cy-R*1.24-.2,1.3),'#FFCF98',1.0,2.2)
     for x in ((-1.32,1.32) if D.tall else (-2.6,2.6)): Slantern(S,(x,cy+.4,.34),'#FFB45A',2.0,2.0); S.add(box(.05,.05,.36,.01),iron('#1E2126'),(x,cy+.80,.18))
-    S.sun((.4,-.65,-.75),'#7FA2D8',.55,.03,7.,(0,cy,1)); L=p.end-p.t0+1.2; d=7.0 if D.tall else 6.6; y=cy-(.42 if nm else 0.); S.path=Trip(Eye((-.7,y+.1,d+1.3),(0,y,0),36,0,d+1.3,.0),(-.2,L,Eye((.35,y,d),(0,y,0),36,0,d,.0),dict(ease=GO))); return S
+    S.sun((.4,-.65,-.75),'#7FA2D8',.55,.03,7.,(0,cy,1)); L=p.end-p.t0+1.2; d=7.0 if D.tall else 7.9 if nm else 6.6; y=cy-((.42 if D.tall else .84) if nm else 0.); S.path=Trip(Eye((-.7,y+.1,d+1.3),(0,y,0),36,0,d+1.3,.0),(-.2,L,Eye((.35,y,d),(0,y,0),36,0,d,.0),dict(ease=GO))); return S
 @pic('call to action: follow, share, write to us, watch the next part','he speaks in the round window; plates of brass hang under it on chains and come down on their words',him=True,least=2.6,group='isaga',snd=(('lines','stone-touch',.20,-4.),),lines=(['RAAC','LA WADAAG'],(18,1,3)))
 def raac(D,p):
     begin(D,(p.t0,0.),rate=1.,wide=(.86,(0,0,0),(0,0,0))); S=night(); C,r=shipside(S); V=p.o['lines']; T=[max(.6,t-p.t0) for t in p.Ts('lines',.25,.8)]; tl=D.tall; cx,cy=(0.,8.0) if tl else (-1.75,7.2); R=.90 if tl else 1.12; hh=.50 if tl else .56; xs=0. if tl else 1.75; ys=[(cy-R*1.24-.62-i*(hh+.20)) if tl else (cy+(len(V)-1)*.40-i*.82) for i in range(len(V))]; ports(S,C,r,lambda x,y:math.hypot(x-cx,y-cy)<R*1.24+.40 or (abs(x-xs)<1.75 and ys[-1]-.55<y<ys[0]+.55)); window_him(S,(cx,cy),R,.02); S.lamp((cx,cy+.2,2.3),'#FFCFA0',.35,3.2)
