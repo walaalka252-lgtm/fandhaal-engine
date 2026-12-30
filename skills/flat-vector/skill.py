@@ -42,7 +42,7 @@ def window(B,S,q,r_,k,t,front):
 SK=Skill('flat-vector','Flat Vector Story','2D',(BS,BS),'pill',accent='#FFC869',run=1,rs=1.,first=1.6,
   look='drawn flat in blue and sand: Somali women in jilbab, men with koofiyad, children and elders in rooms, under acacias, at the sea and in the market; soft waves of colour; large letters, one sand coloured word',
   good='stories, family, society, religion and character, health, school, work, everyday life',second=('#0E8A6B',),colours='the blue takes your first colour, the sand your second (if it is warm); skin and white stay',place=beside,into=LIVE,turn=over,turn0=turn0,ground=ground,window=window,test=beside_test,sub='pill',
-  subs=lambda F:dict(bg=F.tint('#0067B8',0,.95),fg='#FFFFFF',key=warm_(F,'#FFC869',1),r=.5,a=.97))
+  subs=lambda F:dict(bg=F.tint('#063B78',0,.95),fg='#FFFFFF',key=warm_(F,'#FFC869',1),r=.5,a=.97))
 pic=pics(SK); test=beside_test
 def tone(F): h=lambda c:F.tint(c,0,.95); s_=warm_(F,'#FFC869',1); return Tone(n='flat',bg=['#FFFFFF']*4,glow=s_,ink='#FFFFFF',acc=s_,body='#00508F',warm=s_,low='#00508F',b=h('#2F9BDF'),bd=h('#0067B8'),bn=h('#004A87'),sd=s_,cr=cmix(s_,'#FFFFFF',.52),f=(BG,BS),dark=False,caps=False)
 def dk(B): return WHERE.get(B.p.n) in('qol','pale','sand')
