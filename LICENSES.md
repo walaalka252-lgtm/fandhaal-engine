@@ -7,3 +7,4 @@
 
 Films made with these skills belong to the person who makes them.
 * `paper-animation-3d`: Fandhaal; its fonts and map data: see its LICENSES.md.
+* `case-file-3d`: Fandhaal; its fonts and map data: see its LICENSES.md.
