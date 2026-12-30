@@ -15,7 +15,7 @@ Look at `refs.jpg` (9:16) or `refs-wide.jpg` (16:9) before you choose: every pic
 
 - **Ground:** warm paper with soft daylight.
 - **Things:** white cards, milky glass, black pieces, one orange; a finger tip that presses.
-- **Colours:** paper, black, orange. Storyboard 2 (an even seed): green.
+- **Colours:** paper, black, orange. Storyboard 2 (an even seed): a lighter, amber orange.
 - **Letters:** Unbounded, very wide, one word orange: put it in [ ]; Onest for small words.
 - **Subtitles:** Onest, no box: white on him, black on the page, the key word orange.
 - **Camera:** nearly stands, comes a little nearer; without a speaker the next page comes up like a sheet.

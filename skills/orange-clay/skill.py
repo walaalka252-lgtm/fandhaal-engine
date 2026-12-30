@@ -34,7 +34,7 @@ def window(B,S,q,r_,k,t,front):
 def turn0(F,i): return (soft(24),1.0) if i%2 else (circle((540,900) if F.tall else (960,520),'#F47A22',16.),1.15)
 SK=Skill('orange-clay','Orange Clay 3D','2D',(OS,OS),'pill',accent='#E2570C',run=1,rs=1.,first=1.6,
   look='small worlds of clay in 3D seen from above, on a ground of cream or bright orange: islands with a way, blocks, trees, little people, a market, a town; black round letters, one word on an orange stroke; white boards with a cursor',
-  good='explaining, business, saving money, family and community, plans, step by step advice, stories for everyone',second=('#2C9A8B',),colours='the orange clay takes your first colour; cream, green and people stay',place=None,into=LIVE,turn=over,turn0=turn0,ground=ground,window=window,test=None,sub='pill',
+  good='explaining, business, saving money, family and community, plans, step by step advice, stories for everyone',second=('#CF4A2A',),colours='the orange clay takes your first colour; cream, green and people stay',place=None,into=LIVE,turn=over,turn0=turn0,ground=ground,window=window,test=None,sub='pill',
   subs=lambda F:dict(bg='#FFFFFF',fg='#1D1511',key=F.tint('#E2570C',0,.85),r=.24,a=1.,cursor=F.tint('#E2570C',0,.85)))
 pic=pics(SK)
 def tone(F): a=F.tint('#F26A1B',0,.85); return Tone(n='clay',bg=['#FBE8D3']*4,glow=a,ink='#1D1511',acc=F.tint('#E2570C',0,.85),body='#1D1511',warm=a,low=cmix(a,'#000000',.3),f=(OF,OS),dark=False,caps=False)

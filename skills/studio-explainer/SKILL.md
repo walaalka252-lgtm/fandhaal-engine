@@ -15,7 +15,7 @@ Look at `refs.jpg` (9:16) or `refs-wide.jpg` (16:9) before you choose: every pic
 
 - **Ground:** a wall of deep indigo with a fine grid that moves slowly.
 - **Things:** panels, lines, discs in white and violet; what counts is lime.
-- **Colours:** indigo, violet, white, lime. Storyboard 2 (an even seed): light blue.
+- **Colours:** indigo, violet, white, lime. Storyboard 2 (an even seed): yellow instead of lime.
 - **Letters:** Sora; one word in lime: put it in [ ].
 - **Subtitles:** white on a black board, the key word on lime.
 - **Camera:** comes a little nearer; without a speaker the squares of the grid turn over to the next picture.

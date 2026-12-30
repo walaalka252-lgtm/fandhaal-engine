@@ -15,7 +15,7 @@ Look at `refs.jpg` (9:16) or `refs-wide.jpg` (16:9) before you choose: every pic
 
 - **Ground:** a white page with a breath of red that drifts.
 - **Things:** black glossy cards that hang in space with a red line running round their edge; tiles of glass; a black stage.
-- **Colours:** black, white, one red. Storyboard 2 (an even seed): blue.
+- **Colours:** black, white, one red. Storyboard 2 (an even seed): a deeper, wine red.
 - **Letters:** Archivo Black, very heavy, one word in red: put it in [ ].
 - **Subtitles:** slanted Montserrat, no box: white on him, black on the page, the key word red.
 - **Camera:** comes a little nearer all the time; cards swing slowly.

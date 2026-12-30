@@ -20,7 +20,7 @@ def window(B,S,q,r_,k,t,front):
     for u,l,c,sw in ((t*.10,.24,B.T.acc,6.),(t*.10+.5,.24,B.T.acc,6.)): runedge(cv,q,u,l,c,sw,a)
 SK=Skill('red-kinetic','Red Kinetic Talk','2D',(MO,MO),'tone',accent='#E3122B',run=1,rs=1.,first=1.6,lead=.85,
   look='a white page with red breath in it; black glossy cards with a red line that runs round their edge; glass tiles; very heavy black letters with one red word. The words do what they mean: they climb, fall, break, press, run',
-  good='talks, advice, motivation, strong opinions, mistakes, warnings, sport, business',second=('#1D4ED8',),colours='the red takes your first colour; black and white stay',place=beside,into=LIVE,turn=over,turn0=turn0,ground=ground,window=window,test=beside_test,sub='tone',
+  good='talks, advice, motivation, strong opinions, mistakes, warnings, sport, business',second=('#C20F45',),colours='the red takes your first colour; black and white stay',place=beside,into=LIVE,turn=over,turn0=turn0,ground=ground,window=window,test=beside_test,sub='tone',
   subs=lambda F:dict(ink='#0B0B0D',key=F.tint('#E3122B',0,.85),keyw=cmix(F.tint('#FF4256',0,.85),'#FFFFFF',.30),skew=.17))
 pic=pics(SK); test=beside_test
 def tone(F): a=F.tint('#E3122B',0,.85); return Tone(n='red',bg=['#FFFFFF']*4,glow=a,ink='#0B0B0D',acc=a,body='#0B0B0D',warm=a,low=cmix(a,'#000000',.55),blush=cmix(a,'#FFFFFF',.72),f=(AR,MO),dark=False,caps=False)

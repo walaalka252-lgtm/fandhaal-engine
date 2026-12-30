@@ -15,7 +15,7 @@ Look at `refs.jpg` (9:16) or `refs-wide.jpg` (16:9) before you choose: every pic
 
 - **Ground:** a room in sand colours, the land with hills and a low sun, the sea, a blue sky with waves of colour.
 - **People:** Somali: women in jilbab, men with koofiyad, children, elders; drawn flat, without features in the face.
-- **Colours:** blue and sand. Storyboard 2 (an even seed): green.
+- **Colours:** blue and sand. Storyboard 2 (an even seed): a deeper blue.
 - **Letters:** Bricolage Grotesque, heavy; one word in sand: put it in [ ].
 - **Subtitles:** white on a blue pill, the key word sand.
 - **Camera:** comes a little nearer; people breathe and walk; without a speaker waves of colour run over the page.

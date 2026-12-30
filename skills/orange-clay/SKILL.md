@@ -16,7 +16,7 @@ Look at `refs.jpg` (9:16) or `refs-wide.jpg` (16:9) before you choose: every pic
 - **Ground:** cream with fine points; for `maaha` bright orange.
 - **Things:** clay with soft dents: islands, trees, houses, little Somali people, blocks, 28 small things.
 - **Light:** one warm sun with soft shadows.
-- **Colours:** orange, cream, green. Storyboard 2 (an even seed): sea green.
+- **Colours:** orange, cream, green. Storyboard 2 (an even seed): terracotta.
 - **Letters:** Outfit, black and round; the word in [ ] stands on an orange stroke.
 - **Subtitles:** black on a white board with a cursor, the key word orange.
 - **Camera:** seen from above at an angle, turns slowly round the scene and comes nearer.

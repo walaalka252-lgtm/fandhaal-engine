@@ -14,7 +14,7 @@ def window(B,S,q,r_,k,t,front):
     if r_[4]>4: cv.drawPath(q,stroke('#FFFFFF',7,.92*a)); cv.drawPath(q,skia.Paint(AntiAlias=True,Style=skia.Paint.kStroke_Style,StrokeWidth=2.5,Shader=lin((r_[0],r_[1]),(r_[0]+r_[2],r_[1]+r_[3]),[('#FFFFFF',a),('#C9C2B6',.5*a),('#FFFFFF',a)])))
 SK=Skill('apple-glass','Apple Glass Film','2D',(OB,OB),'tone',accent='#F26A1B',run=1,rs=1.,first=1.6,
   look='warm paper, black very wide letters, one orange; white cards and real glass; large calm things of a phone (switch, slider, clock, calendar, search, messages, battery) that are touched and answer',
-  good='products, apps, services, clear explanations, habits and time, advice, a calm serious talk',second=('#0A7A5A',),colours='the orange takes your first colour; paper, black and glass stay',place=beside,into=LIVE,turn=over,turn0=turn0,ground=ground,window=window,test=beside_test,sub='tone',
+  good='products, apps, services, clear explanations, habits and time, advice, a calm serious talk',second=('#F5930F',),colours='the orange takes your first colour; paper, black and glass stay',place=beside,into=LIVE,turn=over,turn0=turn0,ground=ground,window=window,test=beside_test,sub='tone',
   subs=lambda F:dict(ink='#1A1713',key=F.tint('#E85D0C',0,.8),keyw=cmix(F.tint('#FF9A52',0,.8),'#FFFFFF',.25)))
 pic=pics(SK); test=beside_test
 def tone(F): a=F.tint('#F26A1B',0,.85); return Tone(n='glass',bg=['#EEEAE3']*4,glow=a,ink='#14110E',acc=a,body='#14110E',warm=a,low=cmix(a,'#000000',.4),mute='#8D867B',f=(UB,ON),dark=False,caps=False)

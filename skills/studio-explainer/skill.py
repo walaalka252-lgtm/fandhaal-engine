@@ -29,7 +29,7 @@ def window(B,S,q,r_,k,t,front):
     for u,l in ((.0,.11),(.5,.11)): cv.drawPath(trim(q,(u+.02)%1,min(1,(u+.02)%1+l*a)),stroke(B.T.acc,10,a))
 SK=Skill('studio-explainer','Studio Explainer','2D',(SS,SS),'pill',accent='#D7F93A',run=1,rs=1.,first=1.6,
   look='a deep indigo wall with a fine grid; clean diagrams in white and violet that draw themselves; one lime for what counts; black subtitles with a lime word',
-  good='explaining how something works, numbers, comparisons, lessons, business, technology, finance, news',second=('#5CE1E6',),colours='the lime takes your first colour, the wall your second',place=beside,into=LIVE,turn=over,turn0=turn0,ground=ground,window=window,test=beside_test,sub='pill',
+  good='explaining how something works, numbers, comparisons, lessons, business, technology, finance, news',second=('#FFE14A',),colours='the lime takes your first colour, the wall your second',place=beside,into=LIVE,turn=over,turn0=turn0,ground=ground,window=window,test=beside_test,sub='pill',
   subs=lambda F:dict(bg='#07041C',fg='#FFFFFF',key=INK,mark=F.tint('#D7F93A',0,.92),markink=INK,r=.26,a=.96))
 pic=pics(SK); test=beside_test
 def tone(F): h=(lambda c:F.tint(c,1,.93)) if F.two and F.two[0]!=F.two[-1] else (lambda c:c); a=F.tint('#D7F93A',0,.92); return Tone(n='wall',bg=[h('#24178A')]*4,glow=a,ink='#FFFFFF',acc=a,body='#FFFFFF',warm=a,low=h('#1E1466'),v0=h('#170E58'),v1=h('#2A1B8F'),v2=h('#5A45E0'),v3=h('#8E7DFF'),pan=h('#352599'),f=(SO,SS),dark=False,caps=False)

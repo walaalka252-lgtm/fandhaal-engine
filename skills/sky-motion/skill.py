@@ -41,7 +41,7 @@ def rise(A,B,k):
     return o
 SK=Skill('sky-motion','Sky Motion Reel','2D',(PS,PJ),'pill',accent='#1E5BFF',run=1,rs=1.,first=1.6,
   look='a sky by day, at dawn, in a storm and at night above the rim of the earth; soft clouds that pass; white and dark blue boards with blue icons; what is said becomes a journey: road, rocket, balloon, bridge, kite, moon, stars',
-  good='motivation, goals, dreams, travel, new beginnings, projects, hope, encouragement',second=('#7A4BFF',),colours='the sky and its blue take your first colour',place=beside,into=LIVE,turn=over,turn0=turn0,ground=ground,window=window,test=beside_test,sub='pill',
+  good='motivation, goals, dreams, travel, new beginnings, projects, hope, encouragement',second=('#0F8CEB',),colours='the sky and its blue take your first colour',place=beside,into=LIVE,turn=over,turn0=turn0,ground=ground,window=window,test=beside_test,sub='pill',
   subs=lambda F:dict(bg='#FFFFFF',fg=NAVY,key=F.tint('#1E5BFF',0,.85),r=.5,a=.96))
 pic=pics(SK); test=beside_test
 def tone(F):
@@ -90,7 +90,7 @@ def waddo(B,p):
         for i in range(14):
             u0=((i/14.+t*.030)%1.); u=1-(1-u0)**2.1; v=1-(1-min(1,u0+.030))**2.1
             if v<g: wd=mix(w1,w0,u)*.050; cv.drawPath(poly([(cx-wd,Y(u)),(cx-mix(w1,w0,v)*.050,Y(v)),(cx+mix(w1,w0,v)*.050,Y(v)),(cx+wd,Y(u))],True),fill(C.acc,.85))
-        e=P(t,B.t0+.5,.6,POP); H_=A.h*.20; flag(cv,cx,yt+4,H_,e,t,C.acc if B.mood%2==0 else '#FFC83D'); ks=np.interp(t,[B.t0+.45]+list(T_)+[max(t1,(T_[-1] if T_ else 0)+.3)],[.10]+[.24+.24*i for i in range(len(T_))]+[.93]); te=max(t1,(T_[-1] if T_ else 0)+.3); h=A.h*mix(.26,.085,ks)
+        e=P(t,B.t0+.5,.6,POP); H_=A.h*.20; flag(cv,cx,yt+4,H_,e,t,'#FFC83D'); ks=np.interp(t,[B.t0+.45]+list(T_)+[max(t1,(T_[-1] if T_ else 0)+.3)],[.10]+[.24+.24*i for i in range(len(T_))]+[.93]); te=max(t1,(T_[-1] if T_ else 0)+.3); h=A.h*mix(.26,.085,ks)
         for i,w in enumerate(st): s=-1 if i%2==0 else 1; u=.34+.24*i; board(B,cv,w,X(u,s)+s*A.w*.13,Y(u)-z,z,P(t,T_[i]-.1,.55,POP),I[i] if i<len(I) else None,False,A,A.w*.46)
         man(cv,cx,Y(ks),h,t if B.t0+.45<t<te else 0.,NAVY,P(t,B.t0+.35,.3),P(t,te+.05,.4)); board(B,cv,p.o['goal'],cx,yt-H_-z*1.4,z*1.25,P(t,t1-.05,.55,POP),None,True,A,A.w*.9)
     return paint
@@ -134,7 +134,7 @@ def buundo(B,p):
         for s_ in (-1,): Q=np.array([f(u) for u in np.linspace(0,1,40)]); cv.drawPath(part(Q-[0,A.h*.085],0,P(t,t0-.35,.7)),stroke('#FFFFFF',5,.95)); [cv.drawLine(*f(i/4),f(i/4)[0],f(i/4)[1]-A.h*.085,stroke('#FFFFFF',5,.95)) for i in range(5) if k>i/4.4]
         for i in range(n): u=(i+.5)/n; q=clamp((t-t0-i*.115)/.34); x,y=f(u); wd=(xb-xa)/n*.80; q>0 and (cv.save(),cv.translate(x,y-(1-POP(q))*A.h*.35),cv.rotate((1-q)*50),cv.drawPath(rrp(-wd/2,-7,wd,20,6),vgrad(-7,13,['#FFFFFF','#BFD9FF'])),cv.restore())
         w=P(t,t0+.55,max(1.2,p.end-t0-1.3),LIN); mv=0<w<.93; u=mix(-.13,1.13,w); x,y=(f(u) if 0<=u<=1 else (mix(xa,xb,u),y0)); man(cv,x,y-7,A.h*.19,t if mv else 0.,NAVY,P(t,B.t0+.35,.3),P(t,t0+.55+max(1.2,p.end-t0-1.3)*.95,.3)); board(B,cv,p.o['a'],A.x+A.w*.17,y0-A.h*.34,z,P(t,ta,.5,POP),None,True,A,A.w*.48); board(B,cv,p.o['b'],A.x1-A.w*.17,y0-A.h*.34,z,P(t,tb,.5,POP),None,False,A,A.w*.48); p.o['bridge'] and ttl(B,cv,p.o['bridge'],Area(A.x,A.y,A.w,A.h*.17),t,p.T('bridge',.45),110)
-        flag(cv,A.x1-A.w*.07,y0+4,A.h*.18,P(t,tb+.2,.5,POP),t,C.acc)
+        flag(cv,A.x1-A.w*.07,y0+4,A.h*.18,P(t,tb+.2,.5,POP),t,'#FFC83D')
     return paint
 @pic('steps upwards, levels, what comes first, second, third','stairs of cloud: each one swells up on its word, somebody jumps from one to the next',least=2.9,items=(['Baro','Samee','Celi'],(14,3,5)),group='liis',snd=(('items','foley-fabric-touch',.0,-8.),),soon=.45)
 def jaranjar(B,p):
@@ -144,7 +144,7 @@ def jaranjar(B,p):
         for i in range(n): k=P(t,T_[i]-.12 if i else B.t0+.05,.7,POP); k>.01 and (cv.save(),cv.translate(X[i],Y[i]+A.h*.07+bob(t,i,5,.9)),cv.scale(k,k),cloud(cv,0,0,w*1.25,i,1.,i%2),cv.restore(),board(B,cv,p.o['items'][i],X[i],Y[i]+A.h*.085,z,P(t,T_[i],.5,POP),None,i==n-1,A,w*1.1))
         s=0.; j=0
         for i in range(1,n): q=clamp((t-T_[i]-.10)/.62); s+=smooth(q); j=max(j,math.sin(math.pi*q) if 0<q<1 else 0)
-        i=min(n-2,int(s)); f=s-i; x,y=mix(X[i],X[i+1],f),mix(Y[i],Y[i+1],f)-A.h*.13*j; man(cv,x,y,A.h*.17,0.,NAVY,P(t,B.t0+.4,.3),max(j,P(t,T_[-1]+.8,.3))); s>n-1.02 and flag(cv,X[-1]+w*.26,Y[-1]+6,A.h*.16,P(t,T_[-1]+.7,.5,POP),t,C.acc)
+        i=min(n-2,int(s)); f=s-i; x,y=mix(X[i],X[i+1],f),mix(Y[i],Y[i+1],f)-A.h*.13*j; man(cv,x,y,A.h*.17,0.,NAVY,P(t,B.t0+.4,.3),max(j,P(t,T_[-1]+.8,.3))); s>n-1.02 and flag(cv,X[-1]+w*.26,Y[-1]+6,A.h*.16,P(t,T_[-1]+.7,.5,POP),t,'#FFC83D')
     return paint
 @pic('a message to everyone, travel, from one place to another, news that spreads','a plane flies across and writes the word into the sky; two boards show from where to where',least=2.8,word=('Safar',12),a=('',14),b=('',14),group='go',snd=lambda S,p,e,F:S.air(p.t0+.2,min(p.end,p.t0+2.6),db=-9.),soon=.45)
 def duuli(B,p):

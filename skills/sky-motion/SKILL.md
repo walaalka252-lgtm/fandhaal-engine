@@ -15,7 +15,7 @@ Look at `refs.jpg` (9:16) or `refs-wide.jpg` (16:9) before you choose: every pic
 
 - **Ground:** a real sky with soft clouds: bright day, storm, dawn, or night above the blue rim of the earth; each picture has its own hour.
 - **Things:** white and dark blue boards with blue icons, a small walker, flags.
-- **Colours:** blue, white, navy, a little sun yellow. Storyboard 2 (an even seed): violet.
+- **Colours:** blue, white, navy, a little sun yellow. Storyboard 2 (an even seed): a lighter sky blue.
 - **Letters:** Plus Jakarta Sans, one word in yellow or light blue: put it in [ ].
 - **Subtitles:** navy on a white pill, the key word blue.
 - **Camera:** climbs; the clouds pass; without a speaker it goes up through a cloud into the next sky.
