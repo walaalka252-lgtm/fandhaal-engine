@@ -134,7 +134,7 @@ def _coins(S,at,s,C,t0):
 def _jar(S,at,s,C,t0):
     h,r=.92*s,.33*s; n=Sjar(S,at,0.,h,r,level=lambda q:.80*P_(q,t0-.4,1.6),what=paint(C.acc,.35,.5),lid=False,skin=glass(cmix(C.deep,'#FFFFFF',.62),.22)); n.put(lathe([(1e-4,.795*h),(r*.95,.795*h),(r*.97,.81*h),(r*.97,.93*h),(r*.93,.95*h),(1e-4,.95*h)],56),shine()); return n
 THINGS3=dict(      # name=(function(S,at,size,palette,second of the event), height at size 1)
-  qahwe=(lambda S,at,s,C,t:coffee(Nest(S,at),1.7*s),1.05),keeg=(lambda S,at,s,C,t:cake(Nest(S,at,-14.),1.42*s),1.0),sanwij=(lambda S,at,s,C,t:sandwich(Nest(S,at,-8.),1.02*s),1.0),donut=(lambda S,at,s,C,t:donut(Nest(S,at,10.),1.5*s),.42),cabitaan=(lambda S,at,s,C,t:juice(Nest(S,at),1.12*s),1.1),rooti=(lambda S,at,s,C,t:croissant(Nest(S,at,-20.),1.35*s),.45),
+  qahwe=(lambda S,at,s,C,t:coffee(Nest(S,at),1.7*s),1.05),keeg=(lambda S,at,s,C,t:cake(Nest(S,at,-14.),1.42*s),1.0),sanwij=(lambda S,at,s,C,t:sandwich(Nest(S,at,-8.),1.02*s),1.0),donut=(lambda S,at,s,C,t:donut(Nest(S,at,10.),1.12*s),.42),cabitaan=(lambda S,at,s,C,t:juice(Nest(S,at),1.12*s),1.1),rooti=(lambda S,at,s,C,t:croissant(Nest(S,at,-20.),1.35*s),.45),
   hadiyad=(lambda S,at,s,C,t:_gift(S,at,1.05*s,C,t),.95),nal=(lambda S,at,s,C,t:_bulb(S,at,1.0*s,C,t),1.13),koob=(lambda S,at,s,C,t:_trophy(S,at,1.12*s,C,t),1.05),guri=(lambda S,at,s,C,t:_house(S,at,1.12*s,C,t),1.0),wadne=(lambda S,at,s,C,t:_heart(S,at,1.05*s,C,t),.92),xiddig=(lambda S,at,s,C,t:_star(S,at,1.05*s,C,t),.95),lacag=(lambda S,at,s,C,t:_coins(S,at,1.15*s,C,t),.95),
   quful=(lambda S,at,s,C,t:Slock(S,at,-8.,.92*s,open=lambda q:P_(q,t,.7)),1.0),furaha=(lambda S,at,s,C,t:nested(S,Skey(S,(0,0,0),(0,0,0),1.15*s,shine()),(at[0],at[1]+.50*s,at[2]),((0,0,0),(0,0,-62.),1.)),1.1),miisaan=(lambda S,at,s,C,t:Sscales(S,at,0.,1.12*s,tilt=lambda q:-13*P_(q,t-.2,1.6)),1.12),saacad=(lambda S,at,s,C,t:Sclock(S,(at[0],at[1]+.52*s,at[2]),0.,.50*s,time=lambda q:9.2+max(0,q-t+.6)*.8,legs=True),1.04),waqti=(lambda S,at,s,C,t:Shourglass(S,at,0.,1.08*s,run=lambda q:clamp(.12+(q-t+1.)*.11)),1.08),
   buug=(lambda S,at,s,C,t:Sbook(S,at,-10.,.43*s,.58*s,open=lambda q:.12+.88*P_(q,t-.5,1.3),tilt=34.,turn=(t+.9,t+1.5)),.55),geed=(lambda S,at,s,C,t:Splant(S,at,0.,1.15*s,grow=lambda q:.12+.88*P_(q,t-.3,2.0)),1.15),codbaahiye=(lambda S,at,s,C,t:_mic(S,at,s,C,t),1.15),dunida=(lambda S,at,s,C,t:Sglobe(S,at,0.,.44*s,spin=lambda q:15.*(q-t-1.0),sea=C.deep,lon=40.),1.15),taleefan=(lambda S,at,s,C,t:Sphone(S,(at[0],at[1]+.60*s,at[2]),-14.,1.16*s,img=_feed(C)),1.18),laptop=(lambda S,at,s,C,t:Slaptop(S,at,-12.,1.05*s,open=lambda q:.15+.85*P_(q,t-.4,1.2),img=_feed(C,True)),.75),
@@ -165,7 +165,7 @@ class Hall:
         if him:
             X=[(a,d,e.to[0]) for a,d,e in ((q[0],q[1],q[2]) for q in L)]; h0=S.him.at
             if len(R)>1:      # his picture hangs on a rail and goes along with the camera
-                xs=[(p.t0-.05,max(1.6,2.),i*s.step) for i,p in enumerate(R)]
+                xs=[(p.t0-.05,2.3 if s.tall else 2.,i*s.step) for i,p in enumerate(R)]
                 def go(t): x=h0[0]; [x:=mix(x,h0[0]+v,GO(clamp((t-a)/d))) for a,d,v in xs[1:]]; return (x,h0[1],h0[2]),(0,0,0),1.
                 S.him.move=go
             last=R[-1]; S.over=lambda im,e,t:his(S,im,e,t)
@@ -177,7 +177,7 @@ class Hall:
     def eye(s,at,to,t=None,d=None,fov=None,**o):
         """the first view of a picture is reached when it begins; the next ones at second t, slowly, over d seconds"""
         X=s.X; e=Eye((at[0]+X,at[1],at[2]),(to[0]+X,to[1],to[2]),fov or (30. if s.tall else 27.),0,None,.0); p=s.p
-        if s.first: s.legs.append((p.t0-.05,2.1 if (s.him and not s.legs) else 1.9 if s.legs else 0.,e,o)); s.first=False; s.e0=e
+        if s.first: s.legs.append((p.t0-.05,2.1 if (s.him and not s.legs) else (2.2 if s.him and s.tall else 1.9) if s.legs else 0.,e,o)); s.first=False; s.e0=e
         else: s.legs.append((t,d or max(1.5,p.end+.6-t),e,o))
         return e
     def look(s,top=3.3,low=1.05,w=1.9,drift=True):

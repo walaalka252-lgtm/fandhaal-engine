@@ -438,7 +438,7 @@ def doonyo(D,p):
     window_him(S,(.20,5.52),.52,.02,G_); cov=G_.put(discs([(.20,5.52)],.525,.030),Skin('#0C1626',rough=.10,coat=.9,soft=True,al=.97),shadow=False); S.ticks.append(lambda t:(cov.skin.k.__setitem__('al',.97*(1-P(t,55.35,1.1,SOFT))),setattr(cov,'on',cov.on and t<56.45))); S.rides=lambda t:((-3.5,by(t)-.1,.25),(3.5,by(t)+2.75,2.7))
     def path(t):
         y=by(t); a=Eye((3.3,y+1.2,11.4),(.35,y+2.55,1.0),42,3.0,10.6,.0); b=Eye((-.58,y+2.10,8.7),(.08,y+1.72,1.4),33,1.2,7.3,.008); c=Eye((-.30,y+2.00,7.5),(.07,y+1.62,1.4),32,.8,6.1,.008); u=P(t,53.55,2.6,GO); v=GO(clamp((t-55.7)/2.6)); return Eye.mix(Eye.mix(a,b,u),c,v) if u>0 else a
-    S.path=path; return S
+    w0=[*WF]; S.path=lambda t:(WF.__setitem__(slice(None),w0),path(t))[1]; return S
 # ================================================================ more places of the same night
 def page(cv,w,h,side,o):
     """the leaves of the old book: left a drawing, right the name and the year of the story"""

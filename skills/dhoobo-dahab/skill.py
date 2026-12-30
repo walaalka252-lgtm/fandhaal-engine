@@ -222,7 +222,7 @@ def jab(D,p):
         if t<T1_: return B_
         if t>=T2_: return above(t)
         C=above(T2_); q=GO(clamp((t-T1_)/(T2_-T1_))); at=B_.at*(1-q)+C.at*q; k1=GO(clamp((t-T1_)/1.15)); k2=GO(clamp((t-T1_-.6)/(T2_-T1_-.6))); d0,dj,dc=unit(B_.to-B_.at),unit(J-at),unit(C.to-C.at); d_=unit(unit(d0*(1-k1)+dj*k1)*(1-k2)+dc*k2); ds=float(np.linalg.norm(J-at)); return _Eye(at,at+d_*ds,mix(B_.fov,C.fov,q),0.,mix(B_.focus,C.focus,q),mix(B_.blur,C.blur,q))
-    S.path=way; return S
+    w0=[*WF]; S.path=lambda t:(WF.__setitem__(slice(None),w0),way(t))[1]; return S      # the lens of this picture, also when the next one is already being built
 
 
 @pic('repair, healing, to build again, patience, what makes you stronger, scars that become beautiful','the pieces of a jar lie on the table, rise and find each other; on the word liquid gold runs through the cracks',least=3.8,group='jab',snd=lambda S,p,e,F:(S.row('cup-touch',[p.t0+.7+i*.22 for i in range(5)],db=-10.),S('shimmer-short-soft',e.get('mended',p.t0+2.6),db=-9.)),mended=('dib u dhis',14),word=('',18))

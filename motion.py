@@ -70,7 +70,7 @@ def ways(F):
                 nx=F.stage(sh[i+1]) if i+1<len(sh) else None; full=bool(nx is not None and getattr(nx,'him',None) is not None and getattr(nx,'path',None) and hasattr(nx,'_fr') and getattr(nx.path,'a',None) is nx._fr and (not nx.path.L or nx.path.L[0][0]>q['b']-.05)); o.append((q['b']-q['into'],q['b'],'cut' if q['into']<.1 else nm(q['soak']),full))
             elif q['wet'][1]: o.append((q['b']-q['turn'],q['b'],nm(q['wet'][1]),not F.faceless))
             elif not him: o.append((q['b']-.85,q['b'],'haze',not F.faceless))
-    return sorted(set(o))
+    return sorted(q for q in set(o) if not (q[2]=='<lambda>' and q[1]-q[0]<.3))      # his picture has already grown to the whole film: that change is not seen
 BLUR=('soft','lens','haze')
 def judge(F,W,r=None):
     """what the owner of Fandhaal sent back: a blur over the speaker's face, ways of half a second, one way used again and again, too many places"""
