@@ -226,10 +226,10 @@ class Film:
                 for w,(_,t0,_,_) in zip(ws,L): xs+=w; right=mix(right,xs,P(t,t0-.16,.26,ENTER)); xs+=sp
                 h=size*1.62; x0=tot/2-(tot/2+px)*mix(.86,1.,g); R_=rr(x0,-size*1.06,tot-2*x0,h,h*q['r']); cv.drawRRect(rr(x0,-size*1.06+size*.16,tot-2*x0,h,h*q['r']),fill('#000000',.20*g*out*al,MaskFilter=bmask(size*.35))); cv.drawRRect(R_,fill(q['bg'],q['a']*g*out*al)); q['edge'] and cv.drawRRect(R_,stroke(q['edge'],size*.05,g*out*al))
             for (k,t0,t1,ky),wd in zip(L,ws):
-                f=s.f2 if ky else s.f1; u=P(t,t0-.05,.30,ENTER); A=u*out*al
+                f=s.f2 if ky else s.f1; u=P(t,t0-.05,.30,ENTER); A=(max(u,.30*g) if pill else u)*out*al      # in a box the words that are still to come stand there faintly: no empty box
                 if A>.003:
-                    rise=(1-u)*size*.26; ink=(q['key'] if ky else q['fg']) if pill else cmix(q['keyw'] or s.cream if ky else s.cream,q['key'] if ky else q['ink'],page); cv.save(); q['skew'] and cv.skew(-q['skew'],0); d=pad if ky else 0.
-                    if ky and q['mark']: m=P(t,t0-.08,.30,ENTER); cv.drawRRect(rr(X,-size*.88,wd*m,size*1.20,size*.20),fill(q['mark'],out*al*min(1,3*m))); ink=q.get('markink') or '#111111'
+                    rise=0. if pill else (1-u)*size*.26; ink=(q['key'] if ky else q['fg']) if pill else cmix(q['keyw'] or s.cream if ky else s.cream,q['key'] if ky else q['ink'],page); cv.save(); q['skew'] and cv.skew(-q['skew'],0); d=pad if ky else 0.
+                    if ky and q['mark']: m=P(t,t0-.08,.30,ENTER); cv.drawRRect(rr(X,-size*.88,wd*m,size*1.20,size*.20),fill(q['mark'],out*al*min(1,3*m))); ink=cmix(q['fg'],q.get('markink') or '#111111',m)
                     p=tpath(k,f,size,X+d,rise,'l',-.008)
                     if not pill and page<1: cv.drawPath(p,fill(dk,.60*A*(1-page),MaskFilter=bmask(size*.16))); cv.drawPath(p,fill(dk,.42*A*(1-page),MaskFilter=bmask(size*.05)))
                     cv.drawPath(p,fill(ink,A)); cv.restore()
