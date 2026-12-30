@@ -179,9 +179,12 @@ class Film:
                 o.append((a,e)); pe=e
             s._win=o
         return s._win
-    STYLES=('gold','box','line','loud','plain','typed','neon')
+    STYLES=('gold','box','line','loud','plain','typed','neon','tone','pill')
     def capt(s,cv,t,y,size,al=1.,cloud=True,cx=None,maxw=None,ink=None):
         """subtitles. s.style: gold (the key word in the second font, golden), box (in a filled box), line (underlined by a stroke that is drawn), loud (big capitals), plain (only brighter), typed (letter by letter), neon (glowing)"""
+        if getattr(s,'subat',None) and cx is None: cx,maxw,page=s.subat(t)      # studio/side.py: where the words stand beside him
+        else: page=0.
+        if s.style in('tone','pill'): return s.capt2(cv,t,y,size,al,cx or s.W/2,maxw or s.W*.83,page)
         W=s.W; cx=cx or W/2; maxw=maxw or W*.83; C=s.CAPS; dk=s.col.shade; st=s.style; ac=s.accent or s.col.gold; f2=s.f2 if st in('gold','loud','neon') else s.f1; kz=dict(gold=1.20,loud=1.32,neon=1.30).get(st,1.)
         for i,L in enumerate(C):
             if isinstance(L,float): continue
@@ -209,6 +212,29 @@ class Film:
                         cv.drawPath(p,fill(c,A*(.80 if st=='plain' and not ky else 1.)))
                         if st=='typed' and m<nn and int(t*8)%2==0: b=tw(k_,f,zz,-.005); cv.drawRect(skia.Rect.MakeXYWH(X+b+size*.06,-size*.70,size*.10,size*.86),fill(ac,A))
                 X+=wd+sp+pd
+            cv.restore()
+    def capt2(s,cv,t,y,size,al,cx,maxw,page):
+        """two more styles. tone: white with a shade on him, dark on the page (page 0..1), no box. pill: the line in a box. The skill says how: SK.subs=dict(ink=,key=,bg=,fg=,r=,a=,skew=,edge=,mark=)"""
+        q=dict(ink='#111111',key=s.accent or '#E3122B',keyw=None,bg='#0B0B0D',fg='#FFFFFF',r=.42,a=1.,skew=0.,edge=None,mark=None,cursor=None); v=getattr(s.sk,'subs',None); q.update(v(s) if callable(v) else v or {}); pill=s.style=='pill'; dk=s.col.shade
+        for i,L in enumerate(s.CAPS):
+            if isinstance(L,float): continue
+            a,e=s.windows()[i]
+            if not a<=t<e: continue
+            L=[(k,max(t0,a+.05),t1,ky) for k,t0,t1,ky in L]; sp=size*.27; pad=size*.17 if q['mark'] else 0.; ws=[tw(k,s.f2 if ky else s.f1,size,-.008)+(2*pad if ky else 0) for k,_,_,ky in L]; tot=sum(ws)+sp*(len(ws)-1); px=size*.55 if pill else 0.; z=min(1.,maxw/(tot+2*px)); out=1-P(t,e-.10,.10,LIN); cv.save(); cv.translate(cx-tot*z/2,y); cv.scale(z,z); X=0.
+            if pill:
+                g=P(t,a,.26,ENTER); xs=0.; right=0.
+                for w,(_,t0,_,_) in zip(ws,L): xs+=w; right=mix(right,xs,P(t,t0-.16,.26,ENTER)); xs+=sp
+                h=size*1.62; x0=tot/2-(tot/2+px)*mix(.86,1.,g); R_=rr(x0,-size*1.06,tot-2*x0,h,h*q['r']); cv.drawRRect(rr(x0,-size*1.06+size*.16,tot-2*x0,h,h*q['r']),fill('#000000',.20*g*out*al,MaskFilter=bmask(size*.35))); cv.drawRRect(R_,fill(q['bg'],q['a']*g*out*al)); q['edge'] and cv.drawRRect(R_,stroke(q['edge'],size*.05,g*out*al))
+            for (k,t0,t1,ky),wd in zip(L,ws):
+                f=s.f2 if ky else s.f1; u=P(t,t0-.05,.30,ENTER); A=u*out*al
+                if A>.003:
+                    rise=(1-u)*size*.26; ink=(q['key'] if ky else q['fg']) if pill else cmix(q['keyw'] or s.cream if ky else s.cream,q['key'] if ky else q['ink'],page); cv.save(); q['skew'] and cv.skew(-q['skew'],0); d=pad if ky else 0.
+                    if ky and q['mark']: m=P(t,t0-.08,.30,ENTER); cv.drawRRect(rr(X,-size*.88,wd*m,size*1.20,size*.20),fill(q['mark'],out*al*min(1,3*m))); ink=q.get('markink') or '#111111'
+                    p=tpath(k,f,size,X+d,rise,'l',-.008)
+                    if not pill and page<1: cv.drawPath(p,fill(dk,.60*A*(1-page),MaskFilter=bmask(size*.16))); cv.drawPath(p,fill(dk,.42*A*(1-page),MaskFilter=bmask(size*.05)))
+                    cv.drawPath(p,fill(ink,A)); cv.restore()
+                X+=wd+sp
+            if q['cursor'] and int(t*2.4)%2==0 and pill: cv.drawRect(skia.Rect.MakeXYWH(right+size*.10,-size*.78,size*.07,size*.98),fill(q['cursor'],out*al))
             cv.restore()
     # the film
     def flow(s,A,B,k,at,seed=31):

@@ -3,6 +3,7 @@ Every skill is a folder skills/<id>/ with skill.py (the look and the pictures), 
 import os,sys,re,importlib.util
 HERE=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.join(os.path.dirname(HERE),'skills')
 ORDER=('miis-qorrax','warshadda','bandhig','taariikh-3d','miis-habeen','habeen-buluug','iftiin-oranji','bacaad-buluug','dhoobo-dahab','nalka-gudaha')
+SIDE=('red-kinetic','apple-glass','sky-motion','orange-clay','flat-vector','studio-explainer')      # the six in which the speaker stays beside the drawing
 class Skill:
     def __init__(s,id,name,fam,font,style='gold',accent=None,look='',good='',run=1,rs=.85,first=1.75,place=None,turn=None,into=None,back=None,colours='',**k):
         """fam: 2D, 2.5D or 3D. run = how many neighbouring pictures may share one place. turn = the turn between two places: (function, seconds).
@@ -14,7 +15,7 @@ class Skill:
         def f(fn): s.PICS[fn.__name__.rstrip('_')]=dict(fn=fn,fam=fam or s.fam,use=use,like=like,least=least,snd=snd,him=him,alone=alone,slots=slots,half=half,wide=wide,group=group,place=place,wet=wet,live=live); return fn
         return f
 _L={}
-def names(): return [q for q in ORDER if os.path.exists(os.path.join(ROOT,q,'skill.py'))]
+def names(): return [q for q in ORDER+SIDE if os.path.exists(os.path.join(ROOT,q,'skill.py'))]
 def find(x):
     """an id, a name as the person says it, or a number 1 to 10"""
     k=re.sub(r'[^a-z0-9]','',str(x).lower()); N=names()
