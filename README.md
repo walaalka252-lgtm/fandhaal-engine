@@ -25,7 +25,7 @@ A voice, or a video in which a person talks, goes in. A film comes out in which 
 | `apple-glass` Apple Glass Film | warm paper, black, one orange; large things of a phone that are touched and answer | apps, products, habits, time, clear advice |
 | `sky-motion` Sky Motion Reel | one sky by day, storm, dawn and night: road, rocket, balloon, bridge, moon, stars | goals, dreams, new beginnings, hope |
 | `orange-clay` Orange Clay 3D | small worlds of clay in 3D: islands, market, town, blocks, scales | explaining, saving, small business, community, plans |
-| `flat-vector` Flat Vector Story | drawn Somali people who live what is said, blue and sand | stories, family, society, school, work |
+| `flat-vector` Flat Vector Story | drawn Somali people who live what is said, among moving graphics: rings, columns, walls of work, one line that leads on | stories, family, society, school, work, numbers |
 | `studio-explainer` Studio Explainer | indigo wall, every sentence a diagram that builds itself, one lime | how it works, numbers, comparisons, lessons, news |
 
 You are the editor. You understand the talk, you decide which picture says which sentence, you give it its words, and you look at the film **while it moves** until nothing is wrong. The engine draws, lights, moves the camera, keeps time with the voice, writes the subtitles and makes the file.

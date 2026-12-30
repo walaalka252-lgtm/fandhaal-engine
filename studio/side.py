@@ -57,9 +57,9 @@ def inn_(mk,t):
 def where(mk,t):
     """his window now: x,y,w,h,r and how much he is in it"""
     F=mk.film; k=inn_(mk,t); q=np.array(mk.L['him'],float)
-    if mk.go_in: q=mix(np.array(mk.prev['him'],float),q,P(t,mk.p.t0,MOVE,EASY))
-    n=F.runs[mk.k+1][0].lay if mk.go_out and mk.k+1<len(F.runs) else None; tn=mk.t1-OUT_
-    if n and t>tn: q=mix(q,np.array(n['him'],float),P(t,tn,MOVE,EASY))
+    if mk.go_in: q=mix(np.array(mk.prev['him'],float),q,P(t,mk.p.t0,getattr(F.sk,'move',MOVE),EASY))
+    n=F.runs[mk.k+1][0].lay if mk.go_out and mk.k+1<len(F.runs) else None; tn=mk.t1-getattr(F.sk,'out',OUT_)
+    if n and t>tn: q=mix(q,np.array(n['him'],float),P(t,tn,getattr(F.sk,'move',MOVE),EASY))
     a=np.array((0,0,F.W,F.H,0),float); v=mix(a,q,k); v[4]=q[4]*min(1.,k*1.5); return v,k
 def subat(F,t):
     """the subtitles: middle, breadth, and 0 = they stand on him … 1 = on the page"""
@@ -74,7 +74,7 @@ class Side(Blad):
         mk,F,C=s.mk,s.F,s.T; S=s.sheet(); cv=S.cv; A=s.A; sp=not F.faceless
         if sp: (x,y,w,h,r),k=where(mk,t)
         else: k=1.
-        bg=F.sk.ground(s,S,t); al=1. if not sp else smooth((k-.45)/.45); gone=P(t,mk.t1-OUT_-.08,.42,LIN) if mk.go_out and t<F.dur and mk.t1<F.dur and sp else 0.; al*=1-gone; lt=S.lt
+        bg=F.sk.ground(s,S,t); al=1. if not sp else smooth((k-.45)/.45); gone=P(t,mk.t1-OUT_-.08,.42,LIN) if mk.go_out and t<F.dur and mk.t1<F.dur and sp and not hasattr(F.sk,'out') else 0.; al*=1-gone; lt=S.lt
         if al>.004:
             u=clamp((t-s.p.t0)/max(1.,mk.t1-s.p.t0)); z=1.+(0. if getattr(s,'still',False) else .028*u); up_=(mk.L['him'][1]>A.y) if sp and mk.L['him'] else True; dy=(-70 if up_ else 70)*gone**2*(0 if getattr(s,'still',False) else 1)
             for c in (cv,lt): c.save(); c.translate(A.cx,A.cy+dy+ (0 if not sp or getattr(s,'still',False) else 36*(1-smooth((k-.2)/.8)))); c.scale(z,z); c.translate(-A.cx,-A.cy); al<.996 and c.saveLayerAlpha(None,int(255*al))
