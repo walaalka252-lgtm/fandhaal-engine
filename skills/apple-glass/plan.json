@@ -1,11 +1,11 @@
-{"said":["1 Saacadda siddeed waa bilowga maalinta.", "2 Marka hore taleefanka dami oo diiradda shid.", "3 Fariimo badan ayaa ku soo dhacaya, fariin cusub iyo weliba shaqo degdeg ah.", "4 Liis samee: qor hadafka, bilow maanta, ha joojin.", "5 Tallaabo tallaabo waxaad gaadhaysaa hadafka.", "6 Tamartaadu waxay gaadhaysaa sagaashan boqolkiiba.", "7 Labaatan iyo kow maalmood kadib waa caado."],
+{"said":["1 Saacadda siddeed waa bilowga maalinta.", "2 Marka hore taleefanka dami oo diiradda shid.", "3 Fariimo badan ayaa ku soo dhacaya,", "4 fariin cusub iyo weliba shaqo degdeg ah.", "5 Liis samee: qor hadafka, bilow maanta, ha joojin.", "6 Tallaabo tallaabo waxaad gaadhaysaa hadafka.", "7 Tamartaadu waxay gaadhaysaa sagaashan boqolkiiba.", "8 Labaatan iyo kow maalmood kadib waa caado."],
  "voice":"my.json","skill":"apple-glass","design":{"seed":1},
  "keys":["siddeed", "diiradda", "fariin", "liis", "hadafka", "tamartaadu", "caado"],
  "pictures":[
   {"s": "1", "pic": "saacad", "time": "08:00", "label": "subaxnimo"},
   {"s": "2", "pic": "daar", "on": "DIIRAD", "off": "MASHQUUL", "at": {"on": "shid"}},
-  {"s": "3", "pic": "ogeysiis", "items": ["Fariin cusub", "Shaqo degdeg ah"]},
-  {"s": "4", "pic": "liis", "items": ["Qor hadafka", "Bilow maanta", "Ha joojin"], "title": "Liiska"},
-  {"s": "5", "pic": "jid", "start": "hadda", "goal": "hadaf", "stops": ["tallaabo"]},
-  {"s": "6", "pic": "baytari", "value": "90%", "start": "15%", "label": "Tamar"},
-  {"s": "7", "pic": "bil", "days": "21", "label": "maalmood", "month": "Janaayo"}]}
+  {"s": "3-4", "pic": "ogeysiis", "items": ["Fariin cusub", "Shaqo degdeg ah"]},
+  {"s": "5", "pic": "liis", "items": ["Qor hadafka", "Bilow maanta", "Ha joojin"], "title": "Liiska"},
+  {"s": "6", "pic": "jid", "start": "hadda", "goal": "hadaf", "stops": ["tallaabo"]},
+  {"s": "7", "pic": "baytari", "value": "90%", "start": "15%", "label": "Tamar"},
+  {"s": "8", "pic": "bil", "days": "21", "label": "maalmood", "month": "Janaayo"}]}

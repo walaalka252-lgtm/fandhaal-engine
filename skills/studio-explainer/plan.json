@@ -1,11 +1,11 @@
-{"said":["1 Qaybta koowaad waa bilowga.", "2 Waqti iyo dadaal waxay noqdaan guul.", "3 Kun qof ayaa arkay, laba boqol ayaa xiiseeyay, labaatanna way iibsadeen.", "4 Dakhligu sanadkan wuxuu kordhay laba boqol iyo konton boqolkiiba.", "5 Dadku waxay arkaan guusha, laakiin ma arkaan hurdo la'aanta iyo shaqada adag.", "6 Baro, samee, kadibna hagaaji, sidaas mar walba.", "7 Afartan maalmood ayaa ku filan."],
+{"said":["1 Qaybta koowaad waa bilowga.", "2 Waqti iyo dadaal waxay noqdaan guul.", "3 Kun qof ayaa arkay, laba boqol ayaa xiiseeyay,", "4 labaatanna way iibsadeen.", "5 Dakhligu sanadkan wuxuu kordhay laba boqol iyo konton boqolkiiba.", "6 Dadku waxay arkaan guusha,", "7 laakiin ma arkaan hurdo la'aanta iyo shaqada adag.", "8 Baro, samee, kadibna hagaaji, sidaas mar walba.", "9 Afartan maalmood ayaa ku filan."],
  "voice":"my.json","skill":"studio-explainer","design":{"seed":1},
  "keys":["bilowga", "guul", "iibsadeen", "kordhay", "guusha", "hagaaji", "afartan"],
  "pictures":[
   {"s": "1", "pic": "cutub", "number": "01", "word": "Bilowga"},
   {"s": "2", "pic": "isla", "a": "Waqti", "b": "Dadaal", "result": "Guul"},
-  {"s": "3", "pic": "dhuumo", "items": ["Arkay 1000", "Xiiseeyay 200", "Iibsaday 20"], "at": {"items": ["arkay", "xiiseeyay", "iibsadeen"]}},
-  {"s": "4", "pic": "qalooc", "value": "+250%", "at": {"value": "konton"}},
-  {"s": "5", "pic": "baraf", "top": "Guusha", "items": ["Hurdo la'aan", "Shaqo adag"], "at": {"items": ["hurdo", "shaqada"]}},
-  {"s": "6", "pic": "socod", "items": ["Baro", "Samee", "Hagaaji"]},
-  {"s": "7", "pic": "giraan", "number": "40", "label": "maalmood", "at": {"number": "afartan"}}]}
+  {"s": "3-4", "pic": "dhuumo", "items": ["Arkay 1000", "Xiiseeyay 200", "Iibsaday 20"], "at": {"items": ["arkay", "xiiseeyay", "iibsadeen"]}},
+  {"s": "5", "pic": "qalooc", "value": "+250%", "at": {"value": "konton"}},
+  {"s": "6-7", "pic": "baraf", "top": "Guusha", "items": ["Hurdo la'aan", "Shaqo adag"], "at": {"items": ["hurdo", "shaqada"]}},
+  {"s": "8", "pic": "socod", "items": ["Baro", "Samee", "Hagaaji"]},
+  {"s": "9", "pic": "giraan", "number": "40", "label": "maalmood", "at": {"number": "afartan"}}]}
