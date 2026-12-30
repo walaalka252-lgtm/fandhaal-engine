@@ -148,7 +148,7 @@ class Sound:
     def layer(s,voice):
         """all sounds, held down where he speaks"""
         y=s.bus['dry']+s._echo(s.bus['room'],.32,.34,.006,5200)+s._echo(s.bus['hall'],1.5,.55,.022,3800); y=signal.sosfilt(signal.butter(2,85.,'high',fs=SR,output='sos'),y,axis=0).astype(np.float32)[:s.n]
-        v=voice.mean(1); h=480; e=np.sqrt(np.maximum(1e-12,(v[:len(v)//h*h].reshape(-1,h)**2).mean(1))); L=20*np.log10(e); ref=np.percentile(L,85); a=np.clip((L-(ref-22))/14,0,1); o=np.zeros_like(a); c=0.
+        v=voice.mean(1); h=480; e=np.sqrt(np.maximum(1e-12,(v[:len(v)//h*h].reshape(-1,h)**2).mean(1))); L=20*np.log10(e); ref=np.percentile(L,85); a=np.clip((L-(ref-22))/14,0,1)*(ref>-70); o=np.zeros_like(a); c=0.
         for i in range(len(a)):      # opens slowly, closes quickly, and a little before the word
             q=a[min(len(a)-1,i+4)]; c+=(q-c)*(.35 if q>c else .045); o[i]=c
         k=np.interp(np.arange(s.n),np.arange(len(o))*h+h/2,o).astype(np.float32)[:,None]; mid=signal.sosfiltfilt(signal.butter(1,[900,4600],'band',fs=SR,output='sos'),y,axis=0).astype(np.float32); y=(y-mid)*db(1.)**(-2.5*k)+mid*db(1.)**(-4.5*k)

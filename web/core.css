@@ -4,3 +4,4 @@ body{font-family:Inter;font-optical-sizing:auto;-webkit-font-smoothing:antialias
 .sc{inset:0;overflow:hidden;transform-origin:50% 50%}
 .w{display:inline-block;white-space:pre;transform-origin:50% 70%}.it{font-family:var(--fi);font-style:italic;font-weight:400;font-size:var(--fz);letter-spacing:-.012em;line-height:.86}.bo{font-weight:800;letter-spacing:-.04em}
 .c{text-align:center}.tx .w+.w{margin-left:0}
+.v1 .bo{font-weight:700;letter-spacing:-.04em;font-size:var(--bz,1em);line-height:.86}

@@ -3,6 +3,7 @@ import os, sys, re, json, gzip, time, math, shutil, hashlib, subprocess, base64
 import numpy as np, cv2
 HERE=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.dirname(HERE); WEB=os.path.join(ROOT,'web'); sys.path.insert(0,HERE)
 import chrome
+UIC=['thumbs-up','message-circle','arrow-up','arrow-down','chevron-right','chevron-left','plus','search','file-text','play','sparkles','target','clipboard-list','trending-up','calendar','clock','heart','send','bookmark']      # the small signs on cards that look like screens
 ALWAYS=['point','check','x','star','user','bulb','arrow-right','arrow-up','map-pin','flag','quote']
 def lib(n):
     global _L
@@ -10,13 +11,6 @@ def lib(n):
     except NameError: _L={}
     if n not in _L: _L[n]=json.load(gzip.open(os.path.join(ROOT,'assets',n),'rt',encoding='utf8'))
     return _L[n]
-def ready():
-    """names that need no drawing: the 3D objects of machine 5 and the vehicles of machine 4"""
-    global _R
-    try: return _R
-    except NameError: pass
-    k=open(os.path.join(WEB,'kit.js'),encoding='utf8').read(); m=open(os.path.join(WEB,'m4.js'),encoding='utf8').read(); g=lambda t,n: re.findall(r"['\"]?([\w-]+)['\"]?:'",(re.search(n+r'=\{([^}]*)\}',t) or [0,''])[1])
-    _R=set(g(k,'NAMES3')+g(m,'ride')); return _R
 def walk(v,f,k=''):
     if isinstance(v,dict): [walk(x,f,q) for q,x in v.items()]
     elif isinstance(v,list): [walk(x,f,k) for x in v]
@@ -29,20 +23,28 @@ def read(p):
     d=os.path.dirname(os.path.abspath(p)); q=os.path.join(d,'film.json')
     if not os.path.exists(q): raise SystemExit('There is no film.json beside the plan: run listen first')
     return json.load(open(q,encoding='utf8')),L,d
+def thing(b,size=760):
+    """a small picture of a thing made large: clean edge, clear inside"""
+    import base64; q=cv2.imdecode(np.frombuffer(b,np.uint8),cv2.IMREAD_UNCHANGED)
+    if q is None or q.ndim<3 or q.shape[2]<4: return 'data:image/webp;base64,'+base64.b64encode(b).decode()
+    f=cv2.bilateralFilter(q[...,:3],5,16,3); q=np.dstack([f,q[...,3]]).astype(np.float32); a=q[...,3:]/255; c=q[...,:3]*a; k=size/float(max(q.shape[:2])); wh=(int(q.shape[1]*k),int(q.shape[0]*k)); A=cv2.resize(a,wh,interpolation=cv2.INTER_CUBIC); C=cv2.resize(c,wh,interpolation=cv2.INTER_CUBIC)/np.maximum(A,.02)[...,None]; C=np.clip(C,0,255); C=np.clip(C+.55*(C-cv2.GaussianBlur(C,(0,0),3.2)),0,255); A=np.clip((A-.5)*1.9+.5,0,1)
+    ok,o=cv2.imencode('.webp',np.dstack([C,A*255]).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,86]); return 'data:image/webp;base64,'+base64.b64encode(o.tobytes()).decode()
 def data(D,L,d,tag):
     """film + plan + the drawings it names, as a script for the page"""
     ic=lib('icons.json.gz'); ar=lib('art.json.gz'); I={};A={};miss=[]
     def one(k,v):
-        if k not in('icon','art','thing','by') or not v or v[0]=='<': return
+        if k not in('icon','art','thing','things','by','icons') or not v or v[0]=='<': return
+        if k=='icons' and not v.startswith('icon:') and v in ic: I[v]=ic[v][1:]; return
         n=v[5:] if v.startswith('icon:') else v
         if k!='icon' and not v.startswith('icon:') and n in ar: A[n]=ar[n][1]
         elif n in ic: I[n]=ic[n][1:]
         elif n in ar: A[n]=ar[n][1]
-        elif n not in ready(): miss.append(v)
-    if D['machine']==4: [A.setdefault(n,ar[n][1]) for n in ('sailboat','passenger-ship','airplane','automobile','delivery-truck','locomotive','camel','horse','person-walking','bicycle','package') if n in ar]
-    if D['machine']==5: [A.setdefault(n,ar[n][1]) for n in ('hot-beverage','star','chequered-flag') if n in ar]
-    walk(L,one); [I.setdefault(n,ic[n][1:]) for n in ALWAYS if n in ic]
-    L=clips(D,json.loads(json.dumps(L)),d); F=dict(D,dir='file://'+d,icons=I,art=A)
+        else: miss.append(v)
+    walk(L,one); [I.setdefault(n,ic[n][1:]) for n in ALWAYS+UIC if n in ic]
+    TH={}                                   # the same things as solid objects, for the looks that show them so
+    if A and D.get('machine') in (2,3,4,5):
+        import zipfile,base64; z=zipfile.ZipFile(os.path.join(HERE,'..','assets','things.zip')); have=set(z.namelist()); TH={n:thing(z.read(n+'.webp')) for n in A if n+'.webp' in have}
+    L=clips(D,json.loads(json.dumps(L)),d); F=dict(D,dir='file://'+d,icons=I,art=A,things=TH)
     if L.get('own') and not os.path.isabs(L['own']): L['own']=os.path.join(d,L['own'])
     p=os.path.join(d,'.%s.js'%tag); open(p,'w',encoding='utf8').write('window.FILM=%s;window.PLAN=%s;'%(json.dumps(F,ensure_ascii=False).replace('</','<\\/'),json.dumps(L,ensure_ascii=False).replace('</','<\\/'))); return p,miss
 def clips(D,L,d):
@@ -78,7 +80,7 @@ def find_art(words,n=14):
                 w=w.lower(); s+=6 if w in k.split('-') else 3 if w in t else 1 if any(x.startswith(w) for x in t) and len(w)>3 else 0
             if s: o.append((s-(.4 if pre else 0)-len(k)*.01,pre+k))
     return [k for _,k in sorted(o,reverse=True)[:n]]
-def gl(D,L): return D['machine']==5 or (D['machine']==4 and L.get('world','A')=='B')
+def gl(D,L): return False      # nothing needs three dimensions of the browser: the globe and the solid things are drawn flat
 class Film:
     def __init__(s,plan,quiet=False):
         s.D,s.L,s.d=read(plan); s.plan=plan; s.tag=re.sub(r'\W','_',os.path.splitext(os.path.basename(plan))[0]); s.js,miss=data(s.D,s.L,s.d,s.tag); s.miss='NO DRAWING of this name: '+', '.join(sorted(set(miss)))+'  (python3 run.py art WORD finds names; or draw it yourself as <svg>…</svg>)' if miss else ''
@@ -108,12 +110,15 @@ def take(D,d,f,c,budget=0,log=print):
     F=lambda n:os.path.join(d,'f','%05d.jpg'%n); C=lambda n:os.path.join(d,'c','%05d.webp'%n); f={n for n in f if not os.path.exists(F(n))}; c={n for n in c if not os.path.exists(C(n))}; al=sorted(f|c)
     if not al: return True
     t0=time.time(); w,h=D['sw'],D['sh']; I=dict(hdr=D.get('hdr')); M=None
-    if c or D.get('wide'): import matte
+    if c or D.get('wide') or D.get('lit'): import matte
+    if c and D.get('face'): D['_still']=matte.still_room(D,d)
     if c: M=matte.Matte(D)
-    lit=matte.Light(D) if D.get('wide') and f else None
-    def put(n,a):
-        if n in f: cv2.imwrite(F(n),cv2.cvtColor(lit(a,n) if lit else a,cv2.COLOR_RGB2BGR),[1,92 if D['nf']<4500 else 86])
-        if n in c: q=M.cut(a,n); Image.fromarray(q).save(C(n)+'.tmp','WEBP',quality=88,method=0); os.replace(C(n)+'.tmp',C(n))
+    lit=matte.light_of(D) if (D.get('wide') and f) or D.get('lit') else None
+    def put(n,a,al=None):
+        if al is None and n in c: al=M.alpha(a,n)      # his outline is found once for the light and for the cut-out
+        look=lit(a,n,al) if lit and (n in f or D.get('lit')) else a
+        if n in f: cv2.imwrite(F(n),cv2.cvtColor(look,cv2.COLOR_RGB2BGR),[1,92 if D['nf']<4500 else 86])
+        if n in c: q=M.cut(a,n,look if D.get('lit') else None,al); Image.fromarray(q).save(C(n)+'.tmp','WEBP',quality=88,method=0); os.replace(C(n)+'.tmp',C(n))
     def pull(ss,n):
         r=subprocess.run(['ffmpeg','-v','error','-ss','%.4f'%max(0,ss),'-i',D.get('src') or D['video'],'-an','-vf',listen.vf(I,w,h,30),'-frames:v',str(n),'-pix_fmt','rgb24','-f','rawvideo','-'],stdout=subprocess.PIPE).stdout; return np.frombuffer(r,np.uint8)[:len(r)//(w*h*3)*(w*h*3)].reshape(-1,h,w,3)
     if len(al)<=70:
@@ -122,19 +127,27 @@ def take(D,d,f,c,budget=0,log=print):
             if not len(a): a=pull(max(0,(n-1)/30.-.5),30)[-1:]
             if len(a): put(n,a[0])
         return True
-    p=subprocess.Popen(['ffmpeg','-v','error','-i',D.get('src') or D['video'],'-an','-vf',listen.vf(I,w,h,30),'-pix_fmt','rgb24','-f','rawvideo','-'],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,bufsize=w*h*3*2); S=set(al); n=0; k=0; last=None; end=max(al); done=True
+    p=subprocess.Popen(['ffmpeg','-v','error','-i',D.get('src') or D['video'],'-an','-vf',listen.vf(I,w,h,30),'-pix_fmt','rgb24','-f','rawvideo','-'],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,bufsize=w*h*3*2); S=set(al); n=0; k=0; last=None; end=max(al); done=True; old=None; wait=None; nb=0
+    # every second outline is taken from the two beside it, when little moved: it saves a third of the time
     while n<end:
         b=p.stdout.read(w*h*3); n+=1
         if len(b)<w*h*3:
             if last is None: break
+            if wait: put(*wait); wait=None
             a=last
             for m in range(n,end+1): m in S and put(m,a)
             break
         a=np.frombuffer(b,np.uint8).reshape(h,w,3); last=a
         if n in S:
-            put(n,a); k+=1
+            k+=1
+            if n in c and wait is None and old and old[0]==n-1 and n+1 in c and n+1 in S: wait=(n,a); continue
+            m=M.alpha(a,n) if n in c else None
+            if wait: q=matte.between(old[1],wait[1],(a,m)) if m is not None else None; nb+=q is not None; put(wait[0],wait[1],q); wait=None
+            put(n,a,m); old=(n,(a,m)) if m is not None else None
             if budget and time.time()-t0>budget and k<len(al): done=False; break
-    p.stdout.close(); p.kill(); p.wait(); log('footage: %d of %d frames%s, %.0f s'%(k,len(al),' (%d cut out)'%len(c) if c else '',time.time()-t0)); return done
+        elif wait: put(*wait); wait=None
+    if wait: put(*wait)
+    p.stdout.close(); p.kill(); p.wait(); log('footage: %d of %d frames%s, %.0f s'%(k,len(al),' (%d cut out, %d of them between two others)'%(len(c),nb) if c else '',time.time()-t0)); return done
 def sheet(ims,out,cols,labels=None,w=None,gap=14,bg=(24,24,26)):
     """pictures in rows"""
     a=[cv2.imdecode(np.frombuffer(i,np.uint8),1) if isinstance(i,(bytes,bytearray)) else i for i in ims]; w=w or a[0].shape[1]; h=int(a[0].shape[0]*w/a[0].shape[1]); lh=34 if labels else 0; rows=math.ceil(len(a)/cols); o=np.full((rows*(h+lh+gap)+gap,cols*(w+gap)+gap,3),bg,np.uint8)

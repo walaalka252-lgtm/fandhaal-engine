@@ -118,9 +118,15 @@ def listen(video,srt,out,fmt,cols,name=None,machine=1,log=print):
             see=light(video,I,D,out,log)
             I=dict(I,w=D['sw'],h=D['sh'],hdr=False); D['hdr']=False; D['src']=os.path.abspath(see)
         log('looking at the face and the colours …'); q=person(see,I); D.update(face=q['face'],stills=q.get('stills',[]),col=q['colours'],body=q.get('body',0))
+    if machine==3 and (not I['video'] or not D.get('face')): raise SystemExit('NO PERSON  machine 3 lives from the one who speaks: his words stand on him and behind him. Tell the person: "Mashiin 3 wuxuu u baahan yahay muuqaal qofka hadlaya uu ka muuqdo. Codka keligiis waxaan ku samayn karaa Mashiin 1, 2, 4 ama 5: midkee?"')
     if not I['video'] or not D.get('face'): D['faceless']=True; D.setdefault('col',dict(hues=[],dark=.2,chroma=0)); D['face']=None; D['stills']=[]
-    if machine==1 and fmt=='16:9' and D.get('face'): D['wide']=1; D['rate']=60 if dur<=150 else 30
+    if machine==1 and fmt=='16:9': D['wide']=1; D['rate']=60 if dur<=150 else 30
+    if machine==1 and fmt=='9:16' and D.get('face'): D['lit']=1; D['rate']=60 if dur<=100 else 30
     D['user']=sent(cols) if cols and cols not in('video','muuqaal','footage') else []; D['seed']=int(hashlib.sha1((' '.join(w['w'] for w in ws)+'%d'%machine).encode()).hexdigest()[:7],16)
+    if machine in (2,4) and D.get('face'): D['lit']={2:'film',4:'plain'}[machine]; D['rate']=60 if dur<=100 else 30
+    if machine==2 and D['user']: U=[lch(np.array([[int(c[i:i+2],16) for i in (1,3,5)]]))[0] for c in D['user']]; U=[u for u in U if u[1]>.04]; D['hue']=round(float(U[0][2]),1) if U else 196.
+    if machine in (3,5) and D.get('face'):      # a room of one colour: the one that was sent, or the one of the footage that lies nearest to the look
+        t={3:42.,5:24.}[machine]; U=[lch(np.array([[int(c[i:i+2],16) for i in (1,3,5)]]))[0] for c in D['user']]; U=[u for u in U if u[1]>.04]; hd=lambda a,b:abs((a-b+180)%360-180); F=sorted((q['h'] for q in D['col']['hues']),key=lambda h:hd(h,t)); D['hue']=round(float(U[0][2]) if U else t+(((F[0]-t+180)%360-180)*{3:.30,5:.12}[machine] if F and hd(F[0],t)<50 else 0),1); D['lit']='room'; D['room']={3:(.30,1.,1.),5:(.14,.60,1.)}[machine]; D['rate']=60 if dur<=100 else 30
     json.dump(D,open(os.path.join(out,'film.json'),'w',encoding='utf8'),ensure_ascii=False,separators=(',',':')); return D
 def show(D):
     """the text for the one who writes the plan: every sentence with its seconds, every word with its number"""

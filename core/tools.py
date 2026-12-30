@@ -6,14 +6,16 @@ import render, menu, chrome
 WEB=render.WEB
 def lead(D,again=0):
     """another talk gets other scenes: which ones carry this film. Drawn from its words"""
-    o=[]
+    o=[]; rnd=lambda k:np.random.RandomState((D['seed']+again*101+k)%2**31)
+    if not D.get('wide'):      # one set of scenes for both storyboards: they share them out, so that the two show different things
+        L=[q for q in menu.look(D,'A') if q not in('talk','end')]; rnd(0).shuffle(L); n=(len(L)+1)//2
+        return '\n'.join('  storyboard %d ("world":"%s"): build it on  %s'%(i+1,k,', '.join(q)) for i,(k,q) in enumerate((('A',L[:n]),('B',L[n:]))))+'\n  (a scene of the other list only when a sentence truly needs it'+(')' if D['machine']==1 else '; talk and end belong to both)')
     for k in 'AB':
-        C=menu.look(D,k); L=[q for q,v in C.items() if q!='talk' and not(D.get('faceless') and v[0])]; r=np.random.RandomState((D['seed']+again*101+(7 if k=='B' else 0))%2**31); r.shuffle(L); n=len(L) if D.get('wide') else max(2,int(round(len(L)*.6))); out=L[n:] if len(L)>4 else []
-        o.append('  look %s (storyboard %d): build it on  %s%s'%(k,'AB'.index(k)+1,', '.join(L[:n]),('   ·   not in this film, unless a sentence truly needs it:  '+', '.join(out)) if out else ''))
+        L=[q for q in menu.look(D,k) if q!='talk']; rnd(7 if k=='B' else 0).shuffle(L); o.append('  look %s (storyboard %d): build it on  %s'%(k,'AB'.index(k)+1,', '.join(L)))
     return '\n'.join(o)
 def minutes(D):
-    # measured on two processors: seconds a frame, with cutting the person out
-    n=os.cpu_count() or 2; return D['nf']*(.50*(1. if n>1 else 1.7)+.06)/60 if D.get('wide') else D['nf']*({1:.12,2:.29,3:.30,4:.22,5:.32}.get(D['machine'],.3)*(1. if n>1 else 1.6)+.03)/60
+    # measured on two processors: seconds for a frame of the footage (light, cutting him out) and for a picture of the film
+    n=os.cpu_count() or 2; q=int(D.get('rate') or 30)/30.; k=max(.45,2./n) if n>1 else 1.8; return D['nf']*((.30 if D.get('face') else .0)+.17*q)*k/60
 # ---------------------------------------------------------------- the plan against the talk
 nz=lambda w:re.sub(r'(.)\1+',r'\1',re.sub(r'[^\w]','',str(w).lower()))
 NUM=dict(eber=0,hal=1,kow=1,laba=2,labo=2,sadex=3,sadax=3,sadexda=3,afar=4,shan=5,lix=6,todoba=7,todobo=7,sided=8,sideed=8,sagaal=9,sagal=9,toban=10,labaatan=20,labatan=20,sodon=30,afartan=40,konton=50,lixdan=60,todobaatan=70,todobatan=70,sideetan=80,sidetan=80,sagaashan=90,sagashan=90,boqol=100,kun=1000,milyan=10**6,malyan=10**6,bilyan=10**9,one=1,two=2,three=3,four=4,five=5,six=6,seven=7,eight=8,nine=9,ten=10,hundred=100,thousand=1000,million=10**6)
@@ -59,38 +61,44 @@ def check(plan,page=True):
             last=a
         T.append((0. if i==0 else s.get('at',max(0.,D['words'][a][1]-.12)),s))
         if k in own: continue
-        p,sl,it,_,_=C[k]; bad=[q for q in s if q not in sl.split() and q not in menu.COMMON]
+        p,sl,it,_,_=C[k]; big=str(s.get('big','')); bad=[q for q in s if q not in sl.split() and q not in menu.COMMON]
         if bad: o.append('SLOT      %s has no slot %s. It has: %s'%(z,', '.join(bad),sl or 'none'))
         for x in s.get('items') or []:
             if not isinstance(x,dict): o.append('ITEM      %s: an item is {"t":"…"}'%z); break
             b=[q for q in x if q not in it.split()]
             if b: o.append('ITEM      %s: an item has no %s. It has: %s'%(z,', '.join(b),it)); break
-        if p and not face: o.append('NO PERSON %s needs a person in the footage'%z)
-        tx=' '.join(str(s.get(q,'')) for q in ('title','big','small','sub','count','stamp','lead')) if k!='page' else str(s.get('big',''))
-        tx+=' '+' '.join('%s %s %s'%(x.get('t',''),x.get('s',''),x.get('big','')) for x in s.get('items') or [] if isinstance(x,dict))
+        if k=='deck' and not face and any(isinstance(x,dict) and not x.get('card') for x in s.get('items') or []): o.append('NO CARD   %s: without a person every item needs its "card":{…} (the upright picture)'%z)
+        if p==1 and not face: o.append('NO PERSON %s needs a person in the footage'%z)
+        tx=' '.join(str(s.get(q,'')) for q in ('title','big','small','sub','count','lead','text','tag','behind','over','front','floor','message','name'))
+        tx+=' '+' '.join('%s %s %s %s'%(x.get('t',''),x.get('s',''),x.get('big',''),x.get('n','')) for x in s.get('items') or [] if isinstance(x,dict))
         for v in re.findall(r'\d[\d.,]*',re.sub(r'\D(\d)\D','  ',tx) if k in('steps','list') and not D.get('wide') else tx):
             q=re.sub(r'\D','',v)
-            if len(q)>1 and q not in say and not(k in('calendar','days','behind','ring','wall','fan') and int(q)<32): o.append('NOT SAID  %s shows %s: is it said? Nothing is invented'%(z,v))
-        lim={} if D.get('wide') else {'behind':9,'stage':9,'clones':9,'halo':7}.get(k); lw=max((len(re.sub(r'\W','',x)) for x in str(s.get('big','')).split()),default=0)
-        if lim and m in(2,3) and lw>lim: o.append('TOO LONG  %s: "%s" has %d letters, at most %d: his head would cover its middle. Another word of the sentence, or another scene'%(z,s['big'],lw,lim))
-        if len(str(s.get('big','')).split())>4 and k not in('page','file'): o.append('TOO MUCH  %s: "big" is one word or one number'%z)
+            if len(q)>1 and q not in say and not(k in('calendar','days','behind','wall') and int(q)<32): o.append('NOT SAID  %s shows %s: is it said? Nothing is invented'%(z,v))
+        lim={3:{'tall':9,'upright':12,'neon':10,'focus':14},5:{'giant':10,'dark':10,'stage':10,'signs':9,'shape':10,'studio':11,'front':12}}.get(m,{}).get(k); lw=max((len(re.sub(r'\W','',x)) for x in big.split('|')),default=0)
+        if lim and lw>lim: o.append('TOO LONG  %s: "%s" has %d letters, at most %d. Another word of the sentence, or another scene'%(z,big,lw,lim))
+        if max((len(x.split()) for x in big.split('|')),default=0)>(4 if k=='end' or m==2 else 3): o.append('TOO MUCH  %s: "big" is one word or one number'%z)
+        if big and k not in('end','studio') and 'at' not in s and big.split('|')[0].split():      # a picture whose word comes much later stands empty until then
+            v=nz(big.split('|')[0].split()[0]); e=next((int(x.get('w',n) or 0) for x in Q[i+1:] if 'w' in x),n); hit=next((q for q in range(a,min(e,n)) if nz(D['words'][q][0])==v),None)
+            if hit is not None and D['words'][hit][1]-D['words'][a][1]>1.3: o.append('LATE      %s: "%s" is said %.1f s after the scene begins. Let the scene begin on word %d'%(z,big.split('|')[0],D['words'][hit][1]-D['words'][a][1],max(a,hit-1)))
     dur=D['dur']; T.sort(key=lambda q:q[0]); kinds=[s.get('do') for _,s in T]
     for i,(a,s) in enumerate(T):
         b=T[i+1][0] if i+1<len(T) else dur; z='scene %d (%s) %.1f-%.1f s'%(i+1,s.get('do'),a,b)
-        if b-a<(.9 if s.get('do')=='talk' else 1.8) and s.get('do')!='beat': o.append('TOO SHORT %s: %.1f s, a picture needs at least 1.8. Let it begin earlier or stay longer, or leave it out'%(z,b-a))
-        if b-a>(11 if s.get('do') in('talk','path','list','desk','route','fly','dates','days') else 8.5): o.append('TOO LONG  %s: %.0f seconds with one picture. Give a sentence in it its own scene'%(z,b-a))
+        need=menu.least(D,s.get('do')) or (.9 if s.get('do')=='talk' else 1.8)
+        if s.get('do')=='deck': need=max(need,1.15*len(s.get('items') or []))
+        if b-a<need-.12: o.append('TOO SHORT %s: %.1f s, this picture needs at least %.1f. Let it begin earlier or stay longer, or leave it out'%(z,b-a,need))
+        if b-a>({1:11,2:9,3:7.5,4:8,5:6}[m] if s.get('do')=='talk' else {1:8.5,2:8,3:6,4:7,5:5}[m]): o.append('TOO LONG  %s: %.0f seconds with one picture. Give a sentence in it its own scene'%(z,b-a))
         if i and kinds[i]==kinds[i-1] and kinds[i]!='talk': o.append('TWICE     %s: the same kind as the one before'%z)
     if face and T:
-        P=[(a,(T[i+1][0] if i+1<len(T) else dur),s) for i,(a,s) in enumerate(T)]; see=lambda s:s.get('do') in own or C.get(s.get('do'),(0,))[0] or s.get('do') in('panel','strike','steps','light0')
+        P=[(a,(T[i+1][0] if i+1<len(T) else dur),s) for i,(a,s) in enumerate(T)]; see=lambda s:s.get('do') in own or C.get(s.get('do'),(0,))[0] or (m==1 and not D.get('wide') and s.get('do') in('orbit','tick','lesson'))
         if not see(P[0][2]): o.append('BEGINNING the film begins with a picture: the speaker is seen first, for 2 to 3 seconds')
-        sh=sum(b-a for a,b,s in P if see(s))/dur; lo=.30 if m in(4,5) else .42
+        sh=sum(b-a for a,b,s in P if see(s))/dur; lo={1:.42,2:.30,3:.60,4:.45,5:.42}[m]
         if sh<lo: o.append('SPEAKER   he is seen %d %% of the time; at least %d %%'%(sh*100,lo*100))
     V=[k for k in kinds if k!='talk']
     if D.get('wide'):
         y=[x.get('t','') for z in L['scenes'] if z.get('do') in ('float','row','pair','link','screen','whole') for x in z.get('items') or [] if isinstance(x,dict) and not x.get('kind') and (x.get('icon') or str(x.get('art','')).startswith('icon:'))]
         if len(y)>1: o.append('SYMBOLS   %s: a card with only a symbol looks poor. Give it a "kind" (menu 1 --format 16:9), what the person sent, or "me"'%', '.join(y))
-    if len(V)>=6 and len(set(V))<max(4,len(V)*.5): o.append('VARIETY   %d pictures, only %d kinds: %s'%(len(V),len(set(V)),' '.join(V)))
-    if dur>25 and len(V)<dur/11: o.append('FEW       %d pictures in %.0f seconds'%(len(V),dur))
+    if len(V)>=6 and len(set(V))<max(4,min(8,len(V)*.5)): o.append('VARIETY   %d pictures, only %d kinds: %s'%(len(V),len(set(V)),' '.join(V)))
+    if dur>14 and len(V)<dur/{1:11,2:8,3:5,4:7,5:4}[m]: o.append('FEW       %d pictures in %.0f seconds: this machine shows a new one every %d to %d seconds'%((len(V),dur)+{1:(3,7),2:(3,6),3:(2,4),4:(3,5),5:(1,3)}[m]))
     if page and not any(x.startswith(('NO ','WORLD','EMPTY')) for x in o):
         f=render.Film(plan,quiet=True)
         if f.miss: o.append(f.miss)
