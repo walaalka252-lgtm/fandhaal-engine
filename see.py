@@ -7,7 +7,7 @@ def one(a):
     return k,o
 def draw(path,only=None,rs=.6,w=None,ts=None):
     from multiprocessing import get_context; from roll import load; M=load(path); F=M.F; J=[(path,i,ts[i] if ts else moments(p),rs) for i,p in enumerate(F.pics) if not only or i+1 in only]
-    with get_context('spawn').Pool(min(2,os.cpu_count() or 1)) as P: R=dict(P.map(one,J,chunksize=1))
+    with get_context('spawn').Pool(max(1,min(2,os.cpu_count() or 1,int(os.sysconf('SC_AVPHYS_PAGES')*os.sysconf('SC_PAGE_SIZE')/1.8e9))),maxtasksperchild=4) as P: R=dict(P.map(one,J,chunksize=1))
     return F,R
 def main():
     import cv2,numpy as np; path,out=sys.argv[1:3]; only=[int(x) for x in sys.argv[3:]]; F,R=draw(path,only); tall=F.tall; w=300 if tall else 620; o=[]
