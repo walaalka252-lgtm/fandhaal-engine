@@ -165,7 +165,7 @@ def khariidad(D,p):
     for i in range(len(pt)-1): a,b=np.array(pt[i]),np.array(pt[i+1]); d=b-a; n_=np.array([-d[1],d[0]])*.13; th=Thread([a,(a+b)/2+n_*(1 if d[0]>0 else -1),b],T[i]+.35,max(.7,min(1.6,T[i+1]-T[i]-.25)),r=8.,col='#A62A1C'); D.add(th.t)
     if p.o['label']: I.append(D.write(t_,p.o['label'],w/2,h*.115,150,max(p.t0+1.,T[0]-.2),1060 if D.tall else w-420,align='c',col=ink))
     Page(t_,*I); D.pen(t_,I); D.view(0,0,-60,1430 if D.tall else 2050,1560 if D.tall else 1240,tilt=12)
-    if len(Q)>1 and T[-1]-T[0]>1.6: q=[(u-50,v-50,100,100) for u,v in uv[-2:]]+LB[-2:]; a0,a1=min(z[0] for z in q),max(z[0]+z[2] for z in q); b0,b1=min(z[1] for z in q),max(z[1]+z[3] for z in q); e=t_.at((a0+a1)/2,(b0+b1)/2); D.view(T[-1]-.9,e[0]-D.X,e[1]-D.Y-40,max(1120 if D.tall else 1650,a1-a0+190),max(1150 if D.tall else 950,b1-b0+240),tilt=15)
+    if len(Q)>1 and T[-1]-T[0]>1.6 and not (p.o['label'] and D.tall): q=[(u-50,v-50,100,100) for u,v in uv[-2:]]+LB[-2:]; a0,a1=min(z[0] for z in q),max(z[0]+z[2] for z in q); b0,b1=min(z[1] for z in q),max(z[1]+z[3] for z in q); e=t_.at((a0+a1)/2,(b0+b1)/2); D.view(T[-1]-.9,e[0]-D.X,e[1]-D.Y-40,max(1120 if D.tall else 1650,a1-a0+190),max(1150 if D.tall else 950,b1-b0+240),tilt=15)
     D.decor(*(((-880,1150),(900,-1250)) if D.tall else ((-1500,760),(1500,-820))))
 @pic('social media, videos, trends, many people say the same, the feed; he among others','phones with videos lie around him, words run over all of them',words=(['cusub','trend'],(12,1,3)),group='isaga',snd=(('words','click-tap-soft',.05,-7.),),him=True,alone=True)
 def taleefanno(D,p):
