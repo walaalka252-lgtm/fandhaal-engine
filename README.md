@@ -81,7 +81,7 @@ Read the picture in `skills/<skill>/skill.py` that is nearest to it and change t
 
 Everything is in files. When the person writes "sii wad" (go on), look at `films/`, go on where you stopped, never from the beginning. `roll` keeps its finished pieces; the same command goes on.
 
-On a weak or full machine: one drawing at a time, `--jobs 1`. A film of 60 seconds needs 10 to 25 minutes in all.
+On a weak or full machine: one drawing at a time, `--jobs 1`. A film of 60 seconds needs 20 to 35 minutes to draw at full size on two processors.
 
 ## 7. Keep the design
 
