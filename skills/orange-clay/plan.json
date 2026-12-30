@@ -1,0 +1,12 @@
+{"said":["1 Yoolal waaweyn waxay leeyihiin jid dheer.", "2 Qorshe marka hore, dadaal, kadibna joogtayn.", "3 Tallaabo yar waxay keentaa natiijo weyn.", "4 Kaydso shan boqol oo doolar, $500.", "5 Suuqa tag oo ganacsi bilow.", "6 Raaxo maanta mise mustaqbal?", "7 Koritaanku wuxuu u baahan yahay dulqaad.", "8 Fursadda ha seegin."],
+ "voice":"my.json","skill":"orange-clay","design":{"seed":1},
+ "keys":["yoolal", "qorshe", "natiijo", "kaydso", "ganacsi", "mustaqbal", "dulqaad", "fursadda"],
+ "pictures":[
+  {"s": "1", "pic": "jid", "word": "Yoolal [waaweyn]", "stops": ["Qorshe"], "goal": "Hadaf"},
+  {"s": "2", "pic": "dhismo", "items": ["Qorshe", "Dadaal", "Joogtayn"]},
+  {"s": "3", "pic": "silsilad", "a": "Tallaabo yar", "b": "Natiijo weyn"},
+  {"s": "4", "pic": "kaydi", "number": "$500", "label": "kayd"},
+  {"s": "5", "pic": "suuq", "word": "Ganacsi"},
+  {"s": "6", "pic": "miisaan", "a": "Raaxo", "b": "Mustaqbal"},
+  {"s": "7", "pic": "koritaan", "word": "Koritaan"},
+  {"s": "8", "pic": "fursad", "word": "Fursad"}]}

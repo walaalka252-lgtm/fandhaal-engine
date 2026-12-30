@@ -1,8 +1,8 @@
-# Fandhaal Editor 2: ten skills
+# Fandhaal Editor 2: ten skills, and six in which the speaker stays in the picture
 
 A voice, or a video in which a person talks, goes in. A film comes out in which **every sentence has its own picture, and what happens in the picture happens on the word.**
 
-**One skill = one film's whole look.** Each of the ten was taken from a film that the owner of Fandhaal kept: its ground, its light, its camera, its letters, its turns, the way the speaker lives in it, and its own 15 to 22 kinds of pictures. A film uses exactly ONE skill. Skills are never mixed.
+**One skill = one film's whole look.** Each of the first ten was taken from a film that the owner of Fandhaal kept: its ground, its light, its camera, its letters, its turns, the way the speaker lives in it, and its own 15 to 22 kinds of pictures. A film uses exactly ONE skill. Skills are never mixed.
 
 | nr | skill | what it looks like | for |
 |---|---|---|---|
@@ -16,6 +16,17 @@ A voice, or a video in which a person talks, goes in. A film comes out in which 
 | 8 | `bacaad-buluug` Bacaad Buluug | blue sand under the moon: words and signs drawn in it, stones, footprints | the soul, feelings, faith in oneself, calm talks |
 | 9 | `dhoobo-dahab` Dhoobo iyo Dahab | painted porcelain that breaks and is joined with gold | advice for life, failure and beginning again, family, patience |
 | 10 | `nalka-gudaha` Nalka Gudaha | drawn blue room, bodies with light inside, handwriting like neon | the mind, worry, relations, who you are |
+
+**Six more, in which the speaker stays beside the drawing** (on the website: Motion Graphics). He is seen nearly all the time, in a window that moves from place to place without a cut, and the drawing happens next to him. They work faceless too: then the drawing has the whole page.
+
+| skill | what it looks like | for |
+|---|---|---|
+| `red-kinetic` Red Kinetic Talk | white page, black cards, one red; the words act: climb, fall, break, press, run | talks, motivation, strong opinions, business |
+| `apple-glass` Apple Glass Film | warm paper, black, one orange; large things of a phone that are touched and answer | apps, products, habits, time, clear advice |
+| `sky-motion` Sky Motion Reel | one sky by day, storm, dawn and night: road, rocket, balloon, bridge, moon, stars | goals, dreams, new beginnings, hope |
+| `orange-clay` Orange Clay 3D | small worlds of clay in 3D: islands, market, town, blocks, scales | explaining, saving, small business, community, plans |
+| `flat-vector` Flat Vector Story | drawn Somali people who live what is said, blue and sand | stories, family, society, school, work |
+| `studio-explainer` Studio Explainer | indigo wall, every sentence a diagram that builds itself, one lime | how it works, numbers, comparisons, lessons, news |
 
 You are the editor. You understand the talk, you decide which picture says which sentence, you give it its words, and you look at the film **while it moves** until nothing is wrong. The engine draws, lights, moves the camera, keeps time with the voice, writes the subtitles and makes the file.
 
@@ -49,11 +60,11 @@ You are the editor. You understand the talk, you decide which picture says which
 ## 3. Which picture for which sentence
 
 1. **Take what happens, not the noun.** "Then nobody came to my shop" is not a shop: it is a sign that turns to XIRAN, a counter that stands at 0, an empty street. Read the line "for which sentences" in the brief, not the name of the picture.
-2. **The words in a picture are the words of the voice.** Things happen when a word is SAID: the engine looks for each word of a slot near its sentence. Write it as it is said there ("dukaankaaga", not "shop"), short, spelled as in the SRT, in the language of the voice. A word that is never said appears by the clock, not by the voice.
+2. **The words in a picture are the words of the voice.** Things happen when a word is SAID: the engine looks for each word of a slot near its sentence. Write it as it is said there ("dukaankaaga", not "shop"), short, spelled as in the SRT, in the language of the voice. In the six skills beside him a word in [ ] gets the second colour ("dib u [dhac]"), and an `icon` is a plain english word (clock, money, heart). A word that is never said appears by the clock, not by the voice.
 3. **A picture needs its seconds** (`least` in the brief). If the sentence is shorter, give it the neighbour too, or leave the speaker there.
 4. **Never the same kind twice in a row**, and a kind comes back only after 35 seconds. Change the size: after a wide place something near, after a number a person, after a list one large thing.
 5. **The first picture** says what the film is about in one second. **The last one** answers it or calls to act. The strongest picture stands on the strongest sentence, not at the beginning.
-6. **With a speaker** he is full on the film for the first 2 seconds, comes back every 8 to 10 seconds, and is seen about a third to half of the time. One or two pictures may show him inside (they are marked "With the speaker"). **Faceless**: a picture stands at every second.
+6. **With a speaker** he is full on the film for the first 2 seconds, comes back every 8 to 10 seconds, and is seen about a third to half of the time. One or two pictures may show him inside (they are marked "With the speaker"). **In the six skills beside him** (table above) he is always there, so nearly every sentence gets a picture; leave him alone on the film only for the first 2 seconds and for one or two sentences that need his face, and use `isaga` once. **Faceless**: a picture stands at every second.
 7. **Only what is said.** No invented numbers, dates, names, prices, flags. If a slot asks for a number nobody said, take another picture.
 8. God, prophets, companions and worship are never pictured: leave the speaker there, or take a quiet picture of light, land or sea. No real person as a portrait. Where people are seen they look like the place of the story; for everything else they look Somali and the women are covered.
 

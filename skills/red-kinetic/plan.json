@@ -1,0 +1,12 @@
+{"said":["1 Maxaa kuu diiday inaad bilowdo?", "2 Dib u dhac ayaa ku haya sanad walba.", "3 Qorshe, hadaf iyo yool, dhammaan waad iska daysay.", "4 Laba waddo ayaa jira, hadaf ama dib u dhac.", "5 Caadadan maanta jebi.", "6 Boqol maalmood ayaa ku filan, 100 maalmood.", "7 Kor ayaad u kici doontaa.", "8 Waa inaad bilowdaa maanta."],
+ "voice":"my.json","skill":"red-kinetic","design":{"seed":1},
+ "keys":["diiday", "dhac", "qorshe", "jebi", "kor", "bilowdaa"],
+ "pictures":[
+  {"s": "1", "pic": "suaal", "q": "maxaa kuu [diiday]"},
+  {"s": "2", "pic": "shay", "word": "dib u [dhac]"},
+  {"s": "3", "pic": "tirtir", "items": ["Qorshe", "Hadaf", "Yool"], "label": "Sanad walba"},
+  {"s": "4", "pic": "waddo", "up": "hadaf", "down": "dib u dhac", "start": "maanta"},
+  {"s": "5", "pic": "goyn", "word": "jebi"},
+  {"s": "6", "pic": "tiro", "number": "100", "label": "maalmood"},
+  {"s": "7", "pic": "koris", "word": "kor"},
+  {"s": "8", "pic": "albaab", "word": "bilow", "label": "maanta"}]}

@@ -1,0 +1,11 @@
+{"said":["1 Riyo walba waxay leedahay bilow.", "2 Waddo dheer ayaa ku sugaysa, qorshe iyo shaqo, ilaa hadafkaaga.", "3 Cabsi iyo shaki iska daa.", "4 Roobka kadib qorraxdu way soo baxdaa.", "5 Aqoon, xirfad, dad iyo fursad isku xir.", "6 Markaas gantaal ayaad noqon doontaa, waad duuli.", "7 Berri waa maalin cusub."],
+ "voice":"my.json","skill":"sky-motion","design":{"seed":1},
+ "keys":["riyo", "waddo", "cabsi", "qorraxdu", "aqoon", "gantaal", "cusub"],
+ "pictures":[
+  {"s": "1", "pic": "abiteey", "word": "Riyo"},
+  {"s": "2", "pic": "waddo", "goal": "Hadafkaaga", "stops": ["Qorshe", "Shaqo"]},
+  {"s": "3", "pic": "buufin", "items": ["Cabsi", "Shaki"]},
+  {"s": "4", "pic": "roob", "dark": "Roob", "light": "Qorrax"},
+  {"s": "5", "pic": "xiddigo", "items": ["Aqoon", "Xirfad", "Dad", "Fursad"]},
+  {"s": "6", "pic": "gantaal", "word": "Duul", "at": {"word": "gantaal"}},
+  {"s": "7", "pic": "waaberi", "word": "Maalin [cusub]"}]}

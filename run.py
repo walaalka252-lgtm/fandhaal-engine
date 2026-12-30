@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Fandhaal Editor 2: ten skills, each one the whole look of one film. READ README.md AND skills/YOUR-SKILL/SKILL.md FIRST
+"""Fandhaal Editor 2: ten skills, and six in which the speaker stays beside the drawing; each one the whole look of one film. READ README.md AND skills/YOUR-SKILL/SKILL.md FIRST
 python3 run.py doctor                                  installs what is missing
-python3 run.py skills                                  the ten skills: name, look, what each is good for
+python3 run.py skills                                  the skills: name, look, what each is good for
 python3 run.py clean VIDEO SRT -o clean.mp4            cuts eem/umm, repeated takes, long pauses -> clean.mp4 + clean.srt
 python3 run.py listen VIDEO SRT --skill miis-qorrax -o films/my.json --format 9:16|16:9 --colours own|footage|"#0B3D2E, #F2C14E"
 python3 run.py brief films/my.json                     the sentences with their seconds and the pictures of the skill with their words
@@ -42,8 +42,8 @@ def build(n,so,c):
     return True
 def skills(o=None):
     from studio import skill as K
-    for i,q in enumerate(K.ORDER):
-        if q in K.names(): S=K.load(q); print('%2d  %-15s %s\n    look: %s\n    good for: %s\n    %d kinds of pictures'%(i+1,q,S.name,S.look,S.good,len(S.PICS)))
+    for i,q in enumerate(K.ORDER+K.SIDE):
+        if q in K.names(): S=K.load(q); i==len(K.ORDER) and print('\nthe speaker stays beside the drawing:'); print('%2d  %-15s %s\n    look: %s\n    good for: %s\n    %d kinds of pictures'%(i+1,q,S.name,S.look,S.good,len(S.PICS)))
     return 0
 def listen(o):
     """the plan file of a film: words with their times, pauses, colours, his face. No scenes: those are yours"""

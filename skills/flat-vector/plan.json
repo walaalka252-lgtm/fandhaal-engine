@@ -1,0 +1,12 @@
+{"said":["1 Hooyadu waxay samaysay qorshe iyo hadafyo.", "2 Maxaad qabtaa? Waan bilaabay, ayuu yidhi.", "3 Socdaalku waa dheer yahay.", "4 Deyntu way culus tahay, laakiin isku tiirsi ayaa fudud.", "5 Carruur, dhallin iyo waayeel, qof walba wuu bartaa.", "6 Suuqa waxay ku iibisay shan doolar.", "7 Qoyska ayaa ah awoodda.", "8 Ugu dambayn waa guul, hambalyo!"],
+ "voice":"my.json","skill":"flat-vector","design":{"seed":1},
+ "keys":["qorshe", "bilaabay", "dheer", "tiirsi", "waayeel", "shan", "qoyska", "hambalyo"],
+ "pictures":[
+  {"s": "1", "pic": "qorshe", "items": ["Qorshe", "Hadafyo"]},
+  {"s": "2", "pic": "wadahadal", "a": "Maxaad qabtaa?", "b": "Waan bilaabay!"},
+  {"s": "3", "pic": "safar", "word": "Socdaal [dheer]", "stops": ["2024", "2025"]},
+  {"s": "4", "pic": "caawi", "load": "Deyn", "word": "Isku tiirsi"},
+  {"s": "5", "pic": "dabaqad", "items": ["Carruur", "Dhallin", "Waayeel"]},
+  {"s": "6", "pic": "suuq", "price": "$5", "word": "Suuqa", "at": {"price": "shan"}},
+  {"s": "7", "pic": "qoys", "word": "Qoyska"},
+  {"s": "8", "pic": "guul", "word": "Hambalyo"}]}
