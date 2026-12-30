@@ -136,7 +136,7 @@ def buundo(B,p):
         w=P(t,t0+.55,max(1.2,p.end-t0-1.3),LIN); mv=0<w<.93; u=mix(-.13,1.13,w); x,y=(f(u) if 0<=u<=1 else (mix(xa,xb,u),y0)); man(cv,x,y-7,A.h*.19,t if mv else 0.,NAVY,P(t,B.t0+.35,.3),P(t,t0+.55+max(1.2,p.end-t0-1.3)*.95,.3)); board(B,cv,p.o['a'],A.x+A.w*.17,y0-A.h*.34,z,P(t,ta,.5,POP),None,True,A,A.w*.48); board(B,cv,p.o['b'],A.x1-A.w*.17,y0-A.h*.34,z,P(t,tb,.5,POP),None,False,A,A.w*.48); p.o['bridge'] and ttl(B,cv,p.o['bridge'],Area(A.x,A.y,A.w,A.h*.17),t,p.T('bridge',.45),110)
         flag(cv,A.x1-A.w*.07,y0+4,A.h*.18,P(t,tb+.2,.5,POP),t,C.acc)
     return paint
-@pic('steps upwards, levels, what comes first, second, third','stairs of cloud: each one swells up on its word, somebody jumps from one to the next',least=2.9,items=(['Baro','Samee','Celi'],(14,3,5)),group='liis',snd=(('items','foley-fabric-touch',.0,-8.),))
+@pic('steps upwards, levels, what comes first, second, third','stairs of cloud: each one swells up on its word, somebody jumps from one to the next',least=2.9,items=(['Baro','Samee','Celi'],(14,3,5)),group='liis',snd=(('items','foley-fabric-touch',.0,-8.),),soon=.45)
 def jaranjar(B,p):
     A=B.A; T_=p.Ts('items',.10,.82); n=len(T_); w=A.w/(n*.80+.20)*1.02; X=[A.x+w*.5+i*(A.w-w)/(n-1) for i in range(n)]; Y=[A.y1-A.h*.14-(A.h*.52)*i/(n-1) for i in range(n)]; z=min(w*.17,58)
     def paint(S,t):
@@ -146,7 +146,7 @@ def jaranjar(B,p):
         for i in range(1,n): q=clamp((t-T_[i]-.10)/.62); s+=smooth(q); j=max(j,math.sin(math.pi*q) if 0<q<1 else 0)
         i=min(n-2,int(s)); f=s-i; x,y=mix(X[i],X[i+1],f),mix(Y[i],Y[i+1],f)-A.h*.13*j; man(cv,x,y,A.h*.17,0.,NAVY,P(t,B.t0+.4,.3),max(j,P(t,T_[-1]+.8,.3))); s>n-1.02 and flag(cv,X[-1]+w*.26,Y[-1]+6,A.h*.16,P(t,T_[-1]+.7,.5,POP),t,C.acc)
     return paint
-@pic('a message to everyone, travel, from one place to another, news that spreads','a plane flies across and writes the word into the sky; two boards show from where to where',least=2.8,word=('Safar',12),a=('',14),b=('',14),group='go',snd=lambda S,p,e,F:S.air(p.t0+.2,min(p.end,p.t0+2.6),db=-9.))
+@pic('a message to everyone, travel, from one place to another, news that spreads','a plane flies across and writes the word into the sky; two boards show from where to where',least=2.8,word=('Safar',12),a=('',14),b=('',14),group='go',snd=lambda S,p,e,F:S.air(p.t0+.2,min(p.end,p.t0+2.6),db=-9.),soon=.45)
 def duuli(B,p):
     A=B.A; f=PJ; w=p.o['word']; t1=max(B.t0+.35,p.T('word',.3)-.4); z=min(A.w*.92/tw(w,f,1.),A.h*.40); W_=tw(w,f,z); y=A.cy+z*.32; D=max(1.1,min(2.0,p.end-t1-1.0))
     def paint(S,t):
@@ -191,7 +191,7 @@ def roob(B,p):
         m='#1B2A58'; [cloud(cv,A.cx+s_*(w*.17+k*A.w*.50),cy+dy*w,w*ww,sd,a,s_>0,(cmix(m,'#FFFFFF',k),.62*(1-k)+.001)) for s_,dy,ww,sd in ((-1,-.02,.86,1),(1,.0,.84,2),(-1,.05,.62,3),(1,.06,.60,4))]
         b=Area(A.x,A.y+A.h*.70,A.w,A.h*.26); q=P(t,t1-.12,.35); q<1 and (cv.saveLayerAlpha(None,int(255*(1-q))),ttl(B,cv,p.o['dark'],b,t,t0,170),cv.restore()); title(B,cv,p.o['light'],b,t,t1+.12,170,col='#FFFFFF',how='up')
     return paint
-@pic('danger, shock, a warning, something happens suddenly','lightning strikes out of the dark clouds and hits the word; it glows and trembles',least=2.4,word=('Ka digtoonow',16),label=('',24),group='eray',snd=(('word','stone-touch',.05,-3.),))
+@pic('danger, shock, a warning, something happens suddenly','lightning strikes out of the dark clouds and hits the word; it glows and trembles',least=2.4,word=('Ka digtoonow',16),label=('',24),group='eray',snd=(('word','stone-touch',.05,-3.),),soon=.45)
 def hillaac(B,p):
     A=B.A; t1=p.T('word',.35); b=Area(A.x,A.y+A.h*.52,A.w,A.h*(.30 if p.o['label'] else .40)); r=np.random.RandomState(9); ys=np.linspace(A.y-A.h*.12,b.y+b.h*.30,12); pts=[(A.cx+(r.rand()-.5)*A.w*.30*(1-i/14.)*(1 if 0<i<11 else .2),y) for i,y in enumerate(ys)]; br=[(pts[4],[(pts[4][0]+A.w*.10,ys[5]),(pts[4][0]+A.w*.14,ys[6]),(pts[4][0]+A.w*.24,ys[8])]),(pts[6],[(pts[6][0]-A.w*.08,ys[7]),(pts[6][0]-A.w*.18,ys[9])])]
     def paint(S,t):
@@ -258,7 +258,7 @@ def dayax(B,p):
             cv.save(); cv.translate(x,y); cv.scale(k,k); haze(cv,0,0,R*2.1,'#6FB4FF',.42*ph); q=crc_(0,0,R); cv.drawPath(q,dgrad(-R,-R,R,R,['#1A2478','#0A1050'])); cv.save(); cv.clipPath(q,True); L=skia.Path(); L.addArc(skia.Rect.MakeLTRB(-R,-R,R,R),-90,180); e=(1-2*ph); g=skia.Path(); g.addOval(skia.Rect.MakeLTRB(-R*abs(e),-R,R*abs(e),R)); L=skia.Op(L,g,skia.PathOp.kDifference_PathOp if e>0 else skia.PathOp.kUnion_PathOp); ph>.01 and (cv.clipPath(L,True),cv.drawPath(q,skia.Paint(AntiAlias=True,Shader=rad((-R*.2,-R*.3),R*1.6,['#FFFFFF','#E6EEFF','#9FB4E8'],[0,.5,1]))),[cv.drawCircle(a*R,b*R,c*R,fill('#A9BCE8',.45)) for a,b,c in cr]); cv.restore(); cv.drawPath(q,stroke('#8FF0FF',2.5,.55)); cv.restore(); s_=p.o['items'][i]; zz=fit(s_,PS,z,A.w/n*.94); put_(cv,s_,PS,zz,x,y+R+z*1.55,'#FFFFFF','c',(.35+.65*f)*min(1,k))
     return paint
 def crc_(x,y,r): q=skia.Path(); q.addCircle(x,y,r); return q
-@pic('things that belong together, a plan that makes sense, a network, parts of one whole','stars light up on their words, lines of light run from one to the next until a figure is there',least=2.9,items=(['Aqoon','Xirfad','Dad','Fursad'],(14,3,6)),title=('',26),group='liis',snd=(('items','shimmer-short-soft',.0,-15.),))
+@pic('things that belong together, a plan that makes sense, a network, parts of one whole','stars light up on their words, lines of light run from one to the next until a figure is there',least=2.9,items=(['Aqoon','Xirfad','Dad','Fursad'],(14,3,6)),title=('',26),group='liis',snd=(('items','shimmer-short-soft',.0,-15.),),soon=.45)
 def xiddigo(B,p):
     A=B.A; hd=None
     if p.o['title']: a,A=A.cut(.20,.02,False); hd=(a,p.T('title',.1))

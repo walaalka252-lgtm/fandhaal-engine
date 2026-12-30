@@ -70,7 +70,7 @@ def shay(B,p):
         0<b<.7 and [cv.drawCircle(g.cx+math.cos(a)*s*(.6+b*1.1),y+math.sin(a)*s*.16-b*60+b*b*160,5*(1-b/.7),fill(B.T.acc)) for a in np.linspace(.2,6.,14)]
         title(B,cv,p.o['word'],q,t,t1,170,'l' if A.wide else 'c','m',skew=.0)
     return paint
-@pic('something goes up: growth, progress, better, more, success, income','the letters of the word climb like a stair, a red arrow draws itself above them',least=2.5,word=('kor',9),label=('',24),group='eray',snd=(('word','foley-wood-touch',.0,-8.),))
+@pic('something goes up: growth, progress, better, more, success, income','the letters of the word climb like a stair, a red arrow draws itself above them',least=2.5,word=('kor',9),label=('',24),group='eray',snd=(('word','foley-wood-touch',.0,-8.),),soon=.45)
 def koris(B,p):
     A=B.A.inn(B.A.w*.02,B.A.h*.02); w=p.o['word'].upper(); n=len(w); t1=p.T('word',.3); f=AR; rise=A.h*(.44 if not A.wide else .40); z=min(A.w*.94/max(.1,tw(w,f,1.,.02)),(A.h*.88-rise)/1.12); W_=tw(w,f,z,.02); x0=A.cx-W_/2; L=glyphs_(w,f,z,x0); base=A.y1-A.h*.10
     def paint(S,t):
@@ -123,7 +123,7 @@ def culays(B,p):
             q=rrp(A.cx-bw/2,y+j,bw,bh,30); soft_(cv,q,24,30,.30*e); cv.drawPath(q,dgrad(A.cx-bw/2,y,A.cx+bw/2,y+bh,['#26262B','#0B0B0D','#050506'])); runedge(cv,q,t*.12,.22,C.acc,6); put_(cv,h,f,z,A.cx,y+j+bh/2+z*.37,'#FFFFFF'); [cv.drawCircle(A.cx+s_*bw*.44,y+j+o,9,fill('#3A3A42')) for s_ in (-1,1) for o in (bh*.12,bh*.88)]
         if t>t1+.19: [cv.drawLine(A.cx+s_*(bw*.52),fl-20-i*34,A.cx+s_*(bw*.52+(50+20*i)*P(t,t1+.19,.3)),fl-34-i*52,stroke(C.acc,7,max(0.,1-(t-t1-.19)/.6))) for s_ in (-1,1) for i in range(3)]
     return paint
-@pic('speed: fast, now, do not wait, time runs, urgent','the word races in with lines of wind, brakes, leans and trembles; a row of arrows runs on',least=2.3,word=('degdeg',12),label=('',26),group='eray',snd=lambda S,p,e,F:S.air(max(p.t0,e.get('word',p.t0+1.)-.45),e.get('word',p.t0+1.)+.35,db=-9.))
+@pic('speed: fast, now, do not wait, time runs, urgent','the word races in with lines of wind, brakes, leans and trembles; a row of arrows runs on',least=2.3,word=('degdeg',12),label=('',26),group='eray',snd=lambda S,p,e,F:S.air(max(p.t0,e.get('word',p.t0+1.)-.45),e.get('word',p.t0+1.)+.35,db=-9.),soon=.45)
 def orod(B,p):
     A=B.A; w=p.o['word'].upper(); f=AR; t1=p.T('word',.3); z=min(A.w*.90/tw(w,f,1.),A.h*.46); W_=tw(w,f,z); r=np.random.RandomState(3); L=[(r.rand(),r.rand(),r.rand()) for _ in range(26)]; y=A.cy+z*.30
     def paint(S,t):
@@ -228,7 +228,7 @@ def kaarar(B,p):
             cv.saveLayerAlpha(None,int(255*min(1,k*2)*clamp(1.7-.5*ad))) ; soft_(cv,rrp(X-w*z/2,y-h*z/2,w*z,h*z,w*.08),26,30,.32); C=B.T; c0=cmix('#1E1E23',C.acc,smooth(q)); slab(cv,X,y,Q,22,('#1A0508',C.low),dgrad(-w/2,-h/2,w/2,h/2,[cmix(c0,'#FFFFFF',.08),c0,cmix(c0,'#000000',.35)]),-d*17,3,0,z); cv.save(); plane(cv,X,y,-d*17,3,0,0,z); runedge(cv,Q,t*.13+i*.3,.18,'#FFFFFF' if q>.5 else C.acc,5); put_(cv,'%d'%(i+1),AR,w*.15,-w*.40,-h*.36,'#FFFFFF','l',.55); ico(cv,I[i] if i<len(I) else 'star',0,-h*.05,w*.40,'#FFFFFF',1.7,P(t,T_[i]-.1,.7,EASY) if i else P(t,B.t0+.4,.7,EASY)); x=p.o['items'][i]; zz=fit(x,AR,w*.17,w*.86); put_(cv,x,AR,zz,0,h*.36,'#FFFFFF','c',.35+.65*smooth(q)); cv.restore(); cv.restore()
         [cv.drawRRect(rr(A.cx-(n*44)/2+i*44,min(A.y1-8,A.cy+h*.5+44),32,9,4),fill(B.T.acc if i<=cur+.4 else '#D9D9DE')) for i in range(n)]
     return paint
-@pic('a question to the one who looks: why, what, who, how','a giant question mark whose dot is a red ball that drops and rolls in; the question beside it',least=2.4,q=('maxaa kuu [diiday]',30),group='eray',snd=(('q','foley-wood-touch',.25,-8.),))
+@pic('a question to the one who looks: why, what, who, how','a giant question mark whose dot is a red ball that drops and rolls in; the question beside it',least=2.4,q=('maxaa kuu [diiday]',30),group='eray',snd=(('q','foley-wood-touch',.25,-8.),),soon=.45)
 def suaal(B,p):
     A=B.A; t1=p.T('q',.25); a,b=A.cut(.36,.03,True) if A.wide else A.cut(.58); H_=min(a.h*.94,a.w*1.5); x0,y0=a.cx,a.cy-H_*.5; s=H_/700.; Q=curve([(-150,175),(-140,60),(0,-5),(150,70),(150,215),(40,330),(0,420),(0,500)],220)*s+[x0,y0+14*s]; r=58*s
     def paint(S,t):

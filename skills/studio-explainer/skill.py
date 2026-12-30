@@ -98,7 +98,7 @@ def qalooc(B,p):
             n=max(3,int(k*219)); L=Q[:n]; f=poly([(float(x),float(y)) for x,y in L]+[(float(L[-1][0]),y1),(x0,y1)],True); cv.drawPath(f,skia.Paint(AntiAlias=True,Shader=lin((0,y0),(0,y1),[(c,.42),(c,0.)]))); g=poly(L); cv.drawPath(g,stroke(c,30,.22,MaskFilter=bmask(12))); cv.drawPath(g,stroke(c,12)); X,Y=float(L[-1][0]),float(L[-1][1]); r=15+4*math.sin(t*6); cv.drawCircle(X,Y,r*2.1,fill(c,.25)); cv.drawCircle(X,Y,r,fill('#FFFFFF')); u=P(t,t1-.05,.5,POP); z=min(A.h*.11,A.w*.085); w=tw(p.o['value'],SO,z)+z*1.2; bx=clamp(X-w*.62,A.x+16,A.x1-w-16); by=(Y-z*2.6 if Y-z*2.6>A.y+10 else Y+z*1.0) if not dn else Y-z*2.7; u>.01 and (cv.save(),cv.translate(bx+w/2,by+z*.8),cv.scale(u,u),cv.drawPath(rrp(-w/2,-z*.85,w,z*1.7,z*.42),fill(c)),put_(cv,count_(p.o['value'],P(t,t1-.05,.8,EASY)),SO,z,0,z*.36,INK),cv.restore())
         zz=min(A.h*.055,36); tx(cv,p.o['start'],x0,y1+A.h*.065,zz,200,C.v3,'l',a); tx(cv,p.o['end'],x1,y1+A.h*.065,zz,200,C.v3,'r',a)
     return paint
-@pic('comparing amounts, who has more, ranking (each entry: word and number, "Hargeysa 60")','bars grow side by side to their numbers, the largest one is lime',least=2.7,items=(['Isniin 30','Talaado 55','Arbaca 90'],(20,2,5)),title=('',28),group='tiro',snd=(('items','click-tap-soft',.0,-10.),))
+@pic('comparing amounts, who has more, ranking (each entry: word and number, "Hargeysa 60")','bars grow side by side to their numbers, the largest one is lime',least=2.7,items=(['Isniin 30','Talaado 55','Arbaca 90'],(20,2,5)),title=('',28),group='tiro',snd=(('items','click-tap-soft',.0,-10.),),soon=.45)
 def tiirar(B,p):
     A,hd=hd_(B,p); T_=p.Ts('items',.12,.80); n=len(T_); L=[]
     for x in p.o['items']: m=re.search(r'([^\s]*\d[\d.,]*[^\s]*)\s*$',x); L.append((x[:m.start()].strip() if m else x,m.group(1) if m else '',float(re.sub(r'[^\d.]','',m.group(1).replace(',','')) or 0) if m else 50.))
@@ -110,7 +110,7 @@ def tiirar(B,p):
             if hor: h=A.h/n; y=A.y+h*i; b=min(h*.40,96); tx(cv,w,A.x,y+h*.24,min(h*.21,48),A.w*.66,'#FFFFFF','l',a); cv.drawPath(rrp(A.x,y+h*.44,A.w,b,b*.32),fill(C.pan,a)); f>0 and cv.drawPath(rrp(A.x,y+h*.44,max(b*.7,A.w*f),b,b*.32),fill(c)); tx(cv,count_(s_,k),A.x1,y+h*.24,min(h*.26,60),A.w*.3,c if i==best else '#FFFFFF','r',a*min(1,k*2),SO)
             else: g=A.w*.035; ww=(A.w-g*(n-1))/n; x=A.x+i*(ww+g); H1=A.h*.70; y1=A.y1-A.h*.13; cv.drawPath(rrp(x,y1-H1,ww,H1,ww*.12),fill(C.pan,a*.55)); f>0 and cv.drawPath(rrp(x,y1-max(ww*.24,H1*f),ww,max(ww*.24,H1*f),ww*.12),fill(c)); tx(cv,w,x+ww/2,A.y1-A.h*.055,min(ww*.17,A.h*.065),ww*.98,'#FFFFFF','c',a); k>.02 and tx(cv,count_(s_,k),x+ww/2,y1-H1*max(f,.05)-A.h*.055,min(ww*.26,A.h*.10),ww*.98,c if i==best else '#FFFFFF','c',min(1,k*2),SO)
     return paint
-@pic('shares of a whole: budget, time of the day, half of the people (each entry: word and percent)','a round disc is cut into parts, the one that counts moves out and is lime',least=2.7,items=(['Kharash 50','Kayd 20','Baahi 30'],(20,2,5)),title=('',28),group='tiro',snd=(('items','click-rocker-soft',.0,-10.),))
+@pic('shares of a whole: budget, time of the day, half of the people (each entry: word and percent)','a round disc is cut into parts, the one that counts moves out and is lime',least=2.7,items=(['Kharash 50','Kayd 20','Baahi 30'],(20,2,5)),title=('',28),group='tiro',snd=(('items','click-rocker-soft',.0,-10.),),soon=.45)
 def saami(B,p):
     A,hd=hd_(B,p); T_=p.Ts('items',.12,.80); L=[]
     for x in p.o['items']: m=re.search(r'(\d[\d.]*)\s*%?\s*$',x); L.append((x[:m.start()].strip() if m else x,float(m.group(1)) if m else 25.))
@@ -122,7 +122,7 @@ def saami(B,p):
             if k>.005: q=skia.Path(); rc=skia.Rect.MakeLTRB(-R,-R,R,R); r2=skia.Rect.MakeLTRB(-R*.50,-R*.50,R*.50,R*.50); gp=1.0; q.arcTo(rc,u+gp,max(.2,(sw-2*gp)*k),True); q.arcTo(r2,u+gp+max(.2,(sw-2*gp)*k),-max(.2,(sw-2*gp)*k),False); q.close(); cv.save(); cv.translate(a.cx+o*math.cos(md),a.cy+o*math.sin(md)); soft_(cv,q,8,12,.25); cv.drawPath(q,fill(c)); k>.8 and sw>24 and tx(cv,'%d%%'%round(v/S_*100),R*.75*math.cos(md),R*.75*math.sin(md),R*.155,R*.45,INK if c in(C.acc,'#FFFFFF',C.v3) else '#FFFFFF','c',(k-.8)*5,SO); cv.restore()
             y=b.cy+(i-(n-1)/2)*row; tx(cv,w,b.x+row*.62+(0 if A.w>A.h*.95 else b.w*.16),y,row*.40,b.w*.66,'#FFFFFF','l',k); k>.01 and cv.drawPath(rrp(b.x+(0 if A.w>A.h*.95 else b.w*.16),y-row*.17,row*.34*k,row*.34*k,row*.09),fill(c)); u+=sw
     return paint
-@pic('many at the beginning, few at the end; filter, selection, customers who really buy','a funnel; points fall in above and are fewer at every step, words and numbers stand on it',least=2.8,items=(['Arkay 1000','Xiiseeyay 200','Iibsaday 20'],(20,2,4)),title=('',28),group='liis',snd=(('items','click-tap-soft',.0,-9.),))
+@pic('many at the beginning, few at the end; filter, selection, customers who really buy','a funnel; points fall in above and are fewer at every step, words and numbers stand on it',least=2.8,items=(['Arkay 1000','Xiiseeyay 200','Iibsaday 20'],(20,2,4)),title=('',28),group='liis',snd=(('items','click-tap-soft',.0,-9.),),soon=.45)
 def dhuumo(B,p):
     A,hd=hd_(B,p); T_=p.Ts('items',.12,.80); n=len(T_); w=min(A.w*.98,A.h*1.25); top=A.h*.10; h=(A.h-top)/n; f=lambda u:mix(w*.5,w*.15,u); r=np.random.RandomState(6); D=r.rand(60,3); L=[]
     for x in p.o['items']: m=re.search(r'([^\s]*\d[\d.,]*[^\s]*)\s*$',x); L.append((x[:m.start()].strip() if m else x,m.group(1) if m else ''))
@@ -133,7 +133,7 @@ def dhuumo(B,p):
         for i,(x,v,s_) in enumerate(D): u=((t-B.t0)*(.28+.10*v)+x)%1.; stop=(1.,.45,.85,.62)[i%4]; y=A.y-10+u*(A.h+10); al=clamp((stop-u)*7)*P(t,B.t0+.4,.4); q=clamp((y-y0)/(A.h-top)); X=A.cx+(s_-.5)*1.7*f(q)*(.9); al>.02 and u<top/A.h+.02 and cv.drawCircle(X,y,6,fill('#FFFFFF',al))
     return paint
 # ================================================================ how things belong together
-@pic('what carries what: needs, foundations, most important on top or below','a pyramid is laid layer by layer from the ground; a word on every layer, the top is lime',least=2.8,items=(['Guul','Xirfad','Joogtayn','Go\'aan'],(16,3,5)),title=('',28),group='liis',snd=(('items','foley-wood-touch',.0,-9.),))
+@pic('what carries what: needs, foundations, most important on top or below','a pyramid is laid layer by layer from the ground; a word on every layer, the top is lime',least=2.8,items=(['Guul','Xirfad','Joogtayn','Go\'aan'],(16,3,5)),title=('',28),group='liis',snd=(('items','foley-wood-touch',.0,-9.),),soon=.45)
 def ahraam(B,p):
     A,hd=hd_(B,p); n=len(p.o['items']); order=list(range(n))[::-1]; T_=p.Ts('items',.12,.80); asc=p.find(p.o['items'][0]) is not None and p.find(p.o['items'][-1]) is not None and p.find(p.o['items'][0])<p.find(p.o['items'][-1]); tt=T_ if asc else T_[::-1]; w=min(A.w*.96,A.h*1.30); h=A.h*.98; top=A.cy-h/2
     def paint(S,t):
@@ -143,13 +143,13 @@ def ahraam(B,p):
             if k>.01: cv.save(); cv.translate(A.cx,y+s/2); cv.scale(k,k); cv.translate(-A.cx,-y-s/2); c=C.acc if i==0 else cmix(C.v3,C.v2,(i-1)/max(1,n-2)); soft_(cv,q,8,12,.25); cv.drawPath(q,fill(c)); x=p.o['items'][i]; i>0 and tx(cv,x,A.cx,y+s*.50,s*.36,(a+b)*.90,'#FFFFFF' if i>1 else INK,'c',min(1,k)); cv.restore()
             if i==0 and k>.01: z=min(s*.36,60); x=p.o['items'][0]; w_=tw(x,SS,z)+z*1.1; X=min(A.x1-w_/2,A.cx+w*.16+w_/2); cv.drawLine(A.cx+a+w*.05,y+s*.62,X-w_/2,y+s*.40,stroke(C.acc,5,min(1,k))); cv.drawPath(rrp(X-w_/2,y+s*.40-z*.8,w_,z*1.6,z*.4),fill(C.acc,min(1,k))); put_(cv,x,SS,z,X,y+s*.40+z*.35,INK,'c',min(1,k))
     return paint
-@pic('two things that have something in common, where they meet is what counts','two circles move into each other; where they lie over each other it gets lime and the third word appears',least=2.8,a=('Aqoon',14),b=('Xiiso',14),both=('Shaqo',14),group='kala',snd=(('both','shimmer-short-soft',.0,-12.),))
+@pic('two things that have something in common, where they meet is what counts','two circles move into each other; where they lie over each other it gets lime and the third word appears',least=2.8,a=('Aqoon',14),b=('Xiiso',14),both=('Shaqo',14),group='kala',snd=(('both','shimmer-short-soft',.0,-12.),),soon=.45)
 def isku(B,p):
     A=B.A; ta,tb,tc=p.T('a',.12),p.T('b',.35),p.T('both',.7); up=A.h>A.w*1.12; R=min(A.w*.32,A.h*.45) if not up else min(A.w*.42,A.h*.32); d=R*.60
     def paint(S,t):
         cv=S.cv; C=B.T; k=P(t,max(tb+.2,tc-.7),.8,EASY); o=mix(R*(1.02 if not up else 1.0),d,k); ka,kb=P(t,ta-.15,.7,POP),P(t,tb-.15,.7,POP); pa=(A.cx-o,A.cy) if not up else (A.cx,A.cy-o); pb=(A.cx+o,A.cy) if not up else (A.cx,A.cy+o); qa,qb=crc_(*pa,R*max(.001,ka)),crc_(*pb,R*max(.001,kb)); cv.drawPath(qa,fill(C.v2,.78)); cv.drawPath(qb,fill(C.v3,.78)); L=skia.Op(qa,qb,skia.PathOp.kIntersect_PathOp); f=P(t,tc-.1,.5); f>0 and (cv.drawPath(L,fill(C.acc,f)),cv.drawPath(L,stroke('#FFFFFF',6,f))); [cv.drawPath(q,stroke('#FFFFFF',4,.55)) for q in (qa,qb)]; z=R*.24; sh=R*.42*k; ax=(pa[0]-sh,pa[1]) if not up else (pa[0],pa[1]-sh); bx=(pb[0]+sh,pb[1]) if not up else (pb[0],pb[1]+sh); tx(cv,p.o['a'],*ax,z,R*(1.55-.62*k*(not up)),'#FFFFFF','c',min(1,ka)); tx(cv,p.o['b'],*bx,z,R*(1.55-.62*k*(not up)),INK,'c',min(1,kb)); tx(cv,p.o['both'],A.cx,A.cy,z*1.05,R*.74 if not up else R*1.4,INK,'c',f,SO)
     return paint
-@pic('this and this makes that: a recipe, a condition, a result','blocks with words slide together: A + B = C, the result springs up in lime',least=2.7,a=('Waqti',14),b=('Dadaal',14),result=('Guul',14),group='kala',snd=(('a','foley-wood-touch',.0,-9.),('b','foley-wood-touch',.0,-9.),('result','click-rocker-soft',.0,-5.)))
+@pic('this and this makes that: a recipe, a condition, a result','blocks with words slide together: A + B = C, the result springs up in lime',least=2.7,a=('Waqti',14),b=('Dadaal',14),result=('Guul',14),group='kala',snd=(('a','foley-wood-touch',.0,-9.),('b','foley-wood-touch',.0,-9.),('result','click-rocker-soft',.0,-5.)),soon=.45)
 def isla(B,p):
     A=B.A; ta,tb,tc=p.T('a',.12),p.T('b',.4),p.T('result',.72); up=A.h>A.w*.72
     def blk(cv,C,x,y,w,h,s_,k,c,fg,d):
@@ -173,7 +173,7 @@ def jadwal(B,p):
                 if k>.01: cv.save(); cv.translate(X,y+h/2); cv.scale(k,k); cv.drawCircle(0,0,r,fill(C.acc if ok and j else C.v2 if ok else '#FF5D5D')); cv.drawPath(poly([(-r*.42,r*.02),(-r*.1,r*.34),(r*.46,-r*.30)]) if ok else (lambda q:(q.moveTo(-r*.33,-r*.33),q.lineTo(r*.33,r*.33),q.moveTo(r*.33,-r*.33),q.lineTo(-r*.33,r*.33),q)[-1])(skia.Path()),stroke(INK if ok and j else '#FFFFFF',r*.22)); cv.restore()
         cv.restore()
     return paint
-@pic('one subject and everything that belongs to it, a definition with parts, ideas around a word','a word in the middle; branches grow out of it and carry the other words',least=2.9,centre=('Ganacsi',14),items=(['Alaab','Macmiil','Qiime','Xayaysiis'],(14,3,6)),icons=(['box','users','coin','speakerphone'],(18,0,6)),group='liis',snd=(('items','click-tap-soft',.0,-9.),))
+@pic('one subject and everything that belongs to it, a definition with parts, ideas around a word','a word in the middle; branches grow out of it and carry the other words',least=2.9,centre=('Ganacsi',14),items=(['Alaab','Macmiil','Qiime','Xayaysiis'],(14,3,6)),icons=(['box','users','coin','speakerphone'],(18,0,6)),group='liis',snd=(('items','click-tap-soft',.0,-9.),),soon=.45)
 def laamo(B,p):
     A=B.A; T_=p.Ts('items',.18,.85); n=len(T_); t0=p.T('centre',.05); I=p.o['icons']; rows=[(i%2,i//2) for i in range(n)]; m=[sum(1 for q in rows if q[0]==s_) for s_ in (0,1)]; w=A.w*.33; h=min(A.h*.16,130); cw,ch=min(A.w*.30,420),min(A.h*.24,170); up=A.h>A.w*.85
     pos=[(A.x+w/2 if s_==0 else A.x1-w/2,A.y+A.h*((r+.5)/m[s_])) for s_,r in rows]

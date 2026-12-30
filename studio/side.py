@@ -35,9 +35,9 @@ def beside_test(F,L):
                 if x and not _sh.find(x,1): raise Bad('picture %d (%s): there is no drawing for "%s". Take a plain english word (clock, money, phone, heart …)'%(p.i+1,p.n,x))
     F.subat=lambda t:subat(F,t)
 def pics(SK):
-    def pic(use,like='',lay=None,layw=None,**k):
+    def pic(use,like='',lay=None,layw=None,soon=None,**k):      # soon = the picture is empty until its first event: it comes at the latest so many seconds in
         g=SK.pic(use,like,**k)
-        def f(fn): g(fn); SK.PICS[fn.__name__.rstrip('_')].update(lay=lay,layw=layw); return fn
+        def f(fn): g(fn); SK.PICS[fn.__name__.rstrip('_')].update(lay=lay,layw=layw,soon=soon); return fn
         return f
     return pic
 OUT_=.70; MOVE=1.05      # the turn between two pictures, and how long his window is on its way (both pictures show it on the same way)

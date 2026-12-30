@@ -84,7 +84,7 @@ class Pic:
         if t is None: v=s.o.get(key,key); t=s.find(v if isinstance(v,str) else ' '.join(map(str,v)) if isinstance(v,list) else key)
         if t is None: t=s.a+share*(s.b-s.a)
         t=min(max(t-early,s.lo),s.hi)
-        if not s.ev and s.fam!='3D': t=min(t,max(s.lo,s.t0+2.5))
+        if not s.ev and (s.fam!='3D' or s.R.get('soon')): t=min(t,max(s.lo,s.t0+(s.R.get('soon') or 2.5)))
         s.ev.setdefault(key,round(t,3)); return t
     def Ts(s,key,lo=.10,hi=.80,gap=.42,early=.08):
         """the seconds of the entries of a list, in order"""
@@ -95,7 +95,7 @@ class Pic:
         if all(u is None for u in t): t=[s.a+(lo+(hi-lo)*(i+.0)/max(1,n-1 if n>1 else 1))*(s.b-s.a) for i in range(n)]
         else: t=[u if u is not None else float(np.interp(i,[p[0] for p in P_],[p[1] for p in P_])) for i,u in enumerate(t)]
         t=[min(max(u-early,s.lo),s.hi) for u in t]
-        if t and not s.ev: t[0]=min(t[0],max(s.lo,s.t0+2.5))
+        if t and not s.ev: t[0]=min(t[0],max(s.lo,s.t0+(s.R.get('soon') or 2.5)))
         for i in range(1,n): t[i]=max(t[i],t[i-1]+min(gap,max(.16,(s.hi-s.lo)/max(1,n))))
         s.ev[key]=[round(float(u),3) for u in t]; return t
 # ---------------------------------------------------------------- the colours

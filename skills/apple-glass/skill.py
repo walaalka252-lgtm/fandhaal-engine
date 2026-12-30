@@ -51,7 +51,7 @@ def jiid(B,p):
         else: zz=min(A.h*.24,150); put_(cv,n,UB,zz,A.x1-A.w*.02,y-zz*.38,C.ink,'r',k0); put_(cv,p.o['label'],ON,fit(p.o['label'],ON,zz*.5,max(60,min(A.w*.45,A.w*.92-tw(p.o['value'],UB,zz)))),A.x+A.w*.02,y-zz*.42,C.mute,'l',k0)
         cv.restore()
     return paint
-@pic('news, messages, somebody writes, many things ask for you, the phone does not stop','messages drop in one after another as glass, the older ones move down and get small',least=2.8,items=(['Fariin cusub','Shaqo degdeg ah','Kulan 10:00'],(24,2,4)),icons=(['message-circle','mail','calendar'],(18,0,4)),sub=('hadda',16),title=('',26),group='fariin',snd=(('items','click-tap-soft',.0,-6.),))
+@pic('news, messages, somebody writes, many things ask for you, the phone does not stop','messages drop in one after another as glass, the older ones move down and get small',least=2.8,items=(['Fariin cusub','Shaqo degdeg ah','Kulan 10:00'],(24,2,4)),icons=(['message-circle','mail','calendar'],(18,0,4)),sub=('hadda',16),title=('',26),group='fariin',snd=(('items','click-tap-soft',.0,-6.),),soon=.45)
 def ogeysiis(B,p):
     A,hd=heading(B,None,p,B.A); T_=p.Ts('items',.10,.80); n=len(T_); w=min(A.w,980); h=min(w*.24,A.h/(n+.35)); I=p.o['icons']
     def paint(S,t):
@@ -123,7 +123,7 @@ def weynee(B,p):
         if g<=.02: return
         h_=skia.Path(); d=math.radians(48); h_.moveTo(x+r*1.02*math.cos(d),y+r*1.02*math.sin(d)); h_.lineTo(x+r*1.62*math.cos(d),y+r*1.62*math.sin(d)); cv.save(); cv.translate(0,14); cv.drawPath(h_,stroke('#4A3A24',r*.17,.25,MaskFilter=bmask(14))); cv.restore(); cv.drawPath(h_,stroke(C.ink,r*.15)); soft_(cv,q,20,30,.30,'#4A3A24'); cv.save(); cv.clipPath(q,True); cv.drawPath(q,fill('#FBF9F5')); cv.save(); cv.translate(x,y); cv.scale(1.7,1.7); cv.translate(-x,-y); words_(cv,1,'#9A9284',(1-f)*.9); cv.restore(); put_(cv,p.o['word'],UB,zz*(.8+.2*f),x,y+zz*.36,C.acc,'c',f); haze(cv,x-r*.4,y-r*.6,r*.8,'#FFFFFF',.7); cv.drawPath(q,stroke(C.acc,r*.10,.16,MaskFilter=bmask(r*.05))); cv.restore(); cv.drawPath(q,stroke(C.ink,r*.075)); cv.drawPath(trim(crc_(x,y,r*.88),.52,.68),stroke('#FFFFFF',r*.035,.95))
     return paint
-@pic('levels, growing step by step, reaching the top, comparing amounts','rounded bars rise like a stair; a small walker goes up over them, the last one is orange',least=2.8,items=(['Bilow','Barasho','Xirfad','Guul'],(12,3,5)),title=('',26),group='liis',snd=(('items','foley-wood-touch',.0,-10.),))
+@pic('levels, growing step by step, reaching the top, comparing amounts','rounded bars rise like a stair; a small walker goes up over them, the last one is orange',least=2.8,items=(['Bilow','Barasho','Xirfad','Guul'],(12,3,5)),title=('',26),group='liis',snd=(('items','foley-wood-touch',.0,-10.),),soon=.45)
 def heerar(B,p):
     A,hd=heading(B,None,p,B.A); T_=p.Ts('items',.12,.85); n=len(T_); g=A.w*.022; w=(A.w-g*(n-1))/n; H_=[A.h*(.20+.50*i/(n-1)) for i in range(n)]; zz=min(min(fit(x,ON,60,w*.92) for x in p.o['items']),A.h*.07); fl=A.y1-zz*1.7
     def paint(S,t):
