@@ -160,7 +160,7 @@ def shay(B,p):
     def paint(S_,t): a and ttl(B,S_.cv,p.o['word'],a,t,t1,150)
     return paint
 def UPT(t0,d=.8): return lambda t:UP(t,t0,d)
-@pic('attention, a reminder, wake up, important, listen','a golden bell swings and rings, rings of sound go out from it',least=2.4,word=('Xusuusnow',20),group='eray',snd=(('word','foley-metal-tick',.0,-4.),))
+@pic('attention, a reminder, wake up, important, listen','a golden bell swings and rings, rings of sound go out from it',least=2.4,word=('Xusuusnow',20),group='eray',snd=(('word','click-latch-firm',.0,-4.),))
 def gambaleel(B,p):
     a,g=parts_(B,p,'word',.24,.42); t1=p.T('word',.25); S,Q=B.world(g,(0,.80,0),2.4,2.2,(16,-10),14.); b=S.add(podium(.62,.14),clay(Q.acc),(0,0,0)); f=S.add(tube(np.array([(-.62,.14,0),(-.62,1.20,0),(-.50,1.52,0),(0,1.62,0),(.50,1.52,0),(.62,1.20,0),(.62,.14,0)]),.050,14),clay('#FFF4E8')); sw=lambda t:(22*math.exp(-max(0,t-t1)*.45)*math.sin((t-t1)*7.4) if t>t1 else 2*math.sin(t*2)); n=Nest(S,(0,1.56,0)); n.move=lambda t:((0,1.56,0),(0,0,sw(t)),1.); n.put(lathe([(1e-4,-.10),(.07,-.10),(.16,-.17),(.21,-.34),(.24,-.56),(.30,-.72),(.40,-.82),(.41,-.86),(.38,-.88),(.30,-.80),(1e-4,-.72)],64),shine()); n.put(tube(np.array([(-.07,-.11,0),(-.07,-.02,0),(0,.02,0),(.07,-.02,0),(.07,-.11,0)]),.026,10),shine()); c=Nest(S,(0,0,0)); c.move=lambda t:((0,1.46,0),(0,0,sw(t-.10)*1.25),1.); c.put(rodm(.022,.70,10),shine('#C98B2E'),(0,-.72,0)); c.put(ballm(.10,24),clay(Q.acc,.35,.5),(0,-.84,0))
     def paint(S_,t):
@@ -194,7 +194,7 @@ def koritaan(B,p):
     [S.add(ballm(.05+.02*(i%3),16),clay(('#EDBE96',Q.acc,'#5F9A2E')[i%3]),(1.0*math.cos(i*1.05+.4),.05,1.0*math.sin(i*1.05+.4))) for i in range(6)]
     def paint(S_,t): cv=S_.cv; a and ttl(B,cv,p.o['word'],a,t,t1,150); p.o['label'] and label(B,cv,p.o['label'],g.cx,g.y1-46,min(48,g.h*.07),UP(t,p.T('label',.7),.5),g)
     return paint
-@pic('saving money, a sum that grows, gathering little by little, a budget','coins fall into a jar of glass and fill it; the number above counts up',least=2.7,number=('$500',9),label=('kayd',18),group='tiro',snd=lambda S,p,e,F:S.row('foley-metal-tick',[e.get('number',p.t0+1.)-.5+i*.17 for i in range(7)],db=-10.))
+@pic('saving money, a sum that grows, gathering little by little, a budget','coins fall into a jar of glass and fill it; the number above counts up',least=2.7,number=('$500',9),label=('kayd',18),group='tiro',snd=lambda S,p,e,F:S.row('coins-hand',[e.get('number',p.t0+1.)-.5+i*.17 for i in range(7)],db=-10.))
 def kaydi(B,p):
     A=B.A; b,g=A.cut(.42,.02,True) if A.wide else A.cut(.27,.0,False); t1=p.T('number',.35); S,Q=B.world(g,(0,.62,0),2.4,2.05,(22,4),17.); S.add(podium(.75,.12),clay(Q.acc),(0,0,0)); from studio.room import Sjar,glass,coin3; lv=lambda t:.10+.68*P(t,t1-.4,1.7,EASY); h=1.12; r=.42; gl=S.add(lathe([(r*.96,.0),(r,.03),(r,.90*h),(r*.96,.94*h)],64),glass('#A9CDD6',.30),(0,.12,0)); Rc=np.random.RandomState(9); cn=coin3(.115)
     for j_ in range(70):
@@ -206,7 +206,7 @@ def kaydi(B,p):
     [S.add(coin3(.13),shine(),(x,.0+.022*j,z)) for x,z,m in ((1.05,.25,4),(.90,.62,2),(-1.0,.45,5)) for j in range(m)]
     def paint(S_,t): cv=S_.cv; z=min(b.h*(.60 if not A.wide else .30),b.w*.36); q=count_(p.o['number'],P(t,t1-.5,1.7,EASY)); zz=fit(p.o['number'],OF,z,b.w); y=b.cy+(0 if A.wide else zz*.10); put_(cv,q,OF,zz,b.cx if not A.wide else b.x,y,B.T.ink,'c' if not A.wide else 'l',P(t,B.t0+.2,.4)); p.o['label'] and put_(cv,p.o['label'],OS,fit(p.o['label'],OS,zz*.40,b.w),b.cx if not A.wide else b.x,y+zz*.50,B.T.acc,'c' if not A.wide else 'l',P(t,p.T('label',.6),.5))
     return paint
-@pic('weighing one against the other, balance, justice, what is worth more','scales of clay: first level, then the side that counts goes down; a word on each side',least=2.7,a=('Raaxo',14),b=('Mustaqbal',14),group='kala',snd=(('b','foley-metal-tick',.0,-8.),))
+@pic('weighing one against the other, balance, justice, what is worth more','scales of clay: first level, then the side that counts goes down; a word on each side',least=2.7,a=('Raaxo',14),b=('Mustaqbal',14),group='kala',snd=(('b','click-latch-firm',.0,-8.),))
 def miisaan(B,p):
     A=B.A; ta,tb=p.T('a',.2),p.T('b',.6); S,Q=B.world(A,(0,.92,0),3.0,2.6,(8,-6),12.); S.add(podium(.95,.14),clay(Q.acc),(0,0,0)); tl=lambda t:-8*P(t,ta,1.1,SOFT)+24*P(t,tb,1.4,bez(.3,1.3,.5,1.)); sc=Sscales(S,(0,.14,0),0.,1.72,tilt=tl,skin=shine('#C98B2E'))
     for s_,t0,rr_,c in ((-1,ta,.13,'#5F9A2E'),(1,tb,.21,Q.acc)): S.add(ballm(rr_,30),clay(c),move=lambda t,s_=s_,t0=t0,rr_=rr_:None if t<t0-.4 else ((lambda q:(q[0],q[1]+rr_-.01+(1-fall_(t,t0-.4,.5))*1.6,q[2]))(sc.pan(s_,t)),(0,0,0),1.))

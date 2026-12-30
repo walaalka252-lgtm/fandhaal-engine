@@ -177,7 +177,7 @@ def dabaqad(B,p):
         for i in range(n): k=P(t,T_[i]-.05,.6,POP); y=g.y1-hs[i]; qof(cv,g.x+w*(i+.5),y,h*(.70,1.,.96)[i],K[i],t,1,((14+10*math.sin(t*3),10),(24,16),(30,30))[i],C=C,k=max(.01,k))
         a and ttl(B,cv,p.o['word'],a,t,p.T('word',.05),130,'c' if not A_w(B) else 'l')
     return paint
-@pic('buying and selling, price, profit, a customer, trust, a small business','a market table with a striped roof; the customer comes, gives money and takes the goods, a tag shows the price',least=2.8,price=('$5',10),word=('Ganacsi',18),group='shay',snd=(('price','foley-metal-tick',.0,-7.),))
+@pic('buying and selling, price, profit, a customer, trust, a small business','a market table with a striped roof; the customer comes, gives money and takes the goods, a tag shows the price',least=2.8,price=('$5',10),word=('Ganacsi',18),group='shay',snd=(('price','click-latch-firm',.0,-7.),))
 def suuq(B,p):
     a,g=top_(B,p); t1=p.T('price',.55); h=min(g.h*.66,g.w*.56); fl=g.y1; w=h*1.15; x=g.x+min(g.w*.05,40); tx=min(g.x1-h*.22,x+w+h*.30)
     def paint(S,t):

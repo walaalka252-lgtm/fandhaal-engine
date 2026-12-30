@@ -58,7 +58,7 @@ def tag(B,cv,txt,x,y,size,t,t0,maxw=600,al='c',bg=None,fg='#FFFFFF',rz=0.):
 def head(B,cv,txt,w,h,t,t0,z=30):
     """the small heading at the top left of a black card"""
     if txt: lab(cv,txt.upper(),MO,fit(txt.upper(),MO,z,w*.8,.14),-w/2+48,-h/2+68,t,t0,'#FFFFFF','l',.14); cv.drawRect(skia.Rect.MakeXYWH(-w/2+48,-h/2+90,54*P(t,t0+.15,.5),5),fill(B.T.acc))
-CLK=(('word','foley-metal-tick',.0,-9.),)
+CLK=(('word','click-latch-firm',.0,-9.),)
 # ================================================================ the words act
 @pic('something begins or stands in the middle: one thing, one idea, a time, a problem, a tool (icon = an english word)','a glass tile with a drawing lands on a black stage, two small ones float, the word below',least=2.4,word=('dib u [dhac]',22),icon=('hourglass',18),icons=(['clock','calendar'],(18,0,2)),group='shay',snd=(('word','stone-touch',.0,-8.),))
 def shay(B,p):
@@ -102,7 +102,7 @@ def dhac(B,p):
             0<u<.5 and [cv.drawCircle(x+a/2+d*u*260,fl-abs(d)*40*math.sin(u*6.28),7*(1-u*2),fill('#8A8A92',.7)) for d in (-1.,-.5,.5,1.)]
         p.o['label'] and tag(B,cv,p.o['label'],A.cx,A.y+A.h*.10+z*.9+50,34,t,p.T('label',.7),A.w*.8)
     return paint
-@pic('something breaks or is parted: a promise, a habit, a relation, a rule, the end of something','a red cut goes through the word, its two halves slide apart',least=2.4,word=('jab',10),label=('',26),group='eray',snd=(('word','foley-metal-tick',.10,-6.),))
+@pic('something breaks or is parted: a promise, a habit, a relation, a rule, the end of something','a red cut goes through the word, its two halves slide apart',least=2.4,word=('jab',10),label=('',26),group='eray',snd=(('word','click-latch-firm',.10,-6.),))
 def goyn(B,p):
     A=B.A; w=p.o['word'].upper(); f=AR; t1=p.T('word',.35); z=min(A.w*.98/tw(w,f,1.,.0),A.h*.80); sy=clamp(A.h*.42/(z*.74),1.,1.7); q=xform(tpath(w,f,z,0,z*.37,'c'),1,sy,A.cx,A.cy); W_=tw(w,f,z); x0,x1=A.cx-W_/2-60,A.cx+W_/2+60; ya,yb=A.cy+z*.22,A.cy-z*.22; zs=z*sy
     def paint(S,t):
@@ -137,7 +137,7 @@ def orod(B,p):
         p.o['label'] and tag(B,cv,p.o['label'],A.cx,A.cy-z*.72-30,38,t,p.T('label',.6),A.w*.9)
     return paint
 # ================================================================ cards
-@pic('what did not work, what to stop, mistakes, plans that were left (each is crossed out on its word)','a black card with rows; on the word a red line runs through the row and a ✕ springs up',least=3.0,items=(['Qorshe','Hadaf','Yool'],(20,2,4)),label=('Horay u dhacay',26),icons=(['file','target','flag'],(18,0,4)),group='liis',snd=(('items','foley-metal-tick',.15,-8.),))
+@pic('what did not work, what to stop, mistakes, plans that were left (each is crossed out on its word)','a black card with rows; on the word a red line runs through the row and a ✕ springs up',least=3.0,items=(['Qorshe','Hadaf','Yool'],(20,2,4)),label=('Horay u dhacay',26),icons=(['file','target','flag'],(18,0,4)),group='liis',snd=(('items','click-latch-firm',.15,-8.),))
 def tirtir(B,p):
     A=B.A; T_=p.Ts('items',.15,.85); n=len(T_); w=min(A.w*.97,1040); h=min(A.h*.96,n*170+190); rh=(h-190)/n
     def paint(S,t):
@@ -160,7 +160,7 @@ def cabbir(B,p):
             d=math.radians(180+180*k); n_=(-math.sin(d),math.cos(d)); L=R*.74*a; cv.drawPath(poly([(n_[0]*13,cy+n_[1]*13),(L*math.cos(d),cy+L*math.sin(d)),(-n_[0]*13,cy-n_[1]*13)],True),fill('#FFFFFF')); cv.drawCircle(0,cy,R*.11,fill(C.acc)); cv.drawCircle(0,cy,R*.045,fill('#0B0B0D')); put_(cv,p.o['low'],MO,min(34,R*.13),-R,cy+R*.28,'#9A9AA4','c',a); put_(cv,p.o['high'],MO,min(34,R*.13),R,cy+R*.28,'#9A9AA4','c',a); put_(cv,count_(p.o['value'],P(t,t1-.1,1.)),AR,min(104,R*.40),0,cy+R*.50,'#FFFFFF','c',P(t,t1-.1,.4))
             if p.o['stamp'] and t>t2-.05: g=P(t,t2-.05,.26,EASY); x=p.o['stamp'].upper(); zz=fit(x,AR,min(76,R*.30),w*.62); ww=tw(x,AR,zz)+zz*.9; cv.save(); cv.translate(w*.13,-h*.04); cv.rotate(-9); cv.scale(2.1-1.1*g,2.1-1.1*g); q=rrp(-ww/2,-zz*.78,ww,zz*1.56,zz*.22); cv.drawPath(q,fill('#0A0A0C',.82*g)); cv.drawPath(q,stroke(C.acc,zz*.10,g)); put_(cv,x,AR,zz,0,zz*.36,C.acc,'c',g); cv.restore()
     return paint
-@pic('a choice, a turn in the road, what was planned and what happened, one leads up and one leads down','a black card with a path that parts: one side goes on to a flag, the other bends down in red',least=3.0,start=('bilow',14),up=('hadaf',16),down=('dib u dhac',18),label=('',24),group='kala',snd=(('up','foley-wood-touch',.0,-9.),('down','foley-metal-tick',.0,-8.)))
+@pic('a choice, a turn in the road, what was planned and what happened, one leads up and one leads down','a black card with a path that parts: one side goes on to a flag, the other bends down in red',least=3.0,start=('bilow',14),up=('hadaf',16),down=('dib u dhac',18),label=('',24),group='kala',snd=(('up','foley-wood-touch',.0,-9.),('down','click-latch-firm',.0,-8.)))
 def waddo(B,p):
     A=B.A; t1,t2=p.T('up',.35),p.T('down',.65); w=min(A.w*.98,1120); h=min(A.h*.96,w*.95,800); a_,b_,c_=(-w*.40,h*.26),(-w*.02,-h*.02),(w*.34,-h*.28); Q0=curve([a_,(-w*.24,h*.20),b_]); Q1=curve([b_,(w*.14,-h*.10),c_]); Q2=curve([b_,(w*.10,h*.03),(w*.24,h*.27)])
     def paint(S,t):
@@ -171,7 +171,7 @@ def waddo(B,p):
             tx=fit(p.o['start'],MO,zz,w*.36); put_(cv,p.o['start'],MO,tx,a_[0]-10,a_[1]+zz*1.9,'#B9B9C2','l',k0); g=P(t,t1+.6,.4,POP); g>0 and (cv.drawLine(c_[0],c_[1],c_[0],c_[1]-h*.15*g,stroke('#FFFFFF',7)),cv.drawPath(poly([(c_[0]+3,c_[1]-h*.15*g),(c_[0]+h*.12*g+bob(t,1,5,5),c_[1]-h*.115*g),(c_[0]+3,c_[1]-h*.075*g)],True),fill('#FFFFFF')),put_(cv,p.o['up'],MO,fit(p.o['up'],MO,zz*1.15,w*.50),c_[0]-22,c_[1]-h*.045,'#FFFFFF','r',g)); g=P(t,t2+.45,.4); g>0 and tag(B,cv,p.o['down'],w*.45,h*.365,zz*.95,t,t2+.45,w*.62,'r')
             x,y,_=along(Q0,k0) if k0<1 or t<t1-.15 else along(Q2,k2) if k2>0 else along(Q1,min(k1,.42)*1.) ; cv.drawCircle(x,y,W_*1.5,fill(C.acc,.30+.1*math.sin(t*6))); cv.drawCircle(x,y,W_*.95,fill('#FFFFFF')); cv.drawCircle(x,y,W_*.48,fill(C.acc))
     return paint
-@pic('a number that counts: money, people, days, years, views (one large number)','each digit is a drum that turns and stops; a red board under it says what it is',least=2.4,number=('1500',8),label=('qof',24),group='tiro',snd=(('number','foley-metal-tick',.3,-9.),))
+@pic('a number that counts: money, people, days, years, views (one large number)','each digit is a drum that turns and stops; a red board under it says what it is',least=2.4,number=('1500',8),label=('qof',24),group='tiro',snd=(('number','click-latch-firm',.3,-9.),))
 def tiro(B,p):
     A=B.A; x=p.o['number']; n=len(x); t1=p.T('number',.3); f=AR; g=10; unit=[1. if c.isdigit() else .62 if c in '$%€kKmM+' else .34 for c in x]; w=min((A.w*.96-g*(n-1))/sum(unit),A.h*.42); h=min(w*1.55,A.h*.62); tot=sum(unit)*w+g*(n-1); y=A.cy-h*.58; z=min(h*.72/.74*.80,w*.92/tw('0',f,1.))
     def paint(S,t):
