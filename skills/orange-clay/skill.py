@@ -20,7 +20,11 @@ SKY=dict(cream=('#FBE8D3','#F6DCC0'),white=('#FFF8F1','#F9E6D4'),orange=('#C2600
 def ground(B,S,t):
     """the world of clay is the ground of the page"""
     if B.S is None: k='cream'; haze(S.cv,B.W*.1,B.H*.1,B.W*.8,cmix(B.T.acc,'#FFFFFF',.55),.45); haze(S.cv,B.W*.95,B.H*.95,B.W*.7,cmix(B.T.acc,'#FFFFFF',.6),.40); return page(B,['#FFF6EC','#FDEEDD','#FBE8D3','#F7DDC3'])
-    return cv2.resize(B.S.picture(t),(S.W,S.H),interpolation=cv2.INTER_AREA if B.S.W>S.W else cv2.INTER_CUBIC).astype(np.float32)
+    im=cv2.resize(B.S.picture(t),(S.W,S.H),interpolation=cv2.INTER_AREA if B.S.W>S.W else cv2.INTER_CUBIC); m=B.mk; k=0.      # between two worlds the lens goes out of focus and back; he stays sharp
+    if B.speaker and m.go_in: k=max(k,1-clamp((t-B.p.t0-.12)/.75))
+    if B.speaker and m.go_out and m.t1<B.F.dur: k=max(k,clamp((t-m.t1+OUT_+.10)/.62))
+    if k>.02: w=S.W//4; q=cv2.resize(im,(w,S.H//4),interpolation=cv2.INTER_AREA); q=cv2.GaussianBlur(q,(0,0),.3+S.W/1080*4.5*smooth(k)); q=cv2.resize(q,(S.W,S.H),interpolation=cv2.INTER_CUBIC); im=mix8(im,q,min(1.,k*4))
+    return im.astype(np.float32)
 def window(B,S,q,r_,k,t,front):
     cv=S.cv; a=min(1.,k*1.6)
     if not front:
@@ -66,10 +70,10 @@ def parts_(B,p,key='word',top=.22,left=.34):
     A=B.A
     if not p.o.get(key): return None,A
     return A.cut(left,.02,True) if A.wide else A.cut(top,.0,False)
-def label(B,cv,txt,x,y,z,k,A=None,dark=False):
+def label(B,cv,txt,x,y,z,k,A=None,dark=False,mw=420):
     """a white board with an orange point"""
     if k<=.01 or not txt: return
-    zz=fit(txt,OS,z,420); w=tw(txt,OS,zz)+z*2.0; h=z*1.95; A=A or B.A; x=clamp(x,A.x+w/2,A.x1-w/2); y=clamp(y,A.y+h/2,A.y1-h/2); cv.save(); cv.translate(x,y); cv.scale(k,k); q=rrp(-w/2,-h/2,w,h,h*.34); soft_(cv,q,10,16,.24,'#7A3A10'); cv.drawPath(q,fill(B.T.ink if dark else '#FFFFFF')); cv.drawCircle(-w/2+z*.62,0,z*.19,fill(B.T.warm)); put_(cv,txt,OS,zz,-w/2+z*1.12,zz*.35,'#FFFFFF' if dark else B.T.ink,'l'); cv.restore()
+    zz=fit(txt,OS,z,mw); w=tw(txt,OS,zz)+z*2.0; h=z*1.95; A=A or B.A; x=clamp(x,A.x+w/2,A.x1-w/2); y=clamp(y,A.y+h/2,A.y1-h/2); cv.save(); cv.translate(x,y); cv.scale(k,k); q=rrp(-w/2,-h/2,w,h,h*.34); soft_(cv,q,10,16,.24,'#7A3A10'); cv.drawPath(q,fill(B.T.ink if dark else '#FFFFFF')); cv.drawCircle(-w/2+z*.62,0,z*.19,fill(B.T.warm)); put_(cv,txt,OS,zz,-w/2+z*1.12,zz*.35,'#FFFFFF' if dark else B.T.ink,'l'); cv.restore()
 def UP(t,t0,d=.75): return P(t,t0,d,POP)
 def grow(t0,at,rot=(0,0,0),d=.75):
     """a thing that springs out of the ground"""
@@ -100,8 +104,8 @@ def jid(B,p):
     a,g=parts_(B,p); tw_=p.T('word',.10); st=p.o['stops']; T_=p.Ts('stops',.25,.62) if st else []; t1=max(p.T('goal',.78),(T_[-1] if T_ else 0)+.4); S,Q=B.world(g,(0,.30,0),4.7,3.05); I=island(S,Q,4.3,2.7); y=I.top; q=way(S,[(-1.85,.85),(-1.15,.55),(-.75,-.35),(.15,-.45),(.55,.45),(1.25,.35),(1.62,-.55)],.36,y,'#E9B08A','#FFFFFF'); S.add(box(.95,.26,.85,.06),clay('#FFE3CB'),(1.62,y,-.72)) ; flagpole(S,Q,(1.72,y+.26,-.85),.85,B.t0+.5); [tree(S,(x,y,z),h,B.t0+.15+.07*i,i) for i,(x,z,h) in enumerate(((-1.8,-.9,.75),(-.2,-1.05,.62),(-.1,.95,.60),(1.75,.95,.70),(-1.0,1.05,.5),(.65,-1.0,.5)))]; n=len(st); K=[.30+.30*i for i in range(n)]; h=.74; mv,sp,s_=walk_(q,y+.02,[B.t0+.55]+list(T_)+[t1],[.02]+K+[.97],h); person(B,S,Q,h=1.,move=lambda t:(mv(t)[0],mv(t)[1],h/1.0),walk=sp)
     def paint(S_,t):
         cv=S_.cv; a and ttl(B,cv,p.o['word'],a,t,tw_); z=min(g.w*.045,g.h*.075,44)
-        for i,w in enumerate(st): x,zz,_=along(q,K[i]); X,Y=B.at((x,y+.98,zz),t); label(B,cv,w,X,Y,z,UP(t,T_[i]-.05,.5),g)
-        X,Y=B.at((1.72,y+1.42,-.85),t); label(B,cv,p.o['goal'],X,Y,z,UP(t,t1-.1,.5),g,True)
+        for i,w in enumerate(st): x,zz,_=along(q,K[i]); X,Y=B.at((x,y+.98,zz),t); label(B,cv,w,X,Y,z,UP(t,T_[i]-.05,.5),g,False,g.w*.26)
+        X,Y=B.at((1.72,y+1.42,-.85),t); label(B,cv,p.o['goal'],X,Y,z,UP(t,t1-.1,.5),g,True,g.w*.26)
     return paint
 @pic('levels, stages of life, one step higher, growth in steps','blocks of clay rise out of the island like a stair; a little person jumps up, on every level the tree is larger',least=2.9,word=('Heerarka [nolosha]',24),items=(['Heer 1','Heer 2','Heer 3'],(14,3,4)),group='liis',snd=(('items','foley-wood-touch',.0,-8.),))
 def heerar(B,p):
@@ -172,7 +176,7 @@ def maaha(B,p):
     def paint(S_,t):
         cv=S_.cv; z=min(A.w*.05,A.h*.075,52)
         for i,(x,w,t0) in enumerate(((c[0],p.o['a'],ta),(c[1],p.o['b'],tb))):
-            X,Y=B.at((x[0],-.10,x[2]+.70),t); label(B,cv,w,X,Y+z*.2,z*1.1,UP(t,t0,.5)); X,Y=B.at((x[0]+.55,1.18,x[2]),t); k=UP(t,t0+.45,.45); r=z*.75; ok=i==0 or not no
+            X,Y=B.at((x[0],-.10,x[2]+.70),t); label(B,cv,w,X,Y+z*.2,z*1.1,UP(t,t0,.5),None,False,A.w*.30); X,Y=B.at((x[0]+.55,1.18,x[2]),t); k=UP(t,t0+.45,.45); r=z*.75; ok=i==0 or not no
             if k>.01: cv.save(); cv.translate(X,Y); cv.scale(k,k); soft_(cv,crc_(0,0,r),8,12,.25); cv.drawCircle(0,0,r,fill('#FFFFFF' if ok else '#D92B20')); cv.drawPath(poly([(-r*.42,0),(-r*.1,r*.34),(r*.46,-r*.32)]) if ok else (lambda q:(q.moveTo(-r*.34,-r*.34),q.lineTo(r*.34,r*.34),q.moveTo(r*.34,-r*.34),q.lineTo(-r*.34,r*.34),q)[-1])(skia.Path()),stroke('#2E9E4F' if ok else '#FFFFFF',r*.24)); cv.restore()
     return paint
 def crc_(x,y,r): q=skia.Path(); q.addCircle(x,y,r); return q
@@ -232,7 +236,7 @@ def dhismo(B,p):
     f=flagpole(S,Q,(0,.14+h*n,0),.72,T_[-1]+.35)
     def paint(S_,t):
         cv=S_.cv; a and ttl(B,cv,p.o['word'],a,t,p.T('word',.05)); z=min(g.w*.055,g.h*.068,52)
-        for i in range(n): X,Y=B.at((0,.14+h*(i+.5),.53-.04*i),t); k=UP(t,T_[i]+.02,.45); w=p.o['items'][i]; zz=fit(w,OF,z*1.15,g.w*.40); lt_=c[i%5] in('#FFF4E8','#EDBE96'); k>.01 and (cv.save(),cv.translate(X,Y),cv.scale(k,k),put_(cv,w,OF,zz,0,zz*.35,B.T.ink if lt_ else '#FFFFFF'),cv.restore())
+        for i in range(n): X,Y=B.at((0,.14+h*(i+.5),.53-.04*i),t); k=UP(t,T_[i]+.02,.45); w=p.o['items'][i]; bw_=(1.75-.16*i)*.40; zz=fit(w,OF,z*1.15,B.at((bw_,.14+h*(i+.5),.53-.04*i),t)[0]-B.at((-bw_,.14+h*(i+.5),.53-.04*i),t)[0]); zz=min(zz,abs(B.at((0,.14+h*(i+.9),.5),t)[1]-B.at((0,.14+h*(i+.1),.5),t)[1])*.72); lt_=c[i%5] in('#FFF4E8','#EDBE96'); k>.01 and (cv.save(),cv.translate(X,Y),cv.scale(k,k),put_(cv,w,OF,zz,0,zz*.35,B.T.ink if lt_ else '#FFFFFF'),cv.restore())
     return paint
 @pic('a chance, something hidden with great value, a prize, a surprise','a chest opens, warm light comes out and golden stars rise from it',least=2.6,word=('Fursad',20),label=('',24),group='shay',snd=(('word','foley-wood-touch',-.1,-6.),))
 def fursad(B,p):

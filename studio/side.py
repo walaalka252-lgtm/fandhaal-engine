@@ -40,7 +40,7 @@ def pics(SK):
         def f(fn): g(fn); SK.PICS[fn.__name__.rstrip('_')].update(lay=lay,layw=layw); return fn
         return f
     return pic
-OUT_=.46
+OUT_=.70; MOVE=1.05      # the turn between two pictures, and how long his window is on its way (both pictures show it on the same way)
 def _cross(A,B,k): return mix8(A,B,smooth(k))
 def over(F,i): return (_cross,OUT_) if not F.faceless else F.sk.turn0(F,i)
 def beside(F,R,k):
@@ -57,24 +57,26 @@ def inn_(mk,t):
 def where(mk,t):
     """his window now: x,y,w,h,r and how much he is in it"""
     F=mk.film; k=inn_(mk,t); q=np.array(mk.L['him'],float)
-    if mk.go_in: q=mix(np.array(mk.prev['him'],float),q,P(t,mk.p.t0+OUT_-.04,.95,EASY))
+    if mk.go_in: q=mix(np.array(mk.prev['him'],float),q,P(t,mk.p.t0,MOVE,EASY))
+    n=F.runs[mk.k+1][0].lay if mk.go_out and mk.k+1<len(F.runs) else None; tn=mk.t1-OUT_
+    if n and t>tn: q=mix(q,np.array(n['him'],float),P(t,tn,MOVE,EASY))
     a=np.array((0,0,F.W,F.H,0),float); v=mix(a,q,k); v[4]=q[4]*min(1.,k*1.5); return v,k
 def subat(F,t):
     """the subtitles: middle, breadth, and 0 = they stand on him … 1 = on the page"""
     d=(F.W/2,F.W*.83,1. if F.faceless else 0.); q=[q for q in F.shots if q['a']<=t<q['b']+.02 and hasattr(q['mk'],'L')]
     if not q: return d
     mk=q[-1]['mk']; k=inn_(mk,t); y,dark,cx,mw=mk.L['sub']
-    if mk.go_in: j=P(t,mk.p.t0+OUT_-.04,.8,EASY); o=mk.prev['sub']; dark,cx,mw=mix(o[1],dark,j),mix(o[2],cx,j),mix(o[3],mw,j)
-    return mix(d[0],cx,k),mix(d[1],mw,k),mix(d[2],dark,smooth((k-.35)/.4))
+    if mk.go_in: j=P(t,mk.p.t0+.05,.85,EASY); o=mk.prev['sub']; dark,cx,mw=mix(o[1],dark,j),mix(o[2],cx,j),mix(o[3],mw,j)
+    return mix(d[0],cx,k),mix(d[1],mw,k),mix(d[2],dark,smooth((k-.62)/.30))
 class Side(Blad):
-    def __init__(s,F,p,k,mk): s.A=Area(*p.lay['A']); s.lay=p.layn; s.mood=(p.i+F.sd//7919); s.t0=p.t0+(OUT_ if mk.go_in else 0.); super().__init__(F,p,k,mk); s.g=s.f; s.f=s.film_
+    def __init__(s,F,p,k,mk): s.A=Area(*p.lay['A']); s.lay=p.layn; s.mood=(p.i+F.sd//7919); s.t0=p.t0+(.26 if mk.go_in else 0.); super().__init__(F,p,k,mk); s.g=s.f; s.f=s.film_
     def film_(s,t):
         mk,F,C=s.mk,s.F,s.T; S=s.sheet(); cv=S.cv; A=s.A; sp=not F.faceless
         if sp: (x,y,w,h,r),k=where(mk,t)
         else: k=1.
-        bg=F.sk.ground(s,S,t); al=1. if not sp else smooth((k-.45)/.45); gone=P(t,mk.t1-(OUT_+.36 if sp else F.sk.turn0(F,s.k)[1]+.02),.36,LIN) if mk.go_out and t<F.dur and mk.t1<F.dur and sp else 0.; al*=1-gone; lt=S.lt
+        bg=F.sk.ground(s,S,t); al=1. if not sp else smooth((k-.45)/.45); gone=P(t,mk.t1-OUT_-.08,.42,LIN) if mk.go_out and t<F.dur and mk.t1<F.dur and sp else 0.; al*=1-gone; lt=S.lt
         if al>.004:
-            u=clamp((t-s.p.t0)/max(1.,mk.t1-s.p.t0)); z=1.+(0. if getattr(s,'still',False) else .028*u); dy=-26*smooth(gone)*(0 if getattr(s,'still',False) else 1)
+            u=clamp((t-s.p.t0)/max(1.,mk.t1-s.p.t0)); z=1.+(0. if getattr(s,'still',False) else .028*u); up_=(mk.L['him'][1]>A.y) if sp and mk.L['him'] else True; dy=(-70 if up_ else 70)*gone**2*(0 if getattr(s,'still',False) else 1)
             for c in (cv,lt): c.save(); c.translate(A.cx,A.cy+dy+ (0 if not sp or getattr(s,'still',False) else 36*(1-smooth((k-.2)/.8)))); c.scale(z,z); c.translate(-A.cx,-A.cy); al<.996 and c.saveLayerAlpha(None,int(255*al))
             s.g(S,t)
             for c in (cv,lt): al<.996 and c.restore(); c.restore()

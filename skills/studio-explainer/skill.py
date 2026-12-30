@@ -59,7 +59,7 @@ def liis(B,p):
     return paint
 @pic('how something runs: steps that lead to each other and begin again','boxes joined by arrows; a lime point runs along them, each box lights up when it arrives',least=2.9,items=(['Baro','Samee','Hagaaji'],(14,3,5)),again=('haa',4),title=('',28),icons=(['book','tools','adjustments'],(18,0,5)),group='liis',snd=(('items','click-rocker-soft',.0,-9.),))
 def socod(B,p):
-    A,hd=hd_(B,p); T_=p.Ts('items',.12,.80); n=len(T_); ring_=A.h>A.w*.70 and p.o['again'].lower()!='maya'; I=p.o['icons']
+    A,hd=hd_(B,p); T_=p.Ts('items',.12,.80); n=len(T_); ring_=A.h>A.w*.60 and p.o['again'].lower()!='maya'; I=p.o['icons']
     if ring_: R=min(A.w*.36,A.h*.36); c=[(A.cx+R*1.12*math.cos(math.radians(-90+360*i/n)),A.cy+R*math.sin(math.radians(-90+360*i/n))) for i in range(n)]; s=min(R*.86,A.w*.27) if n<5 else R*.66
     else: s=min(A.w/(n*1.42),A.h*.60); c=[(A.x+A.w*(i+.5)/n,A.cy) for i in range(n)]
     def paint(S,t):

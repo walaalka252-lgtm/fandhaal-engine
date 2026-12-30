@@ -79,6 +79,7 @@ def judge(F,W,r=None):
         if h=='cut': o.append('%.1f s: a hard cut. Let the camera go there, or open the next picture out of a thing (circle)'%a)
         elif face and h in BLUR: o.append('%.1f s: "%s" goes over the speaker. He must never be blurred: use the turn of the skill'%(a,h))
         elif h=='camera' and b-a<1.9: o.append('%.1f s: the camera leaves or reaches the speaker in %.1f s. Take 2.0 to 2.6 s'%(a,b-a))
+        elif h=='_cross': pass      # studio/side.py: he and his window go on without a break under it, the whole change takes more than a second
         elif h!='camera' and b-a<1.0: o.append('%.1f s: "%s" takes %.1f s. Take 1.1 to 1.5 s'%(a,h,b-a))
     n=sum(h in BLUR and f for _,_,h,f in W)      # what a skill does between two of its own places is its own business
     if r:
