@@ -52,7 +52,7 @@ def ik(a,t,l1,l2,side):
     d=max(d,abs(l1-l2)+.5);x=(l1*l1-l2*l2+d*d)/(2*d);h=math.sqrt(max(0,l1*l1-x*x));e=v/d
     return a+e*x+np.array([-e[1],e[0]])*h*side,t
 # hand: spread, first joint, second joint, index first joint, index second, thumb
-HAND=dict(relax=(1.5,16,30,9,18,20),open=(9,-6,4,-4,3,58),talk=(6,4,16,-2,6,52),point=(2,70,95,0,2,30),grip=(1,62,95,60,92,26),flat=(2,0,3,0,3,24),hold=(3,38,52,34,48,-44))
+HAND=dict(relax=(-1.5,20,34,13,30,6),open=(9,-6,4,-4,3,58),talk=(6,4,16,-2,6,52),point=(2,70,95,0,2,30),grip=(1,62,95,60,92,26),flat=(2,0,3,0,3,24),hold=(3,38,52,34,48,-44))
 def hand(cv,p,ang,z,pose,skin,flip=1):
     """ang in degrees along the forearm; flip = the side of the thumb"""
     sp,c1,c2,i1,i2,th=pose;dk=mix(skin,'#1a0d08',.26)
@@ -211,10 +211,14 @@ def person(cv,look,x,y,s,d=1,hip=(0,-51.),lean=0.,bend=0.,fN=None,fF=None,aN=Non
         q=spl([hc+np.array([-6.6,5]),Tm(-10.2*w,-27),Tm(-11.3*w,-19),Tm(-7.6*w,-13.2),Tm(1.5,-10.6),Tm(8.6*w,-14.8),Tm(10.9*w,-21),Tm(9.2*w,-28),hc+np.array([6.4,6.5]),hc+np.array([0,9])]);cv.drawPath(q,F(c))
         cv.save();cv.clipPath(q,skia.ClipOp.kIntersect,True);cv.drawPath(spl([hc+np.array([-9,2]),hc+np.array([-3.6,9]),Tm(-5.6*w,-22),Tm(-4.6*w,-10),Tm(-16,-8),Tm(-16,-30)]),F(cs,.6));cv.restore()
         cv.drawPath(spl([hc+np.array([5.2,8.6]),Tm(1.5,-26.5),Tm(-5.6*w,-21.5),Tm(-8.6*w,-19)],False),S(cl,.46,.55));cv.drawPath(spl([hc+np.array([5.6,10.4]),Tm(4.4,-22.5),Tm(-1.0,-15.5)],False),S(cl,.46,.5))
+    ov=False
+    if aN and aN[0]=='t':ov=ik(shN,(aN[1],aN[2]),UA,FA,(aN[5] if len(aN)>5 else 1))[0][1]<shN[1]-1.5
     if fem:
-        r=arm(shN,aN,True) if aN else None;drape();headd()
+        r=arm(shN,aN,True) if aN else None;drape();ov or headd()
         if fore:
             L,W,hw,c=fore[0];hw();cv.drawPath(tube(L,.8,1.95,lambda u:W(u)+1.0+max(0,u-1)*2.0,True,False),F(c));sc=look['scarf'];sq=tube(L,.06,1.0,lambda u:8.8+u*2.8,True,True);cv.save();cv.translate(.5,1.1);cv.drawPath(sq,F(mix(sc,'#00264A',.34)));cv.restore();cv.drawPath(sq,F(mix(sc,'#00264A',.04)));P,u=L;i=int(np.argmin(abs(u-1.92)));T=P[i]-P[i-3];T/=np.linalg.norm(T);N=np.array([-T[1],T[0]])*2.9;cv.drawLine(*(P[i]-N),*(P[i]+N),S(tdk,.55,.5))
+        ov and headd()
+    elif ov:r=arm(shN,aN,True);headd()
     else:
         headd();r=arm(shN,aN,True) if aN else None
     if prop and prop.get('near') and r:prop['near'](cv,*r)
@@ -222,9 +226,9 @@ def person(cv,look,x,y,s,d=1,hip=(0,-51.),lean=0.,bend=0.,fN=None,fF=None,aN=Non
     cv.restore();return dict(near=r,far=resF)
 # ---- walking: the feet stand still on the ground, everything else follows from them
 class Walk:
-    def __init__(W,falls,s,sw=.80,lift=5.,fps=240,end=16.,t0=-1.5):
+    def __init__(W,falls,s,sw=.80,lift=5.,fps=240,end=16.,t0=-1.5,floor=None):
         """falls: (t,x,y,flat) one foot after the other, world px"""
-        W.s=s;W.f=falls;W.t0=t0;W.fps=fps;T=np.arange(t0,end,1/fps);W.T=T;n=len(T);W.foot=np.zeros((2,n,3))
+        W.s=s;W.f=falls;W.c=lambda u:0. if floor is None else -.8*deg(math.atan((floor(u-4*s)-floor(u+4*s))/(8*s)));W.t0=t0;W.fps=fps;T=np.arange(t0,end,1/fps);W.T=T;n=len(T);W.foot=np.zeros((2,n,3))
         for side in(0,1):
             fl=[(i,f) for i,f in enumerate(falls) if i%2==side]
             for j,t in enumerate(T):
@@ -236,21 +240,23 @@ class Walk:
         L=(TH+SH)*.996*s;y=np.full(n,-1e9)
         for sd in(0,1):
             A=W.foot[sd];dx=A[:,0]-W.x;y=np.maximum(y,A[:,1]-np.sqrt(np.maximum((L*.35)**2,L*L-dx*dx)))
-        W.hy=g(y,.075*fps)+.006*L
+        h_=g(y,.060*fps);W.hy=g(np.maximum(h_,y),.030*fps)+.004*L
         W.vx=np.gradient(W.x)*fps
     def _foot(W,t,fl,al,sw,lift):
         s=W.s
         def stand(i,f,t):      # the ankle while this foot carries
             nx=al[i+1][0] if i+1<len(al) else 1e9;p=0.
-            if t<f[0]+.13 and not f[3]:p=-17*(1-ss((t-f[0])/.13))
-            if t>nx-.06 and i+2<len(al):p=50*ss((t-nx+.06)/(al[i+2][0]-nx)*1.0) if True else 0
-            pv=HEEL if p<0 else BALL;A=np.array([f[1],f[2]])/s+(pv-np.array([0,AH]))-rot(pv,p) ;return np.array([A[0]*s,A[1]*s,p])
+            if t<f[0]+.14 and not f[3]:p=-20*(1-ss((t-f[0])/.14))
+            if i+2<len(al):
+                q=nx-f[0];t1=nx-.40*q;t2=al[i+2][0]-(al[i+2][0]-nx)*sw
+                if t>t1:p=max(p,0)+(24*((t-t1)/(nx-t1))**1.7 if t<nx else 24+34*min(1.,(t-nx)/max(.01,t2-nx)))
+            c=W.c(f[1]);p=(max(0.,p) if abs(c)>2 else p);pv=HEEL if p<0 else BALL;p+=c;A=np.array([f[1],f[2]])/s+(pv-np.array([0,AH]))-rot(pv,p) ;return np.array([A[0]*s,A[1]*s,p])
         for (i,f),(k,g) in zip(fl,fl[1:]):
             T0=g[0]-(g[0]-al[i+1][0])*sw       # leaves the ground
             if t<T0:return stand(i,f,t)
             if t<g[0]:
                 a=stand(i,f,T0);b=stand(k,g,g[0]);u=(t-T0)/(g[0]-T0);e=u*u*(3-2*u);up=g[2]<f[2]-1
-                X=lerp(a[0],b[0],e if not up else ss(u*.98+.01));yy=lerp(a[1],b[1],ss(min(1,u*1.55)) if up else e)-(lift+(5 if up else 0))*s*sin(math.pi*u)**1.2;p=lerp(a[2],b[2],ss(min(1,u*1.25)))+(9*sin(math.pi*min(1,u*1.6)) if u<.62 else 0)
+                X=lerp(a[0],b[0],e if not up else ss(u*.98+.01));yy=lerp(a[1],b[1],ss(min(1,u*(1.3 if abs(W.c(f[1]))>2 else 1.55))) if up else e)-(lift+(5 if up else 0))*s*sin(math.pi*u)**1.2;p=lerp(a[2],b[2],ss(min(1,u*1.12)))
                 return np.array([X,yy,p])
         i,f=fl[-1];return stand(i,f,t)
     def at(W,t):
@@ -283,7 +289,10 @@ def _to(q,rest,sh,x,y,s,d):
     if not q or q[0]<=.001:return ('t',*rest,HAND['relax'],6,1)
     k,X,Y,h=q[:4];wa=q[4] if len(q)>4 else 0;v=np.array([(X-x)/(s*d),(Y-y)/s])-sh;n=np.linalg.norm(v)
     if n>27.8:v*=27.8/n
-    p=rest+(sh+v-rest)*k;p[0]+=3.*math.sin(math.pi*min(1.,max(0.,k)));H=np.array(HAND['relax'],float);return ('t',*p,tuple(H+(np.array(HAND[h],float)-H)*min(1.,max(0.,k*1.25-.1))),6+(wa-6)*k,q[5] if len(q)>5 else 1,q[5] if len(q)>5 else 1)
+    p=rest+(sh+v-rest)*k;p[0]+=3.*math.sin(math.pi*min(1.,max(0.,k)));up=ss((-v[1]-3)/9)
+    if up>.001:
+        r0=rest-sh;a0=math.atan2(r0[0],r0[1]);a1=math.atan2(v[0],v[1]);a1=a1-2*math.pi if a1>0 and v[0]<-1 else a1;aa=a0+(a1-a0)*k;rr=np.linalg.norm(r0)*(1-k)+np.linalg.norm(v)*k;p=p*(1-up)+(sh+np.array([sin(aa),cos(aa)])*rr)*up
+    H=np.array(HAND['relax'],float);return ('t',*p,tuple(H+(np.array(HAND[h],float)-H)*min(1.,max(0.,k*1.25-.1))),6+(wa-6)*k,q[5] if len(q)>5 else 1,q[5] if len(q)>5 else 1)
 def _shade(cv,x,y,w,a=.15):cv.drawOval(skia.Rect.MakeLTRB(x-w,y-w*.12,x+w,y+w*.13),F('#0A4A80',a))
 def man(cv,L,x,y,h,t,d=1,n=None,f=None,ph=0.,yaw=.68,nod=0.,tilt=0.,say=0.,smile=.75,lean=0.,bend=1.5,turn=.5,near=None,far=None,crouch=0.,shade=True,al=1.,gaze=0.):
     """somebody who stands: feet at x,y, h pixels high, d 1 looks right. n, f = the near and the far hand (see _to); near, far = what the hand holds: a function (cv, wrist, angle, elbow) in his own units (1/104 of h)"""
@@ -294,21 +303,22 @@ def man(cv,L,x,y,h,t,d=1,n=None,f=None,ph=0.,yaw=.68,nod=0.,tilt=0.,say=0.,smile
 class Go:
     """somebody who walks from x0 to x1 between the seconds t0 and t1 and then stands there. floor(x) = the height of the ground"""
     def __init__(G,x0,x1,y,h,t0,t1,floor=None,on=False):
-        G.d=1 if x1>=x0 else -1;s=G.s=h/104.;a,b=x0*G.d,x1*G.d;D=b-a;fy=(lambda u:floor(u*G.d)) if floor else (lambda u:y);n=max(1,int(round(max((t1-t0)/.56,D/(40*s)))));dt=(t1-t0)/n;q=6.2*s;f=[(t0-1.4,a-q,fy(a-q),0),(t0-.7,a+q,fy(a+q),0)] if not on else [(t0-dt,a+q-D/n,y,0),(t0,a+q,y,0)]
+        G.d=1 if x1>=x0 else -1;s=G.s=h/104.;a,b=x0*G.d,x1*G.d;D=b-a;fy=(lambda u:floor(u*G.d)) if floor else (lambda u:y);n=max(1,int(round(max((t1-t0)/.56,D/(40*s)))));G.sl=abs(fy(b)-fy(a))/max(1.,D);n=max(n,min(int((t1-t0)/.38),int(round(D/(40*s)*(1+1.1*G.sl)))));dt=(t1-t0)/n;q=6.2*s;f=[(t0-1.4,a-q,fy(a-q),0),(t0-.7,a+q,fy(a+q),0)] if not on else [(t0-dt,a+q-D/n,y,0),(t0,a+q,y,0)]
         for j in range(1,n+1):u=a+q+D*j/n;f.append((t0+dt*j,u,fy(u),0))
-        f.append((t1+.42,b-q,fy(b-q),0));G.W=Walk(f,s,sw=.84,lift=4.5,fps=120,end=t1+1.6,t0=t0-1.2);G.t0,G.t1=t0,t1;G.h=h;G.fy=fy
+        f.append((t1+.42,b-q,fy(b-q),0));G.W=Walk(f,s,sw=.84,lift=4.5,fps=120,end=t1+1.6,t0=t0-1.2,floor=fy if floor else None);G.t0,G.t1=t0,t1;G.h=h;G.fy=fy
     def x(G,t):return G.W.at(t)[0]*G.d
     def draw(G,cv,L,t,n=None,f=None,ph=0.,near=None,far=None,shade=True,**k):
         W,s,d=G.W,G.s,G.d;x,hy,fa,fb,v=W.at(t);fem=L['kind'] in('w','g','old_w');y=max(fa[1],fb[1])+4.6*s if False else 0.;go=ss((t-G.t0+.1)/.4)*ss((G.t1+.35-t)/.5);st=1-go
         def p(i,dt):q=W.at(t-dt);return (q[2+i][0]-q[0])/s
-        A,B=p(0,.05),p(1,.05);sN=(B*1.45+3)*go;sF=(A*1.45+3-1.25*max(0.,-A))*go;bN=(20+max(0.,p(1,.13))*1.5);bF=20+max(0.,p(0,.13))*1.5-.7*min(16.,max(0.,-p(0,.13)))
+        A,B=[sum(p(i,.03+.04*j) for j in range(4))/4 for i in(0,1)];ar=lambda v,far:(1.18*v if v>0 else (2.05 if far else 1.10)*v)+2.;el=lambda v:11+.95*max(0.,v+6)
+        sN,sF=ar(B,0)*go,ar(A,1)*go;bN,bF=el(B),el(A)
         tu=.18+.32*st;Yb=G.fy(x) if hasattr(G,'fy') else G.y;hl=(hy-Yb)/s;w=lambda sh,a,b:sh+np.array([sin(rad(a))*UA+sin(rad(a+b))*FA,cos(rad(a))*UA+cos(rad(a+b))*FA])
         sn=np.array([-1.4-6.4*tu,hl-28.]);sf=np.array([2.+6.4*tu,hl-28.]);rn=w(sn,sN,bN)*go+(sn+np.array([2.,28.]))*st;rf=w(sf,sF,bF)*go+(sf+np.array([5.5,24.]))*st
         X=x*d;cv.save()
         if d<0:cv.scale(-1,1)
         m=lambda q:None if not q else (q[0],q[1]*d,*q[2:]);lo=lambda f:((f[0]-x)/s,(f[1]-Yb)/s,f[2])
         if shade:_shade(cv,x,max(fa[1],fb[1])+4.6*s,s*17)
-        kw=dict(yaw=.75,smile=.7);kw.update(k);say=kw.pop('say',0.);nod=kw.pop('nod',0.);tilt=kw.pop('tilt',0.);r=person(cv,dict(L,lag=(1.6+1.0*sin(t*5.4))*go),x,Yb,s,1,hip=(0,hl),lean=(3.0*go+st*.9*sin(t*1.1+ph))*.7,bend=2.*go+1.5*st,fN=lo(fa),fF=lo(fb),aN=_to(m(n),rn,sn,x,Yb,s,1),aF=_to(m(f),rf,sf,x,Yb,s,1),blink=blink(t,ph),turn=tu,shr=(A*.06*go,-A*.06*go),talk=say,nod=nod+1.4*sin(t*1.6+ph)*st,tilt=tilt,breath=.8*sin(t*1.8+ph)*st,prop=dict(near=near,far=far),**kw)
+        kw=dict(yaw=.75,smile=.7);kw.update(k);say=kw.pop('say',0.);nod=kw.pop('nod',0.);tilt=kw.pop('tilt',0.);r=person(cv,dict(L,lag=(1.6+1.0*sin(t*5.4))*go),x,Yb,s,1,hip=(0,hl),lean=(3.0*go+st*.9*sin(t*1.1+ph))*.7+12*getattr(G,'sl',0.)*go,bend=2.*go+1.5*st,fN=lo(fa),fF=lo(fb),aN=_to(m(n),rn,sn,x,Yb,s,1),aF=_to(m(f),rf,sf,x,Yb,s,1),blink=blink(t,ph),turn=tu,shr=(A*.06*go,-A*.06*go),talk=say,nod=nod+1.4*sin(t*1.6+ph)*st,tilt=tilt,breath=.8*sin(t*1.8+ph)*st,prop=dict(near=near,far=far),**kw)
         cv.restore();return X
 def circ(x,y,r):q=skia.Path();q.addCircle(x,y,max(.01,r));return q
 def RR(x,y,w,h,r):q=skia.Path();q.addRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(x,y,max(.01,w),max(.01,h)),r,r));return q
